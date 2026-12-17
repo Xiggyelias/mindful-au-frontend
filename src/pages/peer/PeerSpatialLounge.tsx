@@ -18,6 +18,8 @@ import {
   Headphones,
   X,
   XCircle,
+  Menu,
+  VolumeX,
 } from "lucide-react";
 import { DashboardSidebar } from "@/components/DashboardSidebar";
 import { DashboardHeader } from "@/components/DashboardHeader";
@@ -45,10 +47,17 @@ export { SPATIAL_HEARING_RADIUS };
 
 /** Position broadcasts are coalesced to this interval (key-repeat fires far faster). */
 const MOVE_BROADCAST_INTERVAL_MS = 60;
+/** Presence track() updates are throttled so walking never floods Supabase Presence. */
+const PRESENCE_TRACK_INTERVAL_MS = 1000;
+/** Preserve a participant seen via broadcast even if presence hasn't propagated yet. */
+const BROADCAST_GRACE_MS = 12_000;
 
 /** Strip the role prefix LiveKit identities carry, so legacy ids still resolve. */
 const canonicalId = (value: string | number | null | undefined): string =>
   String(value ?? "").replace(/^(peer_counselor|counselor|student|admin)-/, "");
+
+const makeEventId = (prefix: string): string =>
+  `${prefix}-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
 
 export const PeerSpatialLounge = () => {
   const navigate = useNavigate();
@@ -62,12 +71,14 @@ export const PeerSpatialLounge = () => {
   const { user, role: authRole } = useAuth();
 
   const isPeerCounselor = authRole === "peer_counselor";
+  const authUserId = canonicalId(user?.id);
 
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [isFullscreen, setIsFullscreen] = useState(false);
   const [showProfileModal, setShowProfileModal] = useState(false);
   const [showChatHistory, setShowChatHistory] = useState(false);
   const [isLoadingSession, setIsLoadingSession] = useState(Boolean(sessionId));
+  const [audioPlaybackBlocked, setAudioPlaybackBlocked] = useState(false);
 
   // Assigned students linking state (Peer Counselor)
   const [assignedStudents, setAssignedStudents] = useState<AssignedStudentItem[]>([]);
@@ -86,11 +97,13 @@ export const PeerSpatialLounge = () => {
   // Real-time microphone audio level
   const [micLevel, setMicLevel] = useState<number>(0);
   const micAnalyserAnimationRef = useRef<number | null>(null);
+  const micAnalyserCleanupRef = useRef<(() => void) | null>(null);
 
   // WebRTC direct peer connection fallback ref
   const peerConnectionRef = useRef<RTCPeerConnection | null>(null);
   const supabaseChannelRef = useRef<any>(null);
   const iceCandidateQueueRef = useRef<RTCIceCandidateInit[]>([]);
+  const pendingDirectNegotiationRef = useRef<boolean>(false);
 
   const audioManagerRef = useRef<SpatialAudioManager | null>(null);
   const livekitRoomRef = useRef<Room | null>(null);
@@ -99,8 +112,13 @@ export const PeerSpatialLounge = () => {
   const livekitAudioPubRef = useRef<LocalTrackPublication | null>(null);
   /** Last time a move was pushed onto the wire, plus any trailing move still owed. */
   const lastMoveSentAtRef = useRef(0);
+  const lastPresenceTrackAtRef = useRef(0);
   const pendingMoveRef = useRef<{ x: number; y: number } | null>(null);
   const moveFlushTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const presenceFlushTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const participantUpdatedAtRef = useRef<Map<string, number>>(new Map());
+  const participantLastSeenAtRef = useRef<Map<string, number>>(new Map());
+  const seenEventIdsRef = useRef<Set<string>>(new Set());
 
   // Local user state
   const defaultName =
@@ -124,6 +142,20 @@ export const PeerSpatialLounge = () => {
   useEffect(() => {
     localParticipantRef.current = localParticipant;
   }, [localParticipant]);
+
+  // Keep role/id aligned as soon as auth hydrates asynchronously.
+  useEffect(() => {
+    if (!authUserId && !authRole) return;
+    setLocalParticipant((prev) => {
+      const nextId = prev.id === "guest" && authUserId ? authUserId : prev.id;
+      const nextRole =
+        authRole && prev.role !== authRole ? authRole : prev.role;
+      if (nextId === prev.id && nextRole === prev.role) return prev;
+      const next = { ...prev, id: nextId, role: nextRole };
+      localParticipantRef.current = next;
+      return next;
+    });
+  }, [authUserId, authRole]);
 
   const isMicActiveRef = useRef(isMicActive);
   useEffect(() => {
@@ -168,6 +200,18 @@ export const PeerSpatialLounge = () => {
   const lastLeaveToastTimeRef = useRef<Record<string, number>>({});
   const lastJoinToastTimeRef = useRef<Record<string, number>>({});
 
+  const rememberEventId = useCallback((eventId: string | undefined | null): boolean => {
+    if (!eventId) return true;
+    const seen = seenEventIdsRef.current;
+    if (seen.has(eventId)) return false;
+    seen.add(eventId);
+    if (seen.size > 200) {
+      const oldest = seen.values().next().value;
+      if (oldest) seen.delete(oldest);
+    }
+    return true;
+  }, []);
+
   /**
    * Merge a remote participant into state under its canonical id.
    *
@@ -178,16 +222,26 @@ export const PeerSpatialLounge = () => {
    * partner who has already walked somewhere.
    */
   const upsertRemoteParticipant = useCallback(
-    (rawId: string, patch: Partial<LoungeParticipant> = {}) => {
+    (rawId: string, patch: Partial<LoungeParticipant> & { ts?: number } = {}) => {
       const id = canonicalId(rawId);
       if (!id || id === localParticipantRef.current.id) return;
+
+      participantLastSeenAtRef.current.set(id, Date.now());
+      if (typeof patch.ts === "number") {
+        const lastTs = participantUpdatedAtRef.current.get(id) ?? 0;
+        if (patch.ts < lastTs) {
+          return;
+        }
+        participantUpdatedAtRef.current.set(id, patch.ts);
+      }
 
       remoteSenderIdRef.current = id;
 
       setParticipants((prev) => {
         const idx = prev.findIndex((p) => p.id === id);
+        const { ts: _ts, ...rest } = patch;
         const defined = Object.fromEntries(
-          Object.entries(patch).filter(([, v]) => v !== undefined)
+          Object.entries(rest).filter(([, v]) => v !== undefined)
         ) as Partial<LoungeParticipant>;
 
         if (idx >= 0) {
@@ -196,14 +250,15 @@ export const PeerSpatialLounge = () => {
           return next;
         }
 
-        const fallbackRole = isPeerCounselor ? "student" : "peer_counselor";
+        const fallbackRole =
+          localParticipantRef.current.role === "peer_counselor" ? "student" : "peer_counselor";
         return [
           ...prev,
           {
-            name: partnerInfoRef.current?.name || (isPeerCounselor ? "Student" : "Peer Counselor"),
+            name: partnerInfoRef.current?.name || (fallbackRole === "student" ? "Student" : "Peer Counselor"),
             role: fallbackRole,
-            avatar: (isPeerCounselor ? "dino-green" : "dino-blue") as AvatarStyle,
-            x: isPeerCounselor ? 600 : 400,
+            avatar: (fallbackRole === "student" ? "dino-green" : "dino-blue") as AvatarStyle,
+            x: fallbackRole === "student" ? 600 : 400,
             y: 320,
             isTalking: false,
             isMuted: true,
@@ -216,7 +271,7 @@ export const PeerSpatialLounge = () => {
         ];
       });
     },
-    [isPeerCounselor]
+    []
   );
 
   const [chatMessages, setChatMessages] = useState<LoungeChatMessage[]>([]);
@@ -399,14 +454,20 @@ export const PeerSpatialLounge = () => {
     const manager = new SpatialAudioManager(SPATIAL_HEARING_RADIUS);
     // Keep the gramophone's audio position identical to where the meadow draws it.
     manager.setSpeakerPosition(MEADOW_SPEAKER_POS);
+    manager.setPlaybackBlockedListener((blocked) => {
+      setAudioPlaybackBlocked(blocked);
+    });
     audioManagerRef.current = manager;
 
-    // Unlock browser audio context on any user interaction
+    // Unlock browser audio context and LiveKit audio playback on user gestures
     const unlockAudio = () => {
-      manager.ensureContext();
+      void manager.resumeAll();
+      if (livekitRoomRef.current && !livekitRoomRef.current.canPlaybackAudio) {
+        void livekitRoomRef.current.startAudio().catch(() => {});
+      }
     };
-    window.addEventListener("click", unlockAudio, { once: true });
-    window.addEventListener("keydown", unlockAudio, { once: true });
+    window.addEventListener("pointerdown", unlockAudio, { passive: true });
+    window.addEventListener("keydown", unlockAudio, { passive: true });
 
     // Enumerate microphones
     if (navigator.mediaDevices?.enumerateDevices) {
@@ -416,22 +477,27 @@ export const PeerSpatialLounge = () => {
           const audioInputs = devices.filter((d) => d.kind === "audioinput");
           setAudioInputDevices(audioInputs);
           if (audioInputs[0]?.deviceId) {
-            setSelectedAudioDeviceId(audioInputs[0].deviceId);
+            setSelectedAudioDeviceId((curr) =>
+              curr === "default" ? audioInputs[0].deviceId : curr
+            );
           }
         })
         .catch((err) => console.warn("Failed to enumerate devices:", err));
     }
 
     return () => {
-      window.removeEventListener("click", unlockAudio);
+      window.removeEventListener("pointerdown", unlockAudio);
       window.removeEventListener("keydown", unlockAudio);
-      manager.cleanup();
       if (micAnalyserAnimationRef.current) {
         cancelAnimationFrame(micAnalyserAnimationRef.current);
         micAnalyserAnimationRef.current = null;
       }
+      micAnalyserCleanupRef.current?.();
+      micAnalyserCleanupRef.current = null;
+      manager.cleanup();
       if (livekitRoomRef.current) {
-        livekitRoomRef.current.disconnect();
+        void livekitRoomRef.current.disconnect();
+        livekitRoomRef.current = null;
       }
       if (peerConnectionRef.current) {
         peerConnectionRef.current.close();
@@ -443,6 +509,57 @@ export const PeerSpatialLounge = () => {
     };
   }, []);
 
+  const handleEnableAudio = useCallback(async () => {
+    const ok = (await audioManagerRef.current?.resumeAll()) ?? false;
+    if (livekitRoomRef.current) {
+      try {
+        await livekitRoomRef.current.startAudio();
+      } catch {
+        // Still blocked or no LiveKit room
+      }
+    }
+    if (ok || (livekitRoomRef.current?.canPlaybackAudio ?? false)) {
+      setAudioPlaybackBlocked(false);
+    }
+  }, []);
+
+  const stopMicAnalyser = useCallback(() => {
+    if (micAnalyserAnimationRef.current) {
+      cancelAnimationFrame(micAnalyserAnimationRef.current);
+      micAnalyserAnimationRef.current = null;
+    }
+    micAnalyserCleanupRef.current?.();
+    micAnalyserCleanupRef.current = null;
+  }, []);
+
+  const refreshAudioDevices = useCallback(async () => {
+    if (!navigator.mediaDevices?.enumerateDevices) return;
+    try {
+      const devices = await navigator.mediaDevices.enumerateDevices();
+      const audioInputs = devices.filter((d) => d.kind === "audioinput");
+      setAudioInputDevices(audioInputs);
+    } catch (err) {
+      console.warn("Failed to enumerate devices:", err);
+    }
+  }, []);
+
+  const getMicrophoneStream = useCallback(async (deviceId: string): Promise<MediaStream> => {
+    if (deviceId && deviceId !== "default") {
+      try {
+        return await navigator.mediaDevices.getUserMedia({
+          audio: { deviceId: { exact: deviceId } },
+          video: false,
+        });
+      } catch (err: any) {
+        if (err?.name === "OverconstrainedError" || err?.name === "NotFoundError") {
+          return navigator.mediaDevices.getUserMedia({ audio: true, video: false });
+        }
+        throw err;
+      }
+    }
+    return navigator.mediaDevices.getUserMedia({ audio: true, video: false });
+  }, []);
+
 
 
   // Connect to LiveKit / Session Spatial Lounge Token
@@ -450,27 +567,40 @@ export const PeerSpatialLounge = () => {
     let isCancelled = false;
 
     const connectSessionLounge = async () => {
+      if (sessionId && !authUserId) return;
       try {
         setIsLoadingSession(true);
 
         // Disconnect previous livekit room when switching sessions
         if (livekitRoomRef.current) {
-          livekitRoomRef.current.disconnect();
+          void livekitRoomRef.current.disconnect();
           livekitRoomRef.current = null;
+          livekitAudioPubRef.current = null;
+          setLivekitConnected(false);
         }
 
         let res: any = null;
 
+        let savedProfile: { name?: string; avatar?: AvatarStyle } | null = null;
+        const profileStorageKey = `spatial-profile:${sessionId ?? "public"}:${authUserId || "anon"}`;
+        try {
+          const rawSaved = sessionStorage.getItem(profileStorageKey);
+          if (rawSaved) savedProfile = JSON.parse(rawSaved);
+        } catch {
+          savedProfile = null;
+        }
+
         if (sessionId) {
           // Session-bound 1-on-1 private lounge
           res = await api.getSessionSpatialLoungeToken(sessionId, {
-            avatar: localParticipant.avatar,
+            avatar: savedProfile?.avatar || localParticipantRef.current.avatar,
+            explicit_avatar: Boolean(savedProfile?.avatar),
           });
         } else if (isPeerCounselor) {
           // Generic lounge for peer counselor if no session specified
           res = await api.getSpatialLoungeToken({
-            name: localParticipant.name,
-            avatar: localParticipant.avatar,
+            name: savedProfile?.name || localParticipantRef.current.name,
+            avatar: savedProfile?.avatar || localParticipantRef.current.avatar,
           });
         }
 
@@ -482,25 +612,30 @@ export const PeerSpatialLounge = () => {
             // the audio-node keys must all agree with it or spatial attenuation silently
             // stops working (position updates arrive under an id that has no audio node).
             id: canonicalId(res.user.identity ?? res.user.id),
-            name: res.user.name || localParticipantRef.current.name,
+            name: savedProfile?.name || res.user.name || localParticipantRef.current.name,
             role: res.user.role || localParticipantRef.current.role,
-            avatar: (res.user.avatar as AvatarStyle) || localParticipantRef.current.avatar,
+            avatar: (savedProfile?.avatar || (res.user.avatar as AvatarStyle) || localParticipantRef.current.avatar) as AvatarStyle,
             x: res.user.initial_x ?? localParticipantRef.current.x,
             y: res.user.initial_y ?? localParticipantRef.current.y,
           };
-          setLocalParticipant((prev) => ({
-            ...prev,
+          const mergedLocal: LoungeParticipant = {
+            ...localParticipantRef.current,
             ...verifiedUser,
-          }));
+          };
+          // Update the ref synchronously so immediately emitted presence/signal payloads
+          // already carry the server-verified identity and role.
+          localParticipantRef.current = mergedLocal;
+          setLocalParticipant(mergedLocal);
 
-          // Re-track presence under the server's canonical identity, so the presence key and
-          // the LiveKit identity line up for both sides.
-          if (supabaseChannelRef.current) {
+          // Re-track presence under the server's canonical identity once subscribed.
+          if (supabaseChannelRef.current && supabaseStatusRef.current === "SUBSCRIBED") {
             const presencePayload = {
               ...verifiedUser,
-              isTalking: false,
+              isTalking: mergedLocal.isTalking,
               isMuted: !isMicActiveRef.current,
+              ts: Date.now(),
             };
+            lastPresenceTrackAtRef.current = Date.now();
             void supabaseChannelRef.current.track(presencePayload);
             void supabaseChannelRef.current.send({
               type: "broadcast",
@@ -560,7 +695,18 @@ export const PeerSpatialLounge = () => {
           livekitRoomRef.current = room;
 
           room.on(RoomEvent.Connected, () => {
+            if (isCancelled) return;
+            // LiveKit SFU is authoritative once connected — tear down any fallback P2P
+            // connection so both transports never fight over the same audio element.
+            if (peerConnectionRef.current) {
+              peerConnectionRef.current.close();
+              peerConnectionRef.current = null;
+              iceCandidateQueueRef.current = [];
+            }
             setLivekitConnected(true);
+            if (!room.canPlaybackAudio) {
+              setAudioPlaybackBlocked(true);
+            }
             toast.success("Connected to Heart-to-Heart Spatial Audio Meadow!");
 
             // Populate any existing remote participants already in the room
@@ -569,10 +715,42 @@ export const PeerSpatialLounge = () => {
                 upsertRemoteParticipant(canonicalId(p.identity), { name: p.name || undefined });
               });
             }
+
+            // If user already turned on their mic before LiveKit finished connecting,
+            // publish the track onto the LiveKit room now.
+            const activeTrack = localStreamRef.current?.getAudioTracks()[0];
+            if (isMicActiveRef.current && activeTrack && activeTrack.readyState === "live" && !livekitAudioPubRef.current) {
+              void room.localParticipant
+                .publishTrack(activeTrack, { source: Track.Source.Microphone })
+                .then((pub) => {
+                  livekitAudioPubRef.current = pub ?? null;
+                })
+                .catch((err) => console.warn("Failed to publish existing mic to LiveKit:", err));
+            }
+          });
+
+          room.on(RoomEvent.AudioPlaybackStatusChanged, () => {
+            setAudioPlaybackBlocked(!room.canPlaybackAudio);
           });
 
           room.on(RoomEvent.Disconnected, () => {
             setLivekitConnected(false);
+            livekitAudioPubRef.current = null;
+          });
+
+          room.on(RoomEvent.TrackMuted, (publication, participant) => {
+            if (publication.kind !== Track.Kind.Audio || participant.isLocal) return;
+            upsertRemoteParticipant(canonicalId(participant.identity), {
+              isMuted: true,
+              isTalking: false,
+            });
+          });
+
+          room.on(RoomEvent.TrackUnmuted, (publication, participant) => {
+            if (publication.kind !== Track.Kind.Audio || participant.isLocal) return;
+            upsertRemoteParticipant(canonicalId(participant.identity), {
+              isMuted: false,
+            });
           });
 
           room.on(RoomEvent.ParticipantConnected, (p) => {
@@ -619,8 +797,14 @@ export const PeerSpatialLounge = () => {
               targetY,
               me.x,
               me.y,
-              track as unknown as { attach?: (el: HTMLMediaElement) => HTMLMediaElement }
+              track as unknown as {
+                attach?: (el: HTMLMediaElement) => HTMLMediaElement;
+                detach?: (el: HTMLMediaElement) => HTMLMediaElement;
+              }
             );
+            if (!room.canPlaybackAudio) {
+              setAudioPlaybackBlocked(true);
+            }
           });
 
           room.on(RoomEvent.TrackUnsubscribed, (track: RemoteTrack, _publication, participant) => {
@@ -647,21 +831,34 @@ export const PeerSpatialLounge = () => {
                   y: data.y,
                   isTalking: Boolean(data.isTalking ?? data.talking),
                   isMuted: Boolean(data.isMuted ?? !(data.isTalking ?? data.talking)),
+                  ts: typeof data.ts === "number" ? data.ts : undefined,
                 });
 
                 const me = localParticipantRef.current;
                 audioManagerRef.current?.updateParticipantPosition(pid, data.x, data.y, me.x, me.y);
               } else if (data.type === "chat") {
-                handlersRef.current.handleReceiveChatMessage(pid, data.name, data.text);
+                handlersRef.current.handleReceiveChatMessage(pid, data.name, data.text, data.msgId);
               } else if (data.type === "reaction") {
-                handlersRef.current.handleReceiveReaction(pid, data.emoji);
+                handlersRef.current.handleReceiveReaction(pid, data.emoji, data.rxId);
               }
             } catch (err) {
               console.warn("Failed to parse data message:", err);
             }
           });
 
-          await room.connect(res.url, res.token);
+          try {
+            await room.connect(res.url, res.token);
+          } catch (connectErr) {
+            console.warn("LiveKit room connect failed, falling back to direct WebRTC:", connectErr);
+            void room.disconnect().catch(() => {});
+            if (livekitRoomRef.current === room) {
+              livekitRoomRef.current = null;
+            }
+            livekitAudioPubRef.current = null;
+            setLivekitConnected(false);
+            toast.info("Heart-to-Heart Meadow ready (Direct WebRTC audio mode).");
+            handlersRef.current.ensureDirectOffer("fallback");
+          }
         } else {
           // Direct WebRTC proximity lounge mode active
           toast.info("Heart-to-Heart Meadow ready (Direct WebRTC audio mode).");
@@ -681,22 +878,80 @@ export const PeerSpatialLounge = () => {
     return () => {
       isCancelled = true;
     };
-  }, [sessionId, isPeerCounselor, upsertRemoteParticipant]);
+  }, [sessionId, authUserId, isPeerCounselor, upsertRemoteParticipant]);
 
   // -------------------------------------------------------------------------
   // Direct WebRTC Peer-to-Peer Audio Transport (guaranteed fallback)
   // -------------------------------------------------------------------------
   const sendSignal = useCallback((event: string, payload: any) => {
-    if (supabaseChannelRef.current) {
+    if (supabaseChannelRef.current && supabaseStatusRef.current === "SUBSCRIBED") {
       void supabaseChannelRef.current.send({
         type: "broadcast",
         event,
         payload,
       });
+      return true;
     }
+    return false;
   }, []);
 
-  const isPolite = !isPeerCounselor; // Peer counselor is impolite, student is polite
+  /**
+   * Deterministic politeness check for Perfect Negotiation.
+   * Uses the live server-verified role (not the stale mount-time closure),
+   * falling back to lexical identity order if roles ever match.
+   */
+  const isPolitePeer = useCallback((remoteId?: string | null) => {
+    const myRole = localParticipantRef.current.role;
+    if (myRole === "peer_counselor") return false;
+    if (myRole === "student") return true;
+    if (remoteId) return localParticipantRef.current.id < canonicalId(remoteId);
+    return true;
+  }, []);
+
+  const resetPeerConnection = useCallback(() => {
+    if (peerConnectionRef.current) {
+      try {
+        peerConnectionRef.current.close();
+      } catch {
+        // Ignored
+      }
+      peerConnectionRef.current = null;
+    }
+    iceCandidateQueueRef.current = [];
+    makingOfferRef.current = false;
+    isSettingRemoteAnswerPendingRef.current = false;
+  }, []);
+
+  const sendDirectOffer = useCallback(
+    async (pc: RTCPeerConnection, opts?: RTCOfferOptions) => {
+      if (pc.signalingState === "closed") return;
+      if (livekitRoomRef.current?.state === "connected") return;
+      if (supabaseStatusRef.current !== "SUBSCRIBED") {
+        pendingDirectNegotiationRef.current = true;
+        return;
+      }
+      try {
+        makingOfferRef.current = true;
+        const offer = await pc.createOffer({ offerToReceiveAudio: true, ...opts });
+        if (pc.signalingState !== "stable" && pc.signalingState !== "have-local-offer") return;
+        await pc.setLocalDescription(offer);
+        const sent = sendSignal("spatial-offer", {
+          sdp: pc.localDescription ?? offer,
+          senderId: localParticipantRef.current.id,
+        });
+        if (!sent) {
+          pendingDirectNegotiationRef.current = true;
+        } else {
+          pendingDirectNegotiationRef.current = false;
+        }
+      } catch (err) {
+        console.warn("[SpatialRTC] Negotiation error:", err);
+      } finally {
+        makingOfferRef.current = false;
+      }
+    },
+    [sendSignal]
+  );
 
   const getOrCreatePeerConnection = useCallback(() => {
     if (
@@ -705,6 +960,11 @@ export const PeerSpatialLounge = () => {
     ) {
       return peerConnectionRef.current;
     }
+
+    // Clear stale queued ICE candidates whenever spinning up a fresh peer connection.
+    iceCandidateQueueRef.current = [];
+    makingOfferRef.current = false;
+    isSettingRemoteAnswerPendingRef.current = false;
 
     const pc = new RTCPeerConnection({
       iceServers: getWebRtcIceServers(),
@@ -715,7 +975,9 @@ export const PeerSpatialLounge = () => {
     // Attach local audio track if already active
     if (localStreamRef.current) {
       localStreamRef.current.getAudioTracks().forEach((track) => {
-        pc.addTrack(track, localStreamRef.current!);
+        if (track.readyState === "live") {
+          pc.addTrack(track, localStreamRef.current!);
+        }
       });
     }
 
@@ -729,15 +991,21 @@ export const PeerSpatialLounge = () => {
     };
 
     pc.ontrack = (event) => {
+      if (livekitRoomRef.current?.state === "connected") return;
       const audioTrack = event.track;
       if (audioTrack && audioTrack.kind === "audio" && audioManagerRef.current) {
         const currentPartner = partnerInfoRef.current;
         const currentParticipants = participantsRef.current;
-        const remoteId =
+        const remoteId = canonicalId(
           remoteSenderIdRef.current ||
-          (currentPartner ? String(currentPartner.id) : currentParticipants[0]?.id || "partner");
+            currentPartner?.id ||
+            currentParticipants[0]?.id ||
+            "partner"
+        );
         const found = currentParticipants.find((p) => p.id === remoteId) || currentParticipants[0];
-        const targetX = found?.x ?? (isPeerCounselor ? 600 : 400);
+        const fallbackRole =
+          localParticipantRef.current.role === "peer_counselor" ? "student" : "peer_counselor";
+        const targetX = found?.x ?? (fallbackRole === "student" ? 600 : 400);
         const targetY = found?.y ?? 320;
 
         audioManagerRef.current.attachTrack(
@@ -758,34 +1026,104 @@ export const PeerSpatialLounge = () => {
     pc.onconnectionstatechange = () => {
       if (pc.connectionState === "connected") {
         setLivekitConnected(true);
+      } else if (pc.connectionState === "failed") {
+        if (isPolitePeer(remoteSenderIdRef.current)) {
+          sendSignal("spatial-renegotiate", { senderId: localParticipantRef.current.id });
+        } else {
+          void sendDirectOffer(pc, { iceRestart: true });
+        }
+      }
+    };
+
+    pc.oniceconnectionstatechange = () => {
+      if (pc.iceConnectionState === "connected" || pc.iceConnectionState === "completed") {
+        setLivekitConnected(true);
+      } else if (pc.iceConnectionState === "failed" && !isPolitePeer(remoteSenderIdRef.current)) {
+        void sendDirectOffer(pc, { iceRestart: true });
       }
     };
 
     // Standard W3C Perfect Negotiation
-    pc.onnegotiationneeded = async () => {
-      try {
-        makingOfferRef.current = true;
-        const offer = await pc.createOffer({ offerToReceiveAudio: true });
-        if (pc.signalingState !== "stable") return;
-        await pc.setLocalDescription(offer);
-        sendSignal("spatial-offer", {
-          sdp: offer,
-          senderId: localParticipantRef.current.id,
-        });
-      } catch (err) {
-        console.warn("[SpatialRTC] Negotiation needed error:", err);
-      } finally {
-        makingOfferRef.current = false;
-      }
+    pc.onnegotiationneeded = () => {
+      if (livekitRoomRef.current?.state === "connected") return;
+      if (makingOfferRef.current) return;
+      void sendDirectOffer(pc);
     };
 
     return pc;
-  }, [isPeerCounselor, sendSignal]);
+  }, [isPolitePeer, sendDirectOffer, sendSignal]);
+
+  /**
+   * Ensure direct WebRTC offers are re-sent when a peer joins after we already turned on
+   * our mic (otherwise our earlier offer vanished into an unsubscribed broadcast channel).
+   */
+  const ensureDirectOffer = useCallback(
+    async (reason: "join" | "subscribed" | "fallback" | "renegotiate") => {
+      if (livekitRoomRef.current?.state === "connected") return;
+      if (supabaseStatusRef.current !== "SUBSCRIBED") {
+        pendingDirectNegotiationRef.current = true;
+        return;
+      }
+
+      const existingPc = peerConnectionRef.current;
+      const alreadyConnected =
+        existingPc &&
+        existingPc.signalingState !== "closed" &&
+        (existingPc.connectionState === "connected" ||
+          existingPc.iceConnectionState === "connected" ||
+          existingPc.iceConnectionState === "completed");
+      if (alreadyConnected && reason !== "renegotiate") return;
+
+      const hasLocalLiveTrack = Boolean(
+        localStreamRef.current?.getAudioTracks().some((t) => t.readyState === "live")
+      );
+      const shouldInitiate =
+        hasLocalLiveTrack ||
+        reason === "renegotiate" ||
+        !isPolitePeer(remoteSenderIdRef.current) ||
+        Boolean(pendingDirectNegotiationRef.current);
+
+      if (!shouldInitiate) return;
+
+      const pc = getOrCreatePeerConnection();
+
+      if (pc.signalingState === "have-local-offer") {
+        // When a brand-new peer joins or asks to renegotiate, roll back the unanswered
+        // offer and send a fresh one with iceRestart so fresh ICE candidates reach them.
+        if (reason === "join" || reason === "renegotiate" || reason === "fallback") {
+          try {
+            await pc.setLocalDescription({ type: "rollback" });
+          } catch {
+            // Fall through and resend existing localDescription below
+          }
+          if (pc.signalingState === "stable") {
+            await sendDirectOffer(pc, { iceRestart: true });
+            return;
+          }
+        }
+        if (pc.localDescription) {
+          sendSignal("spatial-offer", {
+            sdp: pc.localDescription,
+            senderId: localParticipantRef.current.id,
+          });
+          pendingDirectNegotiationRef.current = false;
+        }
+        return;
+      }
+
+      if (pc.signalingState === "stable") {
+        await sendDirectOffer(pc, reason === "renegotiate" ? { iceRestart: true } : undefined);
+      }
+    },
+    [getOrCreatePeerConnection, isPolitePeer, sendDirectOffer, sendSignal]
+  );
 
   const handleRemoteOffer = useCallback(
     async (payload: any) => {
-      if (!payload?.sdp || payload.senderId === localParticipantRef.current.id) return;
-      if (payload.senderId) remoteSenderIdRef.current = payload.senderId;
+      if (livekitRoomRef.current?.state === "connected") return;
+      const senderId = canonicalId(payload?.senderId);
+      if (!payload?.sdp || !senderId || senderId === localParticipantRef.current.id) return;
+      remoteSenderIdRef.current = senderId;
       try {
         const pc = getOrCreatePeerConnection();
         const readyForOffer =
@@ -794,7 +1132,19 @@ export const PeerSpatialLounge = () => {
         const offerCollision = !readyForOffer;
 
         if (offerCollision) {
-          if (!isPolite) {
+          if (!isPolitePeer(senderId)) {
+            // Broadcast signaling can drop our earlier offer if the partner hadn't joined
+            // yet — re-send our pending offer instead of silently deadlocking forever.
+            if (
+              pc.signalingState === "have-local-offer" &&
+              pc.localDescription &&
+              pc.connectionState !== "connected"
+            ) {
+              sendSignal("spatial-offer", {
+                sdp: pc.localDescription,
+                senderId: localParticipantRef.current.id,
+              });
+            }
             return;
           }
           await Promise.all([
@@ -816,22 +1166,25 @@ export const PeerSpatialLounge = () => {
         await pc.setLocalDescription(answer);
 
         sendSignal("spatial-answer", {
-          sdp: answer,
+          sdp: pc.localDescription ?? answer,
           senderId: localParticipantRef.current.id,
         });
       } catch (err) {
         console.warn("[SpatialRTC] Remote offer error:", err);
       }
     },
-    [getOrCreatePeerConnection, isPolite, sendSignal]
+    [getOrCreatePeerConnection, isPolitePeer, sendSignal]
   );
 
   const handleRemoteAnswer = useCallback(
     async (payload: any) => {
-      if (!payload?.sdp || payload.senderId === localParticipantRef.current.id) return;
-      if (payload.senderId) remoteSenderIdRef.current = payload.senderId;
+      if (livekitRoomRef.current?.state === "connected") return;
+      const senderId = canonicalId(payload?.senderId);
+      if (!payload?.sdp || !senderId || senderId === localParticipantRef.current.id) return;
+      remoteSenderIdRef.current = senderId;
       try {
-        const pc = getOrCreatePeerConnection();
+        const pc = peerConnectionRef.current;
+        if (!pc || pc.signalingState !== "have-local-offer") return;
         isSettingRemoteAnswerPendingRef.current = true;
         await pc.setRemoteDescription(new RTCSessionDescription(payload.sdp));
         isSettingRemoteAnswerPendingRef.current = false;
@@ -847,18 +1200,20 @@ export const PeerSpatialLounge = () => {
         console.warn("[SpatialRTC] Remote answer error:", err);
       }
     },
-    [getOrCreatePeerConnection]
+    []
   );
 
   const handleRemoteIce = useCallback(
     async (payload: any) => {
-      if (!payload?.candidate || payload.senderId === localParticipantRef.current.id) return;
-      if (payload.senderId) remoteSenderIdRef.current = payload.senderId;
+      if (livekitRoomRef.current?.state === "connected") return;
+      const senderId = canonicalId(payload?.senderId);
+      if (!payload?.candidate || !senderId || senderId === localParticipantRef.current.id) return;
+      remoteSenderIdRef.current = senderId;
       try {
         const pc = peerConnectionRef.current;
         if (pc && pc.remoteDescription && pc.remoteDescription.type) {
           await pc.addIceCandidate(new RTCIceCandidate(payload.candidate)).catch(() => {});
-        } else {
+        } else if (iceCandidateQueueRef.current.length < 100) {
           iceCandidateQueueRef.current.push(payload.candidate);
         }
       } catch (err) {
@@ -868,40 +1223,55 @@ export const PeerSpatialLounge = () => {
     []
   );
 
-  // Chat receive handler
-  const handleReceiveChatMessage = useCallback((senderId: string, senderName: string, text: string) => {
-    setChatMessages((prev) => [
-      ...prev,
-      {
-        id: `msg-${Date.now()}-${Math.random()}`,
-        senderId,
-        senderName,
-        avatar: "dino-green",
-        text,
-        timestamp: "Just now",
-      },
-    ]);
+  // Chat receive handler (deduplicated across Supabase + LiveKit transports)
+  const handleReceiveChatMessage = useCallback(
+    (rawSenderId: string, senderName: string, text: string, msgId?: string) => {
+      const senderId = canonicalId(rawSenderId);
+      if (!text || senderId === localParticipantRef.current.id) return;
+      if (!rememberEventId(msgId)) return;
 
-    setParticipants((prev) =>
-      prev.map((p) => (p.id === senderId ? { ...p, speechText: text } : p))
-    );
+      const sender = participantsRef.current.find((p) => p.id === senderId);
+      const avatar = (sender?.avatar || "dino-green") as AvatarStyle;
 
-    setTimeout(() => {
+      setChatMessages((prev) => [
+        ...prev,
+        {
+          id: msgId || makeEventId("msg"),
+          senderId,
+          senderName: senderName || sender?.name || "Partner",
+          avatar,
+          text,
+          timestamp: "Just now",
+        },
+      ]);
+
       setParticipants((prev) =>
-        prev.map((p) => (p.id === senderId && p.speechText === text ? { ...p, speechText: undefined } : p))
+        prev.map((p) => (p.id === senderId ? { ...p, speechText: text } : p))
       );
-    }, 6000);
-  }, []);
 
-  // Reaction receive handler
-  const handleReceiveReaction = useCallback((senderId: string, emoji: string) => {
-    setParticipants((prev) => {
-      const sender = prev.find((p) => p.id === senderId);
+      setTimeout(() => {
+        setParticipants((prev) =>
+          prev.map((p) => (p.id === senderId && p.speechText === text ? { ...p, speechText: undefined } : p))
+        );
+      }, 6000);
+    },
+    [rememberEventId]
+  );
+
+  // Reaction receive handler (deduplicated and side-effect free updater)
+  const handleReceiveReaction = useCallback(
+    (rawSenderId: string, emoji: string, rxId?: string) => {
+      const senderId = canonicalId(rawSenderId);
+      if (!emoji || senderId === localParticipantRef.current.id) return;
+      if (!rememberEventId(rxId)) return;
+
+      const sender = participantsRef.current.find((p) => p.id === senderId);
       const rxX = sender?.x ?? 500;
       const rxY = sender?.y ?? 300;
+      const id = rxId || makeEventId("rx");
 
       const newReaction: FloatingReaction = {
-        id: `rx-${Date.now()}-${Math.random()}`,
+        id,
         emoji,
         x: rxX,
         y: rxY - 30,
@@ -910,12 +1280,11 @@ export const PeerSpatialLounge = () => {
 
       setFloatingReactions((curr) => [...curr, newReaction]);
       setTimeout(() => {
-        setFloatingReactions((curr) => curr.filter((r) => r.id !== newReaction.id));
+        setFloatingReactions((curr) => curr.filter((r) => r.id !== id));
       }, 2500);
-
-      return prev;
-    });
-  }, []);
+    },
+    [rememberEventId]
+  );
 
   /** Canonical ids of everyone currently connected to the LiveKit room. */
   const livekitIdentities = useCallback((): string[] => {
@@ -948,6 +1317,7 @@ export const PeerSpatialLounge = () => {
         avatar: me.avatar,
         isTalking: override?.isTalking ?? me.isTalking,
         isMuted: !isMicActiveRef.current,
+        ts: Date.now(),
       };
     },
     []
@@ -960,6 +1330,8 @@ export const PeerSpatialLounge = () => {
     handleRemoteIce,
     handleReceiveChatMessage,
     handleReceiveReaction,
+    ensureDirectOffer,
+    resetPeerConnection,
   });
   useEffect(() => {
     handlersRef.current = {
@@ -968,11 +1340,16 @@ export const PeerSpatialLounge = () => {
       handleRemoteIce,
       handleReceiveChatMessage,
       handleReceiveReaction,
+      ensureDirectOffer,
+      resetPeerConnection,
     };
   });
 
   // Supabase Realtime broadcast & presence channel subscription - stable throughout the session
   useEffect(() => {
+    // Wait until authenticated user id resolves so presence is never keyed under "guest".
+    if (sessionId && !authUserId) return;
+
     const channelKey = sessionId ? `spatial-lounge-${sessionId}` : `spatial-lounge-public`;
     const channel = supabase.channel(channelKey, {
       config: {
@@ -981,9 +1358,13 @@ export const PeerSpatialLounge = () => {
       },
     });
     supabaseChannelRef.current = channel;
+    supabaseStatusRef.current = "JOINING";
 
-    // Broadcast departure so partner immediately sees avatar vanish and clear lingering invite
+    // Broadcast departure so partner immediately sees avatar vanish.
+    // Note: intentionally do NOT cancel the session invitation here — StrictMode remounts
+    // and F5 refreshes both fire cleanup/beforeunload, which wiped active student banners.
     const broadcastLeave = () => {
+      if (supabaseStatusRef.current !== "SUBSCRIBED") return;
       try {
         void channel.send({
           type: "broadcast",
@@ -997,22 +1378,6 @@ export const PeerSpatialLounge = () => {
       } catch (err) {
         console.warn("Error broadcasting leave:", err);
       }
-
-      if (isPeerCounselor && sessionId) {
-        try {
-          const token = localStorage.getItem("auth_token") || localStorage.getItem("token");
-          fetch(`/api/sessions/${sessionId}/spatial-lounge/cancel`, {
-            method: "POST",
-            headers: {
-              "Content-Type": "application/json",
-              ...(token ? { Authorization: `Bearer ${token}` } : {}),
-            },
-            keepalive: true,
-          }).catch(() => {});
-        } catch {
-          // ignore
-        }
-      }
     };
 
     channel
@@ -1025,28 +1390,40 @@ export const PeerSpatialLounge = () => {
         if (now - (lastJoinToastTimeRef.current[pid] || 0) > 4000) {
           lastJoinToastTimeRef.current[pid] = now;
           audioManagerRef.current?.playChime("join");
-          toast.success(`${payload.name ||"Partner"} entered the Meadow!`, {
+          toast.success(`${payload.name || "Partner"} entered the Meadow!`, {
             id: `join-${pid}`,
           });
         }
 
         // Reply back with our current position so newcomer sees us immediately
-        void channel.send({
-          type: "broadcast",
-          event: "spatial-move",
-          payload: buildMovePayload(),
-        });
+        if (supabaseStatusRef.current === "SUBSCRIBED") {
+          void channel.send({
+            type: "broadcast",
+            event: "spatial-move",
+            payload: buildMovePayload(),
+          });
+        }
+
+        // Re-negotiate direct WebRTC if LiveKit isn't connected so an offer sent before
+        // the partner joined can never leave audio stuck silent.
+        void handlersRef.current.ensureDirectOffer("join");
       })
       .on("broadcast", { event: "spatial-leave" }, ({ payload }) => {
         const pid = canonicalId(payload?.id);
         if (!pid || pid === localParticipantRef.current.id) return;
+        if (isIdentityInLivekitRoom(pid)) return;
+        participantLastSeenAtRef.current.delete(pid);
+        participantUpdatedAtRef.current.delete(pid);
         setParticipants((prev) => prev.filter((p) => p.id !== pid));
         audioManagerRef.current?.detachTrack(pid);
+        if (livekitRoomRef.current?.state !== "connected") {
+          handlersRef.current.resetPeerConnection();
+        }
         const now = Date.now();
         if (now - (lastLeaveToastTimeRef.current[pid] || 0) > 4000) {
           lastLeaveToastTimeRef.current[pid] = now;
           audioManagerRef.current?.playChime("leave");
-          toast.info(`${payload.name ||"Partner"} left the Meadow.`, {
+          toast.info(`${payload.name || "Partner"} left the Meadow.`, {
             id: `leave-${pid}`,
           });
         }
@@ -1076,6 +1453,7 @@ export const PeerSpatialLounge = () => {
             y: typeof p.y === "number" ? p.y : undefined,
             isTalking: typeof p.isTalking === "boolean" ? p.isTalking : undefined,
             isMuted: typeof p.isMuted === "boolean" ? p.isMuted : undefined,
+            ts: typeof p.ts === "number" ? p.ts : undefined,
           });
 
           const now = Date.now();
@@ -1083,17 +1461,21 @@ export const PeerSpatialLounge = () => {
             lastJoinToastTimeRef.current[pid] = now;
             audioManagerRef.current?.playChime("join");
             toast.success(
-              `${p.name || partnerInfoRef.current?.name ||"Partner"} entered the Meadow!`,
+              `${p.name || partnerInfoRef.current?.name || "Partner"} entered the Meadow!`,
               { id: `join-${pid}` }
             );
           }
 
           // Reply back with our current position immediately so newcomer sees us
-          void channel.send({
-            type: "broadcast",
-            event: "spatial-move",
-            payload: buildMovePayload(),
-          });
+          if (supabaseStatusRef.current === "SUBSCRIBED") {
+            void channel.send({
+              type: "broadcast",
+              event: "spatial-move",
+              payload: buildMovePayload(),
+            });
+          }
+
+          void handlersRef.current.ensureDirectOffer("join");
         });
       })
       .on("presence", { event: "leave" }, ({ key, leftPresences }) => {
@@ -1104,8 +1486,13 @@ export const PeerSpatialLounge = () => {
         // LiveKit room — Realtime and LiveKit reconnect independently.
         if (isIdentityInLivekitRoom(leftId)) return;
 
+        participantLastSeenAtRef.current.delete(leftId);
+        participantUpdatedAtRef.current.delete(leftId);
         setParticipants((prev) => prev.filter((p) => p.id !== leftId));
         audioManagerRef.current?.detachTrack(leftId);
+        if (livekitRoomRef.current?.state !== "connected") {
+          handlersRef.current.resetPeerConnection();
+        }
         const now = Date.now();
         if (now - (lastLeaveToastTimeRef.current[leftId] || 0) > 4000) {
           lastLeaveToastTimeRef.current[leftId] = now;
@@ -1115,6 +1502,7 @@ export const PeerSpatialLounge = () => {
       .on("presence", { event: "sync" }, () => {
         const state = channel.presenceState<any>();
         const myId = localParticipantRef.current.id;
+        const now = Date.now();
         const presenceById = new Map<string, any>();
 
         Object.entries(state).forEach(([key, presences]) => {
@@ -1122,20 +1510,24 @@ export const PeerSpatialLounge = () => {
           presences.forEach((p: any) => {
             const pid = canonicalId(p.id || key);
             if (!pid || pid === myId) return;
-            if (!presenceById.has(pid)) {
+            const prev = presenceById.get(pid);
+            if (!prev || (typeof p.ts === "number" && p.ts >= (prev.ts ?? 0))) {
               presenceById.set(pid, p);
             }
           });
         });
 
-        // Presence is only ONE of the two transports. Anyone currently in the LiveKit room
-        // is still present even if Realtime has not seen them, so the union of both decides
-        // who stays — reconciling against presence alone used to drop LiveKit participants
-        // and detach their audio on every sync tick.
+        // Presence is only ONE transport; also keep anyone in LiveKit or seen via a
+        // recent broadcast so a delayed/throttled track() never detaches live audio.
         const liveIds = new Set<string>([
           ...presenceById.keys(),
           ...livekitIdentities(),
         ]);
+        participantLastSeenAtRef.current.forEach((seenAt, pid) => {
+          if (now - seenAt < BROADCAST_GRACE_MS) {
+            liveIds.add(pid);
+          }
+        });
 
         setParticipants((prev) => {
           const map = new Map<string, LoungeParticipant>();
@@ -1150,33 +1542,46 @@ export const PeerSpatialLounge = () => {
 
           presenceById.forEach((p, pid) => {
             const existing = map.get(pid);
-            const merged: LoungeParticipant = {
-              id: pid,
-              name:
-                p.name ||
-                existing?.name ||
-                partnerInfoRef.current?.name ||
-                (isPeerCounselor ? "Student" : "Peer Counselor"),
-              role: p.role || existing?.role || (isPeerCounselor ? "student" : "peer_counselor"),
-              avatar: (p.avatar ||
-                existing?.avatar ||
-                (isPeerCounselor ? "dino-green" : "dino-blue")) as AvatarStyle,
-              x: typeof p.x === "number" ? p.x : existing?.x ?? (isPeerCounselor ? 600 : 400),
-              y: typeof p.y === "number" ? p.y : existing?.y ?? 320,
-              isTalking:
-                typeof p.isTalking === "boolean" ? p.isTalking : Boolean(existing?.isTalking),
-              isMuted: typeof p.isMuted === "boolean" ? p.isMuted : existing?.isMuted ?? true,
-              speechText: existing?.speechText,
-              isLocal: false,
-            };
+            const presenceTs = typeof p.ts === "number" ? p.ts : 0;
+            const lastBroadcastTs = participantUpdatedAtRef.current.get(pid) ?? 0;
+            const usePresenceFields = !existing || presenceTs > lastBroadcastTs;
+            const fallbackRole =
+              localParticipantRef.current.role === "peer_counselor" ? "student" : "peer_counselor";
+
+            if (usePresenceFields && presenceTs > 0) {
+              participantUpdatedAtRef.current.set(pid, presenceTs);
+            }
+            participantLastSeenAtRef.current.set(pid, now);
+
+            const merged: LoungeParticipant = usePresenceFields
+              ? {
+                  id: pid,
+                  name:
+                    p.name ||
+                    existing?.name ||
+                    partnerInfoRef.current?.name ||
+                    (fallbackRole === "student" ? "Student" : "Peer Counselor"),
+                  role: p.role || existing?.role || fallbackRole,
+                  avatar: (p.avatar ||
+                    existing?.avatar ||
+                    (fallbackRole === "student" ? "dino-green" : "dino-blue")) as AvatarStyle,
+                  x: typeof p.x === "number" ? p.x : existing?.x ?? (fallbackRole === "student" ? 600 : 400),
+                  y: typeof p.y === "number" ? p.y : existing?.y ?? 320,
+                  isTalking:
+                    typeof p.isTalking === "boolean" ? p.isTalking : Boolean(existing?.isTalking),
+                  isMuted: typeof p.isMuted === "boolean" ? p.isMuted : existing?.isMuted ?? true,
+                  speechText: existing?.speechText,
+                  isLocal: false,
+                }
+              : existing!;
+
             map.set(pid, merged);
 
             if (!existing) {
               remoteSenderIdRef.current = pid;
-              const now = Date.now();
               if (now - (lastJoinToastTimeRef.current[pid] || 0) > 4000) {
                 lastJoinToastTimeRef.current[pid] = now;
-                toast.success(`${merged.name} entered the Meadow!`, { id:`join-${pid}`});
+                toast.success(`${merged.name} entered the Meadow!`, { id: `join-${pid}` });
               }
             }
           });
@@ -1191,41 +1596,53 @@ export const PeerSpatialLounge = () => {
         });
       })
       .on("broadcast", { event: "spatial-offer" }, ({ payload }) => {
-        if (payload?.senderId) remoteSenderIdRef.current = payload.senderId;
+        if (payload?.senderId) remoteSenderIdRef.current = canonicalId(payload.senderId);
         void handlersRef.current.handleRemoteOffer(payload);
       })
       .on("broadcast", { event: "spatial-answer" }, ({ payload }) => {
-        if (payload?.senderId) remoteSenderIdRef.current = payload.senderId;
+        if (payload?.senderId) remoteSenderIdRef.current = canonicalId(payload.senderId);
         void handlersRef.current.handleRemoteAnswer(payload);
       })
       .on("broadcast", { event: "spatial-ice" }, ({ payload }) => {
-        if (payload?.senderId) remoteSenderIdRef.current = payload.senderId;
+        if (payload?.senderId) remoteSenderIdRef.current = canonicalId(payload.senderId);
         void handlersRef.current.handleRemoteIce(payload);
       })
+      .on("broadcast", { event: "spatial-renegotiate" }, ({ payload }) => {
+        if (canonicalId(payload?.senderId) === localParticipantRef.current.id) return;
+        void handlersRef.current.ensureDirectOffer("renegotiate");
+      })
       .on("broadcast", { event: "spatial-chat" }, ({ payload }) => {
-        if (payload?.senderId === localParticipantRef.current.id) return;
-        handlersRef.current.handleReceiveChatMessage(payload.senderId, payload.senderName, payload.text);
+        if (canonicalId(payload?.senderId) === localParticipantRef.current.id) return;
+        handlersRef.current.handleReceiveChatMessage(
+          payload.senderId,
+          payload.senderName,
+          payload.text,
+          payload.msgId
+        );
       })
       .on("broadcast", { event: "spatial-reaction" }, ({ payload }) => {
-        if (payload?.senderId === localParticipantRef.current.id) return;
-        handlersRef.current.handleReceiveReaction(payload.senderId, payload.emoji);
+        if (canonicalId(payload?.senderId) === localParticipantRef.current.id) return;
+        handlersRef.current.handleReceiveReaction(payload.senderId, payload.emoji, payload.rxId);
       })
       .subscribe((status) => {
         supabaseStatusRef.current = status;
 
         if (status === "SUBSCRIBED") {
           loggedDeadTransportRef.current = false;
-          void channel.track(buildMovePayload());
+          const joinPayload = buildMovePayload();
+          lastPresenceTrackAtRef.current = Date.now();
+          void channel.track(joinPayload);
           void channel.send({
             type: "broadcast",
             event: "spatial-join",
-            payload: buildMovePayload(),
+            payload: joinPayload,
           });
+          if (pendingDirectNegotiationRef.current) {
+            void handlersRef.current.ensureDirectOffer("subscribed");
+          }
           return;
         }
 
-        // CHANNEL_ERROR / TIMED_OUT / CLOSED used to be swallowed here, which is what made
-        // "my partner can't see me move or speak" so hard to diagnose from the outside.
         if (status === "CHANNEL_ERROR" || status === "TIMED_OUT") {
           console.warn("[Meadow] Presence channel status:", status);
         }
@@ -1239,17 +1656,18 @@ export const PeerSpatialLounge = () => {
       window.removeEventListener("beforeunload", broadcastLeave);
       window.removeEventListener("pagehide", broadcastLeave);
       broadcastLeave();
-      if (isPeerCounselor && sessionId) {
-        void api.cancelSessionSpatialLounge(sessionId).catch(() => {});
-      }
       void supabase.removeChannel(channel);
       supabaseChannelRef.current = null;
+      supabaseStatusRef.current = "CLOSED";
     };
-  }, [sessionId]);
+  }, [sessionId, authUserId, buildMovePayload, isIdentityInLivekitRoom, livekitIdentities, upsertRemoteParticipant]);
 
   /** Push the current position/voice state onto both transports. */
   const publishPresenceState = useCallback(
-    (override?: Partial<Pick<LoungeParticipant, "x" | "y" | "isTalking">>) => {
+    (
+      override?: Partial<Pick<LoungeParticipant, "x" | "y" | "isTalking">>,
+      options?: { forceTrack?: boolean }
+    ) => {
       const payload = buildMovePayload(override);
       let delivered = false;
 
@@ -1260,9 +1678,30 @@ export const PeerSpatialLounge = () => {
           event: "spatial-move",
           payload,
         });
-        // Keep presence state current too, so a partner joining later reads the right
-        // position from presenceState() instead of our spawn point.
-        void supabaseChannelRef.current.track(payload);
+
+        // Keep presence state synced without hammering track() on every 60ms walk step.
+        const now = Date.now();
+        const shouldTrackNow =
+          options?.forceTrack ||
+          (override && "isTalking" in override) ||
+          now - lastPresenceTrackAtRef.current >= PRESENCE_TRACK_INTERVAL_MS;
+
+        if (shouldTrackNow) {
+          lastPresenceTrackAtRef.current = now;
+          if (presenceFlushTimerRef.current !== null) {
+            clearTimeout(presenceFlushTimerRef.current);
+            presenceFlushTimerRef.current = null;
+          }
+          void supabaseChannelRef.current.track(payload);
+        } else if (presenceFlushTimerRef.current === null) {
+          presenceFlushTimerRef.current = setTimeout(() => {
+            presenceFlushTimerRef.current = null;
+            if (supabaseChannelRef.current && supabaseStatusRef.current === "SUBSCRIBED") {
+              lastPresenceTrackAtRef.current = Date.now();
+              void supabaseChannelRef.current.track(buildMovePayload());
+            }
+          }, PRESENCE_TRACK_INTERVAL_MS);
+        }
       }
 
       if (livekitRoomRef.current?.state === "connected") {
@@ -1350,20 +1789,78 @@ export const PeerSpatialLounge = () => {
     []
   );
 
-  // Flush any owed move on unmount so a partner never sees us frozen mid-step.
+  // Flush/clear timers on unmount so no stale callbacks fire after leaving.
   useEffect(
     () => () => {
       if (moveFlushTimerRef.current !== null) {
         clearTimeout(moveFlushTimerRef.current);
         moveFlushTimerRef.current = null;
       }
+      if (presenceFlushTimerRef.current !== null) {
+        clearTimeout(presenceFlushTimerRef.current);
+        presenceFlushTimerRef.current = null;
+      }
     },
     []
   );
 
+  const startMicAnalyser = useCallback(
+    (stream: MediaStream) => {
+      stopMicAnalyser();
+      const manager = audioManagerRef.current;
+      if (!manager) return;
+
+      const { getVolume, cleanup } = manager.createMicLevelAnalyser(stream);
+      micAnalyserCleanupRef.current = cleanup;
+      let speakingHoldUntil = 0;
+      let currentSpeakingState = false;
+      let lastMeterUpdateAt = 0;
+
+      const volumeLoop = () => {
+        const vol = getVolume();
+        const now = Date.now();
+
+        // Throttle visual meter state updates to ~16fps (every 60ms) to prevent re-render thrashing
+        if (now - lastMeterUpdateAt > 60) {
+          setMicLevel(vol);
+          lastMeterUpdateAt = now;
+        }
+
+        // Hysteresis + Speech Hangover VAD:
+        // When voice volume crosses audible threshold, hold the active speaking state for 450ms
+        // to naturally bridge inter-syllable pauses and prevent jitter/glitching.
+        if (vol > 0.035) {
+          speakingHoldUntil = now + 450;
+        }
+
+        const isSpeaking = now < speakingHoldUntil;
+
+        if (isSpeaking !== currentSpeakingState) {
+          currentSpeakingState = isSpeaking;
+          localParticipantRef.current = {
+            ...localParticipantRef.current,
+            isTalking: isSpeaking,
+          };
+          setLocalParticipant((prev) =>
+            prev.isTalking === isSpeaking ? prev : { ...prev, isTalking: isSpeaking }
+          );
+          // Voice-activity flips go out on both transports.
+          publishPresenceStateRef.current({ isTalking: isSpeaking });
+        }
+
+        micAnalyserAnimationRef.current = requestAnimationFrame(volumeLoop);
+      };
+      micAnalyserAnimationRef.current = requestAnimationFrame(volumeLoop);
+    },
+    [stopMicAnalyser]
+  );
+
   // Toggle Microphone / Request Audio to Talk
   const handleToggleMic = async () => {
-    audioManagerRef.current?.ensureContext();
+    void audioManagerRef.current?.resumeAll();
+    if (livekitRoomRef.current && !livekitRoomRef.current.canPlaybackAudio) {
+      void livekitRoomRef.current.startAudio().catch(() => {});
+    }
 
     if (isMicActive) {
       if (localStreamRef.current) {
@@ -1378,10 +1875,7 @@ export const PeerSpatialLounge = () => {
           console.warn("LiveKit mute error:", err);
         }
       }
-      if (micAnalyserAnimationRef.current) {
-        cancelAnimationFrame(micAnalyserAnimationRef.current);
-        micAnalyserAnimationRef.current = null;
-      }
+      stopMicAnalyser();
 
       setMicLevel(0);
       setIsMicActive(false);
@@ -1393,37 +1887,24 @@ export const PeerSpatialLounge = () => {
         isMuted: true,
       };
       setLocalParticipant((prev) => ({ ...prev, isTalking: false, isMuted: true }));
-      publishPresenceState({ isTalking: false });
+      publishPresenceState({ isTalking: false }, { forceTrack: true });
       toast.info("Microphone muted.");
     } else {
       try {
         let stream = localStreamRef.current;
         if (!stream || stream.getAudioTracks().length === 0 || stream.getAudioTracks()[0].readyState === "ended") {
-          const constraints: MediaStreamConstraints = {
-            audio: selectedAudioDeviceId === "default" ? true : { deviceId: { exact: selectedAudioDeviceId } },
-            video: false,
-          };
-          stream = await navigator.mediaDevices.getUserMedia(constraints);
+          stream = await getMicrophoneStream(selectedAudioDeviceId);
           localStreamRef.current = stream;
+          void refreshAudioDevices();
         } else {
           stream.getAudioTracks().forEach((track) => (track.enabled = true));
         }
 
         const audioTrack = stream.getAudioTracks()[0];
+        const useLivekit = livekitRoomRef.current?.state === "connected";
 
-        // 1. Hook up to direct WebRTC peer connection
-        const pc = getOrCreatePeerConnection();
-        const senders = pc.getSenders();
-        const audioSender = senders.find((s) => s.track?.kind === "audio");
-        if (audioSender && audioTrack) {
-          await audioSender.replaceTrack(audioTrack);
-        } else if (audioTrack) {
-          pc.addTrack(audioTrack, stream);
-        }
-
-        // 2. Hook up to LiveKit if connected. Re-publishing on every unmute stacks a new
-        // audio publication per toggle, so reuse the existing one where possible.
-        if (livekitRoomRef.current?.state === "connected" && audioTrack) {
+        if (useLivekit && livekitRoomRef.current && audioTrack) {
+          // LiveKit SFU path — do not also run direct WebRTC (prevents echo & race).
           const existingPub = livekitAudioPubRef.current;
           if (existingPub?.track) {
             try {
@@ -1441,61 +1922,42 @@ export const PeerSpatialLounge = () => {
                 // Already gone.
               }
               livekitAudioPubRef.current =
-                (await livekitRoomRef.current.localParticipant.publishTrack(audioTrack)) ?? null;
+                (await livekitRoomRef.current.localParticipant.publishTrack(audioTrack, {
+                  source: Track.Source.Microphone,
+                })) ?? null;
             }
           } else {
             livekitAudioPubRef.current =
-              (await livekitRoomRef.current.localParticipant.publishTrack(audioTrack)) ?? null;
+              (await livekitRoomRef.current.localParticipant.publishTrack(audioTrack, {
+                source: Track.Source.Microphone,
+              })) ?? null;
+          }
+        } else if (audioTrack) {
+          // Direct WebRTC P2P path
+          const pc = getOrCreatePeerConnection();
+          const audioTransceiver = pc
+            .getTransceivers()
+            .find((t) => t.receiver.track?.kind === "audio" || t.sender.track?.kind === "audio");
+          if (audioTransceiver) {
+            if (audioTransceiver.sender.track !== audioTrack) {
+              await audioTransceiver.sender.replaceTrack(audioTrack);
+            }
+            if (audioTransceiver.direction === "recvonly") {
+              audioTransceiver.direction = "sendrecv";
+            }
+          } else {
+            pc.addTrack(audioTrack, stream);
+          }
+          if (pc.connectionState !== "connected" && pc.signalingState === "stable") {
+            await sendDirectOffer(pc);
           }
         }
 
-        // 3. Audible confirmation chime
+        // Audible confirmation chime
         audioManagerRef.current?.playChime("mic-on");
 
-        // 4. Real-time microphone audio level meter & voice activity animation
-        if (audioManagerRef.current) {
-          const { getVolume } = audioManagerRef.current.createMicLevelAnalyser(stream);
-          let speakingHoldUntil = 0;
-          let currentSpeakingState = false;
-          let lastMeterUpdateAt = 0;
-
-          const volumeLoop = () => {
-            const vol = getVolume();
-            const now = Date.now();
-
-            // Throttle visual meter state updates to ~16fps (every 60ms) to prevent re-render thrashing
-            if (now - lastMeterUpdateAt > 60) {
-              setMicLevel(vol);
-              lastMeterUpdateAt = now;
-            }
-
-            // Hysteresis + Speech Hangover VAD:
-            // When voice volume crosses audible threshold, hold the active speaking state for 450ms
-            // to naturally bridge inter-syllable pauses and prevent jitter/glitching.
-            if (vol > 0.035) {
-              speakingHoldUntil = now + 450;
-            }
-
-            const isSpeaking = now < speakingHoldUntil;
-
-            if (isSpeaking !== currentSpeakingState) {
-              currentSpeakingState = isSpeaking;
-              localParticipantRef.current = {
-                ...localParticipantRef.current,
-                isTalking: isSpeaking,
-              };
-              setLocalParticipant((prev) =>
-                prev.isTalking === isSpeaking ? prev : { ...prev, isTalking: isSpeaking }
-              );
-              // Voice-activity flips go out on both transports, not just the Supabase
-              // signalling channel — a LiveKit-only partner never saw the talking ring.
-              publishPresenceStateRef.current({ isTalking: isSpeaking });
-            }
-
-            micAnalyserAnimationRef.current = requestAnimationFrame(volumeLoop);
-          };
-          micAnalyserAnimationRef.current = requestAnimationFrame(volumeLoop);
-        }
+        // Real-time microphone audio level meter & voice activity animation
+        startMicAnalyser(stream);
 
         setIsMicActive(true);
         isMicActiveRef.current = true;
@@ -1505,10 +1967,11 @@ export const PeerSpatialLounge = () => {
           isMuted: false,
         };
         setLocalParticipant((prev) => ({ ...prev, isTalking: false, isMuted: false }));
-        publishPresenceState({ isTalking: false });
+        publishPresenceState({ isTalking: false }, { forceTrack: true });
 
         toast.success("Audio active! Walk near your partner in the meadow to hear each other in 3D.");
       } catch (err: unknown) {
+        console.warn("Microphone activation failed:", err);
         toast.error("Microphone permission needed to speak in the lounge.");
       }
     }
@@ -1522,21 +1985,10 @@ export const PeerSpatialLounge = () => {
         if (localStreamRef.current) {
           localStreamRef.current.getTracks().forEach((t) => t.stop());
         }
-        const constraints: MediaStreamConstraints = {
-          audio: deviceId === "default" ? true : { deviceId: { exact: deviceId } },
-          video: false,
-        };
-        const newStream = await navigator.mediaDevices.getUserMedia(constraints);
+        const newStream = await getMicrophoneStream(deviceId);
         localStreamRef.current = newStream;
         const newTrack = newStream.getAudioTracks()[0];
 
-        if (peerConnectionRef.current && newTrack) {
-          const senders = peerConnectionRef.current.getSenders();
-          const audioSender = senders.find((s) => s.track?.kind === "audio");
-          if (audioSender) {
-            await audioSender.replaceTrack(newTrack);
-          }
-        }
         if (livekitRoomRef.current?.state === "connected" && newTrack) {
           const existingPub = livekitAudioPubRef.current;
           if (existingPub?.track) {
@@ -1545,13 +1997,26 @@ export const PeerSpatialLounge = () => {
             }).replaceTrack(newTrack);
           } else {
             livekitAudioPubRef.current =
-              (await livekitRoomRef.current.localParticipant.publishTrack(newTrack)) ?? null;
+              (await livekitRoomRef.current.localParticipant.publishTrack(newTrack, {
+                source: Track.Source.Microphone,
+              })) ?? null;
+          }
+        } else if (peerConnectionRef.current && newTrack) {
+          const audioTransceiver = peerConnectionRef.current
+            .getTransceivers()
+            .find((t) => t.receiver.track?.kind === "audio" || t.sender.track?.kind === "audio");
+          if (audioTransceiver) {
+            await audioTransceiver.sender.replaceTrack(newTrack);
           }
         }
 
+        // Re-bind mic level analyser to the new stream so VU meter & speaking state keep working
+        startMicAnalyser(newStream);
+        void refreshAudioDevices();
         toast.success("Microphone updated!");
       } catch (err) {
         console.warn("Failed to switch audio input device:", err);
+        toast.error("Could not switch microphone device.");
       }
     }
   };
@@ -1560,10 +2025,11 @@ export const PeerSpatialLounge = () => {
   const handleToggleAmbient = () => {
     const manager = audioManagerRef.current;
     if (!manager) return;
+    manager.ensureContext();
     const me = localParticipantRef.current;
     const active = manager.toggleAmbientSpeaker(me.x, me.y);
     setIsAmbientPlaying(active);
-    toast(active?"Zen Meadow Radio turned on":"Zen Meadow Radio turned off");
+    toast(active ? "Zen Meadow Radio turned on" : "Zen Meadow Radio turned off");
   };
 
   /**
@@ -1578,8 +2044,9 @@ export const PeerSpatialLounge = () => {
   // Send Chat message
   const handleSendChatMessage = useCallback((text: string) => {
     const currentLocal = localParticipantRef.current;
+    const msgId = makeEventId("msg");
     const newMessage: LoungeChatMessage = {
-      id: `msg-${Date.now()}`,
+      id: msgId,
       senderId: currentLocal.id,
       senderName: currentLocal.name,
       avatar: currentLocal.avatar,
@@ -1599,11 +2066,12 @@ export const PeerSpatialLounge = () => {
       setLocalParticipant((prev) => (prev.speechText === text ? { ...prev, speechText: undefined } : prev));
     }, 6000);
 
-    if (supabaseChannelRef.current) {
+    if (supabaseChannelRef.current && supabaseStatusRef.current === "SUBSCRIBED") {
       void supabaseChannelRef.current.send({
         type: "broadcast",
         event: "spatial-chat",
         payload: {
+          msgId,
           senderId: currentLocal.id,
           senderName: currentLocal.name,
           text,
@@ -1615,6 +2083,7 @@ export const PeerSpatialLounge = () => {
       try {
         const payload = JSON.stringify({
           type: "chat",
+          msgId,
           text,
           name: currentLocal.name,
         });
@@ -1631,8 +2100,9 @@ export const PeerSpatialLounge = () => {
   // Send Floating Reaction
   const handleSendReaction = useCallback((emoji: string) => {
     const currentLocal = localParticipantRef.current;
+    const rxId = makeEventId("rx");
     const newReaction: FloatingReaction = {
-      id: `rx-${Date.now()}-${Math.random()}`,
+      id: rxId,
       emoji,
       x: currentLocal.x + (Math.random() * 40 - 20),
       y: currentLocal.y - 30,
@@ -1641,14 +2111,15 @@ export const PeerSpatialLounge = () => {
 
     setFloatingReactions((prev) => [...prev, newReaction]);
     setTimeout(() => {
-      setFloatingReactions((prev) => prev.filter((r) => r.id !== newReaction.id));
+      setFloatingReactions((prev) => prev.filter((r) => r.id !== rxId));
     }, 2500);
 
-    if (supabaseChannelRef.current) {
+    if (supabaseChannelRef.current && supabaseStatusRef.current === "SUBSCRIBED") {
       void supabaseChannelRef.current.send({
         type: "broadcast",
         event: "spatial-reaction",
         payload: {
+          rxId,
           senderId: currentLocal.id,
           emoji,
         },
@@ -1659,6 +2130,7 @@ export const PeerSpatialLounge = () => {
       try {
         const payload = JSON.stringify({
           type: "reaction",
+          rxId,
           emoji,
         });
         void livekitRoomRef.current.localParticipant.publishData(
@@ -1671,13 +2143,30 @@ export const PeerSpatialLounge = () => {
     }
   }, []);
 
-  // Profile alias & avatar customization
+  // Profile alias & avatar customization — persist locally, sync to backend cache, and broadcast.
   const handleSaveProfile = (newName: string, newAvatar: AvatarStyle) => {
-    setLocalParticipant((prev) => ({
-      ...prev,
+    const next: LoungeParticipant = {
+      ...localParticipantRef.current,
       name: newName,
       avatar: newAvatar,
-    }));
+    };
+    localParticipantRef.current = next;
+    setLocalParticipant(next);
+
+    const profileStorageKey = `spatial-profile:${sessionId ?? "public"}:${authUserId || "anon"}`;
+    try {
+      sessionStorage.setItem(profileStorageKey, JSON.stringify({ name: newName, avatar: newAvatar }));
+    } catch {
+      // Storage unavailable
+    }
+
+    if (sessionId) {
+      void api
+        .getSessionSpatialLoungeToken(sessionId, { avatar: newAvatar, explicit_avatar: true })
+        .catch(() => {});
+    }
+
+    publishPresenceState(undefined, { forceTrack: true });
     toast.success(`Appearance updated as ${newName}!`);
   };
 
@@ -1689,7 +2178,7 @@ export const PeerSpatialLounge = () => {
     });
   }, [participants, localParticipant.x, localParticipant.y]);
   const renderChatDrawer = () => (
-    <div className="fixed top-18 right-4 sm:right-6 z-50 w-80 sm:w-96 max-w-[calc(100vw-2rem)] bg-black/70 backdrop-blur-2xl border border-white/15 rounded-2xl shadow-[0_20px_50px_rgba(0,0,0,0.7)] p-4 flex flex-col gap-3 animate-in fade-in slide-in-from-right-4 duration-200">
+    <div className="fixed top-16 sm:top-[4.5rem] right-3 sm:right-6 z-50 w-[calc(100vw-1.5rem)] sm:w-96 max-h-[70dvh] bg-black/75 backdrop-blur-2xl border border-white/15 rounded-2xl shadow-[0_20px_50px_rgba(0,0,0,0.7)] p-4 flex flex-col gap-3 animate-in fade-in slide-in-from-right-4 duration-200">
       <div className="flex items-center justify-between border-b border-border pb-2.5">
         <h3 className="text-sm font-bold flex items-center gap-2 text-white/90">
           <MessageSquare className="w-4 h-4 text-white/90" />
@@ -1774,37 +2263,38 @@ export const PeerSpatialLounge = () => {
     </div>
   );
 
-  // Dedicated Fullscreen Layout: 100vw x 100vh Edge-to-Edge Gaming / Lounge Experience
+  // Dedicated Fullscreen Layout: 100vw x 100dvh Edge-to-Edge Gaming / Lounge Experience
   if (isFullscreen) {
     return (
-      <div className="fixed inset-0 z-50 w-screen h-screen bg-background flex flex-col overflow-hidden select-none">
+      <div className="fixed inset-0 z-50 w-screen h-[100dvh] bg-background flex flex-col overflow-hidden select-none">
         {/* Floating Top HUD */}
-        <div className="absolute top-4 left-4 right-4 z-40 flex items-center justify-between pointer-events-none">
+        <div className="absolute top-3 left-3 right-3 sm:top-4 sm:left-4 sm:right-4 z-40 flex flex-wrap items-center justify-between gap-2 pointer-events-none">
           {/* Left: Meadow Title, Partner Badge & Hearing Aura Status */}
-          <div className="pointer-events-auto flex items-center gap-2">
-            <div className="flex items-center gap-2 bg-black/60 backdrop-blur-xl border border-white/15 px-3.5 py-1.5 rounded-full text-xs text-white/90 shadow-xl">
-              <div className="w-6 h-6 rounded-full tile-brand flex items-center justify-center">
+          <div className="pointer-events-auto flex items-center gap-2 min-w-0 max-w-full">
+            <div className="flex items-center gap-2 bg-black/60 backdrop-blur-xl border border-white/15 px-3 py-1.5 rounded-full text-xs text-white/90 shadow-xl min-w-0 max-w-full">
+              <div className="w-6 h-6 rounded-full tile-brand flex items-center justify-center shrink-0">
                 <Heart className="w-3.5 h-3.5 fill-primary/25" />
               </div>
-              <span className="font-bold">Heart-to-Heart Meadow</span>
+              <span className="font-bold truncate">Heart-to-Heart Meadow</span>
               {partnerInfo ? (
-                <span className="text-white/90 border-l border-border pl-2">
-                  Paired with <strong className="text-white/90">{partnerInfo.name}</strong>
+                <span className="hidden md:inline-flex items-center gap-1 text-white/90 border-l border-white/20 pl-2 min-w-0">
+                  <span className="shrink-0">Paired with</span>
+                  <strong className="text-white/90 truncate max-w-[140px]">{partnerInfo.name}</strong>
                 </span>
               ) : sessionId ? (
-                <span className="text-white/60 border-l border-border pl-2 text-[11px]">
+                <span className="hidden lg:inline text-white/60 border-l border-white/20 pl-2 text-[11px] shrink-0">
                   Private 1-on-1 Session
                 </span>
               ) : null}
             </div>
 
             {/* Hearing Aura Proximity Badge */}
-            <div className="hidden sm:flex items-center gap-2 bg-black/60 backdrop-blur-xl border border-white/15 px-3.5 py-1.5 rounded-full text-xs text-white/90 shadow-xl">
+            <div className="hidden sm:flex items-center gap-2 bg-black/60 backdrop-blur-xl border border-white/15 px-3 py-1.5 rounded-full text-xs text-white/90 shadow-xl shrink-0">
               <span className="relative flex h-2 w-2">
                 <span className={`animate-pulse absolute inline-flex h-full w-full rounded-full opacity-75 ${nearbyPeers.length > 0 ? "bg-success" : "bg-warning"}`} />
                 <span className={`relative inline-flex rounded-full h-2 w-2 ${nearbyPeers.length > 0 ? "bg-success" : "bg-warning"}`} />
               </span>
-              <span className={`font-semibold flex items-center gap-1.5 ${nearbyPeers.length > 0 ? "text-success" : "text-white/60"}`}>
+              <span className={`font-semibold flex items-center gap-1.5 whitespace-nowrap ${nearbyPeers.length > 0 ? "text-success" : "text-white/60"}`}>
                 {nearbyPeers.length > 0 ? (
                   <>
                     <Volume2 className="w-3.5 h-3.5 text-white/90" />
@@ -1821,16 +2311,27 @@ export const PeerSpatialLounge = () => {
           </div>
 
           {/* Right: Quick Actions */}
-          <div className="pointer-events-auto flex items-center gap-2">
+          <div className="pointer-events-auto flex items-center gap-1.5 sm:gap-2 shrink-0 ml-auto">
+            {audioPlaybackBlocked && (
+              <Button
+                onClick={() => void handleEnableAudio()}
+                size="sm"
+                className="bg-primary hover:bg-primary/90 text-primary-foreground text-xs gap-1.5 rounded-full font-semibold h-8 px-3 shadow-xl animate-pulse"
+              >
+                <VolumeX className="w-3.5 h-3.5" />
+                <span>Enable Audio</span>
+              </Button>
+            )}
+
             {isPeerCounselor && (
               <Button
                 onClick={() => setShowLinkerModal(true)}
                 variant="outline"
                 size="sm"
-                className="bg-black/60 backdrop-blur-xl border-white/15 text-white/90 hover:text-white/90 hover:bg-primary/90 text-xs gap-1.5 rounded-full font-medium h-8 px-3 shadow-xl"
+                className="bg-black/60 backdrop-blur-xl border-white/15 text-white/90 hover:text-white hover:bg-primary/90 text-xs gap-1.5 rounded-full font-medium h-8 px-2.5 sm:px-3 shadow-xl max-w-[160px]"
               >
-                <Users className="w-3.5 h-3.5 text-foreground" />
-                <span>{partnerInfo ? `Switch (${partnerInfo.name})` : "Link Student"}</span>
+                <Users className="w-3.5 h-3.5 shrink-0" />
+                <span className="truncate hidden sm:inline">{partnerInfo ? `Switch (${partnerInfo.name})` : "Link Student"}</span>
               </Button>
             )}
 
@@ -1838,14 +2339,14 @@ export const PeerSpatialLounge = () => {
               onClick={() => setShowChatHistory(!showChatHistory)}
               variant="outline"
               size="sm"
-              className={`backdrop-blur-xl rounded-full text-xs gap-1.5 font-medium shadow-xl h-8 px-3 transition-all ${
+              className={`backdrop-blur-xl rounded-full text-xs gap-1.5 font-medium shadow-xl h-8 px-2.5 sm:px-3 transition-all ${
                 showChatHistory
-                  ? "bg-primary/10 border-primary/30 text-primary"
-                  : "bg-black/60 border-white/15 text-white/60 hover:text-white/90"
+                  ? "bg-primary/20 border-primary/40 text-white"
+                  : "bg-black/60 border-white/15 text-white/80 hover:text-white"
               }`}
             >
-              <MessageSquare className="w-3.5 h-3.5 text-foreground" />
-              <span>Chat</span>
+              <MessageSquare className="w-3.5 h-3.5 shrink-0" />
+              <span className="hidden sm:inline">Chat</span>
               {conversationMessages.length > 0 && (
                 <span className="px-1.5 py-0.5 rounded-full bg-primary text-primary-foreground text-[10px] font-bold">
                   {conversationMessages.length}
@@ -1857,21 +2358,21 @@ export const PeerSpatialLounge = () => {
               onClick={handleToggleFullscreen}
               variant="outline"
               size="sm"
-              className="bg-muted backdrop-blur-xl border-border text-foreground hover:bg-primary/90 hover:text-foreground text-xs gap-1.5 rounded-full font-semibold h-8 px-3 shadow-xl"
+              className="bg-black/60 backdrop-blur-xl border-white/15 text-white/90 hover:bg-primary/90 hover:text-white text-xs gap-1.5 rounded-full font-semibold h-8 px-2.5 sm:px-3 shadow-xl"
               title="Exit Fullscreen (Esc)"
             >
-              <Minimize2 className="w-3.5 h-3.5 text-foreground" />
-              <span>Exit Fullscreen</span>
+              <Minimize2 className="w-3.5 h-3.5 shrink-0" />
+              <span className="hidden sm:inline">Exit Fullscreen</span>
             </Button>
           </div>
         </div>
 
         {/* Fullscreen Meadow Viewport */}
-        <div className="relative w-full h-full flex-1 min-h-0 flex items-center justify-center overflow-hidden pb-36 pt-14 px-3 sm:px-6">
+        <div className="relative w-full h-full flex-1 min-h-0 flex items-center justify-center overflow-hidden pb-48 sm:pb-40 lg:pb-32 pt-14 sm:pt-16 px-2 sm:px-6">
           {/* Waiting for partner prompt overlay */}
           {sessionId && partnerInfo && participants.length === 0 && (
-            <div className="absolute top-16 left-1/2 -translate-x-1/2 z-30 w-full max-w-lg px-4 pointer-events-auto">
-              <div className="bg-black/70 backdrop-blur-md border border-white/15 rounded-2xl p-3.5 shadow-2xl flex items-center justify-between gap-3 text-white/90">
+            <div className="absolute top-14 sm:top-16 left-1/2 -translate-x-1/2 z-30 w-[calc(100%-1.5rem)] max-w-lg pointer-events-auto">
+              <div className="bg-black/75 backdrop-blur-md border border-white/15 rounded-2xl p-3 shadow-2xl flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 text-white/90">
                 <div className="flex items-center gap-2.5 min-w-0">
                   <div className="w-8 h-8 rounded-xl tile-brand flex items-center justify-center shrink-0">
                     <Loader2 className="w-4 h-4 animate-spin text-white/90" />
@@ -1886,7 +2387,7 @@ export const PeerSpatialLounge = () => {
                   </div>
                 </div>
 
-                <div className="flex items-center gap-2 shrink-0">
+                <div className="flex items-center gap-2 shrink-0 flex-wrap">
                   {isPeerCounselor && (
                     <>
                       <Button
@@ -2006,38 +2507,45 @@ export const PeerSpatialLounge = () => {
           must not be conditional on the role. It used to be peer-counselor only, which
           left the student's meadow underneath a 288px fixed sidebar: the page title was
           clipped to "...rt Meadow" and the canvas ran off the right edge. */}
-      <div className={isFullscreen ? "w-full" : "lg:pl-72 pl-0"}>
-        <header className="sticky top-0 z-40 flex h-14 sm:h-16 shrink-0 items-center justify-between border-b border-white/10 bg-background/90 px-3 sm:px-4 backdrop-blur-md">
-          <div className="flex items-center gap-2 sm:gap-3">
+      <div className={isFullscreen ? "w-full" : "lg:pl-72 pl-0 min-w-0 overflow-x-clip"}>
+        <header className="sticky top-0 z-40 flex h-14 sm:h-16 shrink-0 items-center justify-between gap-2 border-b border-border bg-background/95 px-2.5 sm:px-4 backdrop-blur-md overflow-hidden">
+          <div className="flex items-center gap-1.5 sm:gap-2.5 min-w-0 flex-1">
+            <Button
+              variant="ghost"
+              size="icon"
+              onClick={() => setSidebarOpen(true)}
+              className="lg:hidden h-8 w-8 shrink-0 text-muted-foreground hover:text-foreground"
+              aria-label="Open navigation menu"
+            >
+              <Menu className="w-4 h-4" />
+            </Button>
             <Button
               variant="ghost"
               size="sm"
               onClick={handleBackToChat}
-              className="text-muted-foreground hover:text-foreground hover:bg-card gap-1.5 text-xs font-semibold"
+              className="text-muted-foreground hover:text-foreground hover:bg-card gap-1.5 text-xs font-semibold px-2 sm:px-3 shrink-0"
+              title="Back to Chat"
             >
-              <ArrowLeft className="w-4 h-4" />
-              <span className="hidden sm:inline">Back to Chat</span>
+              <ArrowLeft className="w-4 h-4 shrink-0" />
+              <span className="hidden md:inline whitespace-nowrap">Back to Chat</span>
             </Button>
-            <div className="h-4 w-px bg-muted hidden sm:block" />
-            <div className="flex items-center gap-2 min-w-0">
+            <div className="h-4 w-px bg-muted hidden md:block shrink-0" />
+            <div className="flex items-center gap-2 min-w-0 flex-1">
               <div className="w-7 h-7 rounded-lg tile-brand flex items-center justify-center shrink-0">
                 <Heart className="w-4 h-4 fill-primary/25" />
               </div>
-              <div className="min-w-0">
+              <div className="min-w-0 flex-1">
                 <h1 className="text-xs sm:text-sm font-bold text-foreground flex items-center gap-1.5 min-w-0">
                   <span className="truncate">Heart-to-Heart Meadow</span>
                   {sessionId && (
-                    <span className="text-[10px] font-medium pill-neutral px-2 py-0.5 rounded-full hidden md:inline shrink-0">
+                    <span className="text-[10px] font-medium pill-neutral px-2 py-0.5 rounded-full hidden xl:inline shrink-0 whitespace-nowrap">
                       Private 1-on-1
                     </span>
                   )}
-                  {/* Connecting state, folded in from the banner that used to repeat this
-                      header. It is a transient detail, so it reads as one here rather than
-                      as a card of its own. */}
                   {isLoadingSession && (
                     <span className="flex items-center gap-1.5 text-[11px] font-normal text-muted-foreground shrink-0">
                       <Loader2 className="w-3 h-3 animate-spin" />
-                      <span className="hidden sm:inline">Connecting…</span>
+                      <span className="hidden xl:inline">Connecting…</span>
                     </span>
                   )}
                 </h1>
@@ -2045,16 +2553,17 @@ export const PeerSpatialLounge = () => {
             </div>
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
             {isPeerCounselor && (
               <Button
                 onClick={() => setShowLinkerModal(true)}
                 variant="outline"
                 size="sm"
-                className="text-xs gap-1.5 rounded-xl font-medium"
+                className="text-xs gap-1.5 rounded-xl font-medium px-2 sm:px-3 max-w-[140px] sm:max-w-[190px] xl:max-w-[230px]"
+                title={partnerInfo ? `Linked: ${partnerInfo.name}` : "Link Student"}
               >
-                <Users className="w-3.5 h-3.5" />
-                <span className="hidden sm:inline">
+                <Users className="w-3.5 h-3.5 shrink-0" />
+                <span className="hidden sm:inline truncate">
                   {partnerInfo ? `Linked: ${partnerInfo.name}` : "Link Student"}
                 </span>
               </Button>
@@ -2065,15 +2574,15 @@ export const PeerSpatialLounge = () => {
               onClick={() => setShowChatHistory(!showChatHistory)}
               variant="outline"
               size="sm"
-              className={`transition-all rounded-xl text-xs gap-1.5 font-medium shadow-sm ${
+              className={`transition-all rounded-xl text-xs gap-1.5 font-medium shadow-sm px-2 sm:px-3 shrink-0 ${
                 showChatHistory
                   ? "bg-primary/10 border-primary/30 text-primary font-semibold"
                   : "bg-card/90 border-border text-muted-foreground hover:text-foreground hover:border-border"
               }`}
               title="Toggle Meadow Chat conversation history"
             >
-              <MessageSquare className="w-3.5 h-3.5 text-foreground" />
-              <span>Meadow Chat</span>
+              <MessageSquare className="w-3.5 h-3.5 shrink-0" />
+              <span className="hidden md:inline whitespace-nowrap">Meadow Chat</span>
               {conversationMessages.length > 0 && (
                 <span className="px-1.5 py-0.5 rounded-full bg-primary text-primary-foreground text-[10px] font-bold">
                   {conversationMessages.length}
@@ -2086,29 +2595,29 @@ export const PeerSpatialLounge = () => {
               onClick={handleToggleFullscreen}
               variant="outline"
               size="sm"
-              className={`transition-all rounded-xl text-xs gap-1.5 font-medium shadow-sm ${
+              className={`transition-all rounded-xl text-xs gap-1.5 font-medium shadow-sm px-2 sm:px-3 shrink-0 ${
                 isFullscreen
-                  ? "bg-primary border-border text-foreground font-semibold"
+                  ? "bg-primary border-border text-primary-foreground font-semibold"
                   : "bg-card/90 border-border text-muted-foreground hover:text-foreground hover:border-border"
               }`}
               title={isFullscreen ? "Exit Fullscreen (or press Esc)" : "Enter Fullscreen"}
             >
               {isFullscreen ? (
                 <>
-                  <Minimize2 className="w-3.5 h-3.5 text-foreground" />
-                  <span className="hidden sm:inline">Exit Fullscreen</span>
+                  <Minimize2 className="w-3.5 h-3.5 shrink-0" />
+                  <span className="hidden sm:inline whitespace-nowrap">Exit Fullscreen</span>
                 </>
               ) : (
                 <>
-                  <Maximize2 className="w-3.5 h-3.5 text-foreground" />
-                  <span className="hidden sm:inline">Full Screen</span>
+                  <Maximize2 className="w-3.5 h-3.5 shrink-0" />
+                  <span className="hidden sm:inline whitespace-nowrap">Full Screen</span>
                 </>
               )}
             </Button>
           </div>
         </header>
 
-        <main className={`p-3 lg:p-5 space-y-4 max-w-7xl mx-auto ${isFullscreen ? "h-screen flex flex-col justify-between" : ""}`}>
+        <main className={`p-2.5 sm:p-3 lg:p-5 space-y-3 sm:space-y-4 max-w-7xl mx-auto w-full min-w-0 ${isFullscreen ? "h-[100dvh] flex flex-col justify-between" : ""}`}>
           {/* The session banner that used to sit here has gone.
               It repeated the header's title, the header's "Private 1-on-1" chip and the
               header's Link Student button, then explained the feature to someone already
@@ -2117,11 +2626,11 @@ export const PeerSpatialLounge = () => {
               is still connecting — moved into the header. */}
 
           {/* Main Spatial Audio Meadow Canvas */}
-          <div className="relative">
+          <div className="relative min-w-0">
             {/* Waiting for partner prompt overlay */}
             {sessionId && partnerInfo && participants.length === 0 && (
-              <div className="absolute top-16 left-1/2 -translate-x-1/2 z-30 w-full max-w-lg px-4 pointer-events-auto">
-                <div className="bg-black/70 backdrop-blur-md border border-white/15 rounded-2xl p-3.5 shadow-2xl flex items-center justify-between gap-3 text-white/90 animate-in fade-in slide-in-from-top-2">
+              <div className="absolute top-12 sm:top-14 left-1/2 -translate-x-1/2 z-30 w-[calc(100%-1.5rem)] max-w-lg pointer-events-auto">
+                <div className="bg-black/75 backdrop-blur-md border border-white/15 rounded-2xl p-3 shadow-2xl flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 text-white/90 animate-in fade-in slide-in-from-top-2">
                   <div className="flex items-center gap-2.5 min-w-0">
                     <div className="w-8 h-8 rounded-xl tile-brand flex items-center justify-center shrink-0">
                       <Loader2 className="w-4 h-4 animate-spin text-white/90" />
@@ -2136,7 +2645,7 @@ export const PeerSpatialLounge = () => {
                     </div>
                   </div>
 
-                  <div className="flex items-center gap-2 shrink-0">
+                  <div className="flex items-center gap-2 shrink-0 flex-wrap">
                     {isPeerCounselor && (
                       <>
                         <Button
@@ -2197,14 +2706,14 @@ export const PeerSpatialLounge = () => {
             />
 
             {/* In-meadow floating stats bar */}
-            <div className="absolute top-4 left-4 z-20 flex items-center gap-2 pointer-events-none">
-              <div className="bg-black/60 backdrop-blur-xl border border-white/15 px-3.5 py-1.5 rounded-2xl text-xs text-white/85 flex items-center gap-2.5 shadow-2xl">
-                <span className="relative flex h-2 w-2">
+            <div className="absolute top-2.5 left-2.5 sm:top-3.5 sm:left-3.5 z-20 flex flex-wrap items-center gap-2 max-w-[calc(100%-1.5rem)] sm:max-w-[calc(100%-12rem)]">
+              <div className="pointer-events-none bg-black/65 backdrop-blur-xl border border-white/15 px-2.5 py-1 sm:px-3.5 sm:py-1.5 rounded-2xl text-[10px] sm:text-xs text-white/85 flex items-center gap-1.5 sm:gap-2.5 shadow-2xl max-w-full min-w-0">
+                <span className="relative flex h-2 w-2 shrink-0">
                   <span className={`animate-pulse absolute inline-flex h-full w-full rounded-full opacity-75 ${nearbyPeers.length > 0 ? "bg-success" : "bg-warning"}`} />
                   <span className={`relative inline-flex rounded-full h-2 w-2 ${nearbyPeers.length > 0 ? "bg-success" : "bg-warning"}`} />
                 </span>
-                <Users className="w-3.5 h-3.5 text-white/90" />
-                <span className="font-medium text-white/90">
+                <Users className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-white/90 shrink-0" />
+                <span className="font-medium text-white/90 truncate">
                   {partnerInfo ? (
                     participants.length > 0 ? (
                       <span>Partner in Meadow</span>
@@ -2215,8 +2724,8 @@ export const PeerSpatialLounge = () => {
                     <span>Private Session</span>
                   )}
                 </span>
-                <span className="text-white/60">|</span>
-                <span className={`font-semibold flex items-center gap-1.5 ${nearbyPeers.length > 0 ? "text-success" : "text-white/60"}`}>
+                <span className="text-white/60 shrink-0 hidden sm:inline">|</span>
+                <span className={`font-semibold hidden sm:flex items-center gap-1.5 shrink-0 whitespace-nowrap ${nearbyPeers.length > 0 ? "text-success" : "text-white/60"}`}>
                   {nearbyPeers.length > 0 ? (
                     <>
                       <Volume2 className="w-3.5 h-3.5 text-white/90" />
@@ -2230,6 +2739,17 @@ export const PeerSpatialLounge = () => {
                   )}
                 </span>
               </div>
+
+              {audioPlaybackBlocked && (
+                <Button
+                  onClick={() => void handleEnableAudio()}
+                  size="sm"
+                  className="pointer-events-auto h-7 px-3 rounded-full bg-primary hover:bg-primary/90 text-primary-foreground text-[11px] font-semibold gap-1.5 shadow-xl animate-pulse"
+                >
+                  <VolumeX className="w-3.5 h-3.5" />
+                  <span>Tap to Enable Audio</span>
+                </Button>
+              )}
             </div>
           </div>
 

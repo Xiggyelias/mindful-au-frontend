@@ -79,9 +79,19 @@ export const SpatialMeadow: React.FC<SpatialMeadowProps> = ({
   proximityGain,
 }) => {
   const containerRef = useRef<HTMLDivElement>(null);
-  const [clickIndicator, setClickIndicator] = useState<{ x: number; y: number } | null>(null);
+  const [clickIndicator, setClickIndicator] = useState<{ xPct: number; yPct: number } | null>(null);
+  const localPosRef = useRef({ x: localParticipant.x, y: localParticipant.y });
+  const onMoveRef = useRef(onMove);
 
-  // Handle keyboard movement (WASD or Arrow keys)
+  useEffect(() => {
+    localPosRef.current = { x: localParticipant.x, y: localParticipant.y };
+  }, [localParticipant.x, localParticipant.y]);
+
+  useEffect(() => {
+    onMoveRef.current = onMove;
+  }, [onMove]);
+
+  // Handle keyboard movement (WASD or Arrow keys) without re-binding per frame
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       if (
@@ -92,8 +102,8 @@ export const SpatialMeadow: React.FC<SpatialMeadowProps> = ({
       }
 
       const step = e.shiftKey ? 32 : 18;
-      let newX = localParticipant.x;
-      let newY = localParticipant.y;
+      let newX = localPosRef.current.x;
+      let newY = localPosRef.current.y;
       let moved = false;
 
       switch (e.key.toLowerCase()) {
@@ -122,19 +132,21 @@ export const SpatialMeadow: React.FC<SpatialMeadowProps> = ({
       if (moved) {
         e.preventDefault();
         const clamped = clampToWorld(newX, newY);
-        onMove(clamped.x, clamped.y);
+        localPosRef.current = clamped;
+        onMoveRef.current(clamped.x, clamped.y);
       }
     };
 
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [localParticipant.x, localParticipant.y, onMove]);
+  }, []);
 
   // Handle click / tap to move with smooth scaling
   const handleMeadowClick = useCallback(
     (e: React.MouseEvent<HTMLDivElement>) => {
       if (!containerRef.current) return;
       const rect = containerRef.current.getBoundingClientRect();
+      if (rect.width <= 0 || rect.height <= 0) return;
       const clickX = e.clientX - rect.left;
       const clickY = e.clientY - rect.top;
 
@@ -142,13 +154,17 @@ export const SpatialMeadow: React.FC<SpatialMeadowProps> = ({
       const scaleY = WORLD_HEIGHT / rect.height;
 
       const target = clampToWorld(clickX * scaleX, clickY * scaleY);
+      localPosRef.current = target;
 
-      setClickIndicator({ x: clickX, y: clickY });
+      setClickIndicator({
+        xPct: (clickX / rect.width) * 100,
+        yPct: (clickY / rect.height) * 100,
+      });
       setTimeout(() => setClickIndicator(null), 800);
 
-      onMove(target.x, target.y);
+      onMoveRef.current(target.x, target.y);
     },
-    [onMove]
+    []
   );
 
   // Check if any partner is currently within proximity aura
@@ -160,13 +176,14 @@ export const SpatialMeadow: React.FC<SpatialMeadowProps> = ({
     });
   }, [participants, localParticipant.id, localParticipant.x, localParticipant.y, maxHearableDistance]);
 
-  // Render high-definition, super cute vector avatars
+  // Render high-definition, super cute vector avatars (proportionally sized per viewport)
   const renderAvatarSprite = (avatar: AvatarStyle, isTalking: boolean, isLocal: boolean) => {
+    const spriteSize = "w-9 h-9 sm:w-12 sm:h-12 md:w-14 md:h-14";
     switch (avatar) {
       case "dino-green":
         return (
-          <div className="relative w-14 h-14 flex items-center justify-center">
-            <svg className="w-14 h-14 filter drop-shadow-md" viewBox="0 0 64 64" fill="none">
+          <div className={`relative ${spriteSize} flex items-center justify-center`}>
+            <svg className={`${spriteSize} filter drop-shadow-md`} viewBox="0 0 64 64" fill="none">
               {/* Back Spikes */}
               <polygon points="18,18 12,14 18,12" fill="#fbbf24" />
               <polygon points="16,26 10,22 16,20" fill="#fbbf24" />
@@ -202,8 +219,8 @@ export const SpatialMeadow: React.FC<SpatialMeadowProps> = ({
 
       case "dino-blue":
         return (
-          <div className="relative w-14 h-14 flex items-center justify-center">
-            <svg className="w-14 h-14 filter drop-shadow-md" viewBox="0 0 64 64" fill="none">
+          <div className={`relative ${spriteSize} flex items-center justify-center`}>
+            <svg className={`${spriteSize} filter drop-shadow-md`} viewBox="0 0 64 64" fill="none">
               {/* Blue Spikes */}
               <polygon points="18,18 12,14 18,12" fill="#38bdf8" />
               <polygon points="16,26 10,22 16,20" fill="#38bdf8" />
@@ -238,8 +255,8 @@ export const SpatialMeadow: React.FC<SpatialMeadowProps> = ({
 
       case "dino-red":
         return (
-          <div className="relative w-14 h-14 flex items-center justify-center">
-            <svg className="w-14 h-14 filter drop-shadow-md" viewBox="0 0 64 64" fill="none">
+          <div className={`relative ${spriteSize} flex items-center justify-center`}>
+            <svg className={`${spriteSize} filter drop-shadow-md`} viewBox="0 0 64 64" fill="none">
               {/* Golden Spikes */}
               <polygon points="18,18 12,14 18,12" fill="#fbbf24" />
               <polygon points="16,26 10,22 16,20" fill="#fbbf24" />
@@ -265,8 +282,8 @@ export const SpatialMeadow: React.FC<SpatialMeadowProps> = ({
 
       case "fox-amber":
         return (
-          <div className="relative w-14 h-14 flex items-center justify-center">
-            <svg className="w-14 h-14 filter drop-shadow-md" viewBox="0 0 64 64" fill="none">
+          <div className={`relative ${spriteSize} flex items-center justify-center`}>
+            <svg className={`${spriteSize} filter drop-shadow-md`} viewBox="0 0 64 64" fill="none">
               {/* Fox Ears */}
               <polygon points="20,20 16,8 28,16" fill="#ea580c" />
               <polygon points="22,18 19,11 26,16" fill="#fed7aa" />
@@ -297,8 +314,8 @@ export const SpatialMeadow: React.FC<SpatialMeadowProps> = ({
 
       case "owl-violet":
         return (
-          <div className="relative w-14 h-14 flex items-center justify-center">
-            <svg className="w-14 h-14 filter drop-shadow-md" viewBox="0 0 64 64" fill="none">
+          <div className={`relative ${spriteSize} flex items-center justify-center`}>
+            <svg className={`${spriteSize} filter drop-shadow-md`} viewBox="0 0 64 64" fill="none">
               {/* Ear Tufts */}
               <polygon points="18,18 14,8 24,14" fill="#7e22ce" />
               <polygon points="46,18 50,8 40,14" fill="#7e22ce" />
@@ -330,8 +347,8 @@ export const SpatialMeadow: React.FC<SpatialMeadowProps> = ({
       case "panda-emerald":
       default:
         return (
-          <div className="relative w-14 h-14 flex items-center justify-center">
-            <svg className="w-14 h-14 filter drop-shadow-md" viewBox="0 0 64 64" fill="none">
+          <div className={`relative ${spriteSize} flex items-center justify-center`}>
+            <svg className={`${spriteSize} filter drop-shadow-md`} viewBox="0 0 64 64" fill="none">
               {/* Ears */}
               <circle cx="19" cy="16" r="6.5" fill="#1e293b" />
               <circle cx="45" cy="16" r="6.5" fill="#1e293b" />
@@ -380,7 +397,9 @@ export const SpatialMeadow: React.FC<SpatialMeadowProps> = ({
         onClick={handleMeadowClick}
         style={{
           aspectRatio: `${WORLD_WIDTH} / ${WORLD_HEIGHT}`,
-          maxWidth: "100%",
+          maxWidth: isFullscreen
+            ? `min(100%, calc((100dvh - 14rem) * ${WORLD_WIDTH} / ${WORLD_HEIGHT}))`
+            : "100%",
           maxHeight: "100%",
         }}
         className={`relative w-full cursor-crosshair overflow-hidden m-auto shadow-2xl ${
@@ -477,29 +496,27 @@ export const SpatialMeadow: React.FC<SpatialMeadowProps> = ({
           />
         </svg>
 
-        {/* Tranquil Zen Lotus Pond (Bottom Right) */}
-        <div className="absolute bottom-6 right-8 w-64 h-44 pointer-events-none">
+        {/* Tranquil Zen Lotus Pond (Bottom Right — proportional to world) */}
+        <div className="absolute bottom-[4%] right-[3.2%] w-[25.6%] h-[27%] pointer-events-none">
           {/* Pond Shore Border Stones */}
           <div className="absolute inset-0 rounded-[48%] bg-[#6c8672]/60 blur-[1px] transform rotate-3" />
-          <div className="absolute inset-1.5 rounded-[46%] bg-[#84a98c]/80" />
+          <div className="absolute inset-[3%] rounded-[46%] bg-[#84a98c]/80" />
           {/* Deep Crystal Water */}
           <div
-            className="absolute inset-3 rounded-[44%] shadow-inner overflow-hidden"
+            className="absolute inset-[6%] rounded-[44%] shadow-inner overflow-hidden"
             style={{
               background: "radial-gradient(ellipse at 42% 36%, #7fa3a6 0%, #4e7175 45%, #35545c 100%)",
             }}
           >
             {/* Shimmering Water Ripples */}
             <div className="absolute inset-0 opacity-25 animate-pulse bg-[radial-gradient(circle_at_38%_32%,rgba(255,255,255,0.45)_0%,transparent_55%)]" />
-            
+
             {/* Lily Pads & Lotus Blossoms */}
-            <LilyPad className="absolute top-4 left-6 w-8 h-8" rotate={-18} bloom />
-            <LilyPad className="absolute bottom-6 left-16 w-10 h-10" rotate={24} />
-            <LilyPad className="absolute top-8 right-10 w-7 h-7" rotate={62} bloom />
-            {/* Koi silhouette, drawn rather than an emoji glyph: the emoji rendered in a
-                different style (and differently on every platform) from the rest of the
-                meadow, which is all hand-drawn shapes. */}
-            <svg className="absolute bottom-4 right-14 w-5 h-3 opacity-60 animate-bounce" viewBox="0 0 20 12" aria-hidden>
+            <LilyPad className="absolute top-[10%] left-[10%] w-[16%] aspect-square" rotate={-18} bloom />
+            <LilyPad className="absolute bottom-[14%] left-[28%] w-[20%] aspect-square" rotate={24} />
+            <LilyPad className="absolute top-[20%] right-[16%] w-[14%] aspect-square" rotate={62} bloom />
+            {/* Koi silhouette */}
+            <svg className="absolute bottom-[12%] right-[24%] w-[10%] h-[10%] opacity-60 animate-bounce" viewBox="0 0 20 12" aria-hidden>
               <ellipse cx="8" cy="6" rx="7" ry="3.4" fill="#f0f6ff" opacity="0.75" />
               <path d="M15 6 L20 2.5 L20 9.5 Z" fill="#f0f6ff" opacity="0.6" />
             </svg>
@@ -510,7 +527,7 @@ export const SpatialMeadow: React.FC<SpatialMeadowProps> = ({
         {/* Layer 3: Cozy Heart-to-Heart Landmarks */}
         {/* ======================================================== */}
         {/* Cozy Campfire Sanctuary (Left Meadow) */}
-        <div className="absolute top-[62%] left-[16%] flex flex-col items-center pointer-events-none select-none">
+        <div className="absolute top-[62%] left-[16%] flex flex-col items-center pointer-events-none select-none scale-[0.55] sm:scale-75 md:scale-90 lg:scale-100 origin-top-left">
           {/* Warm Ambient Radial Firelight */}
           <div
             className="absolute -top-12 -left-12 w-48 h-48 rounded-full opacity-35 blur-xl pointer-events-none animate-pulse"
@@ -536,21 +553,19 @@ export const SpatialMeadow: React.FC<SpatialMeadowProps> = ({
         </div>
 
         {/* Sakura / Cherry Blossom Tree (Top Right) */}
-        <div className="absolute top-[6%] right-[14%] flex flex-col items-center pointer-events-none select-none">
+        <div className="absolute top-[6%] right-[14%] flex flex-col items-center pointer-events-none select-none scale-[0.5] sm:scale-75 md:scale-[0.88] lg:scale-100 origin-top-right">
           {/* Ground Tree Shadow */}
           <div className="w-24 h-6 bg-black/20 rounded-full blur-[2px] translate-y-28 translate-x-2" />
           {/* Fluffy Sakura Canopy */}
           <div className="relative z-10 flex flex-col items-center">
             {/* Cloud clusters of cherry blossoms */}
             <div className="relative w-28 h-24">
-              <div className="absolute top-0 left-2 w-18 h-18 rounded-full bg-pink-300 shadow-md border-2 border-pink-200/80" />
+              <div className="absolute top-0 left-2 w-[4.5rem] h-[4.5rem] rounded-full bg-pink-300 shadow-md border-2 border-pink-200/80" />
               <div className="absolute top-2 right-1 w-16 h-16 rounded-full bg-pink-400 shadow-md border-2 border-pink-300/80" />
               <div className="absolute top-6 left-6 w-20 h-16 rounded-full bg-rose-300 shadow-md border-2 border-rose-200" />
-              <div className="absolute top-3 left-10 text-xs opacity-90 animate-pulse"></div>
-              <div className="absolute top-10 right-4 text-xs opacity-90 animate-pulse"></div>
             </div>
             {/* Slender Organic Trunk */}
-            <div className="w-5 h-10 bg-amber-950 -mt-3 rounded-b-md shadow-xs relative">
+            <div className="w-5 h-10 bg-amber-950 -mt-3 rounded-b-md shadow-sm relative">
               <div className="absolute top-0 -left-2 w-3 h-2 bg-amber-950 rounded-full" />
               <div className="absolute top-2 -right-2 w-3 h-2 bg-amber-950 rounded-full" />
             </div>
@@ -558,26 +573,25 @@ export const SpatialMeadow: React.FC<SpatialMeadowProps> = ({
         </div>
 
         {/* Ancient Shady Oak Tree (Bottom Left) */}
-        <div className="absolute bottom-[8%] left-[6%] flex flex-col items-center pointer-events-none select-none">
-          <div className="w-24 h-6 bg-black/20 rounded-full blur-[2px] translate-y-26" />
+        <div className="absolute bottom-[8%] left-[4%] flex flex-col items-center pointer-events-none select-none scale-[0.45] sm:scale-[0.65] md:scale-[0.85] lg:scale-100 origin-bottom-left">
+          <div className="w-24 h-6 bg-black/20 rounded-full blur-[2px] translate-y-[6.5rem]" />
           <div className="relative z-10 flex flex-col items-center">
-            <div className="relative w-26 h-22">
-              <div className="absolute top-0 left-1 w-18 h-18 rounded-full bg-emerald-800 shadow-md border-2 border-emerald-700" />
+            <div className="relative w-[6.5rem] h-[5.5rem]">
+              <div className="absolute top-0 left-1 w-[4.5rem] h-[4.5rem] rounded-full bg-emerald-800 shadow-md border-2 border-emerald-700" />
               <div className="absolute top-2 right-1 w-16 h-16 rounded-full bg-emerald-700 shadow-md border-2 border-emerald-600" />
               <div className="absolute top-5 left-5 w-20 h-16 rounded-full bg-green-800 shadow-md border-2 border-green-700" />
               {/* Fruit, drawn rather than an emoji glyph. */}
               <span className="absolute top-4 left-8 h-2.5 w-2.5 rounded-full bg-[#b4452f] shadow-[0_1px_0_rgba(0,0,0,0.25)]" />
               <span className="absolute top-9 left-14 h-2 w-2 rounded-full bg-[#9c3b28] shadow-[0_1px_0_rgba(0,0,0,0.25)]" />
             </div>
-            <div className="w-6 h-9 bg-amber-950 -mt-2 rounded-b-md shadow-xs" />
+            <div className="w-6 h-9 bg-amber-950 -mt-2 rounded-b-md shadow-sm" />
           </div>
         </div>
 
         {/* Cozy Picnic Mat & Teapot Nook (Under Sakura Tree) */}
-        <div className="absolute top-[28%] right-[22%] pointer-events-none flex items-center justify-center">
+        <div className="absolute top-[28%] right-[22%] pointer-events-none flex items-center justify-center scale-[0.6] sm:scale-[0.8] md:scale-90 lg:scale-100 origin-center">
           <div className="w-16 h-12 rounded-lg bg-[#a8584f]/85 border border-[#c47c70]/70 shadow-md flex items-center justify-around px-1 transform -rotate-3">
-            {/* Teapot and cup. The mat used to hold two emoji; stripping them left it an
-                empty rectangle, so they are drawn now. */}
+            {/* Teapot and cup */}
             <svg className="w-5 h-5" viewBox="0 0 20 20" aria-hidden>
               <path d="M4 9h9a4 4 0 0 1 0 8H8a4 4 0 0 1-4-4V9Z" fill="#f2ead9" />
               <path d="M13 11h2.2a1.8 1.8 0 0 1 0 3.6H13" fill="none" stroke="#f2ead9" strokeWidth="1.4" />
@@ -590,18 +604,8 @@ export const SpatialMeadow: React.FC<SpatialMeadowProps> = ({
           </div>
         </div>
 
-        {/* Woodland Flower Clusters & Mushrooms */}
-        <div className="absolute top-[20%] left-[10%] text-base pointer-events-none drop-shadow-xs"></div>
-        <div className="absolute top-[24%] left-[13%] text-xs pointer-events-none"></div>
-        <div className="absolute top-[78%] left-[44%] text-base pointer-events-none drop-shadow-xs"></div>
-        <div className="absolute top-[82%] left-[47%] text-xs pointer-events-none"></div>
-        <div className="absolute top-[42%] right-[42%] text-base pointer-events-none drop-shadow-xs"></div>
-        <div className="absolute top-[38%] right-[39%] text-sm pointer-events-none"></div>
-        <div className="absolute top-[15%] left-[54%] text-base pointer-events-none drop-shadow-xs"></div>
-        <div className="absolute bottom-[28%] left-[30%] text-sm pointer-events-none"></div>
-
         {/* Handcrafted Wooden Trail Marker Signpost */}
-        <div className="absolute top-[40%] left-[32%] pointer-events-none flex flex-col items-center">
+        <div className="absolute top-[40%] left-[32%] pointer-events-none flex flex-col items-center scale-[0.7] sm:scale-[0.85] lg:scale-100 origin-bottom">
           <div className="bg-amber-900 border border-amber-950 text-amber-100 text-[9px] font-bold px-2 py-0.5 rounded-sm shadow-md whitespace-nowrap transform -rotate-2">
             Meadow Sanctuary
           </div>
@@ -633,7 +637,7 @@ export const SpatialMeadow: React.FC<SpatialMeadowProps> = ({
             left: `${(speakerPos.x / WORLD_WIDTH) * 100}%`,
             top: `${(speakerPos.y / WORLD_HEIGHT) * 100}%`,
           }}
-          className="absolute -translate-x-1/2 -translate-y-1/2 cursor-pointer z-15 group transition-transform hover:scale-105"
+          className="absolute -translate-x-1/2 -translate-y-1/2 cursor-pointer z-[15] group transition-transform scale-[0.7] sm:scale-[0.85] lg:scale-100 hover:scale-105"
           title="Mindful AU Zen Meadow Gramophone (Click to toggle peaceful ambiance)"
         >
           {/* Ground Boulder Shadow */}
@@ -684,18 +688,15 @@ export const SpatialMeadow: React.FC<SpatialMeadowProps> = ({
           viewBox={`0 0 ${WORLD_WIDTH} ${WORLD_HEIGHT}`}
         >
           <defs>
-            {/* Hearing Aura Soft Radial Gradient */}
+            {/* Hearing Aura Soft Radial Gradient centered at (0,0) so translating the parent
+                <g> moves the gradient, outer ring, clear-zone ring, and ripples together. */}
             <radialGradient
               id="spatialHearingGrad"
-              cx={localParticipant.x}
-              cy={localParticipant.y}
+              cx="0"
+              cy="0"
               r={maxHearableDistance}
               gradientUnits="userSpaceOnUse"
             >
-              {/* These stops trace the real attenuation curve in spatialAudio.ts rather
-                  than an arbitrary fade: flat to the edge of the clear zone (35% of the
-                  radius, where gain is still 1), then a cosine ease down to the edge gain,
-                  then nothing. The ring you can see is now the ring you can hear. */}
               <stop
                 offset="0%"
                 stopColor="#fdfbe8"
@@ -721,67 +722,65 @@ export const SpatialMeadow: React.FC<SpatialMeadowProps> = ({
             </filter>
           </defs>
 
-          {/* 1. Luminous Filled Hearing Zone */}
-          <circle
-            cx={localParticipant.x}
-            cy={localParticipant.y}
-            r={maxHearableDistance}
-            fill="url(#spatialHearingGrad)"
-            className="transition-all duration-300 ease-out"
-          />
+          {/* Grouped hearing aura locked to local avatar position */}
+          <g
+            style={{
+              transform: `translate(${localParticipant.x}px, ${localParticipant.y}px)`,
+              transition: "transform 100ms ease-out",
+            }}
+          >
+            {/* 1. Luminous Filled Hearing Zone */}
+            <circle cx="0" cy="0" r={maxHearableDistance} fill="url(#spatialHearingGrad)" />
 
-          {/* 2. Outer Hearing Boundary Circle - 100% True Circle */}
-          <circle
-            cx={localParticipant.x}
-            cy={localParticipant.y}
-            r={maxHearableDistance}
-            fill="none"
-            stroke={isPartnerInRange ? "rgba(253,251,232,0.75)" : "rgba(247,252,233,0.34)"}
-            strokeWidth={isPartnerInRange ? "1.75" : "1.25"}
-            filter={isPartnerInRange ? "url(#auraGlow)" : undefined}
-            className="transition-all duration-500 ease-out"
-          />
+            {/* 2. Outer Hearing Boundary Circle - 100% True Circle */}
+            <circle
+              cx="0"
+              cy="0"
+              r={maxHearableDistance}
+              fill="none"
+              stroke={isPartnerInRange ? "rgba(253,251,232,0.75)" : "rgba(247,252,233,0.34)"}
+              strokeWidth={isPartnerInRange ? "1.75" : "1.25"}
+              filter={isPartnerInRange ? "url(#auraGlow)" : undefined}
+              className="transition-[stroke,stroke-width] duration-300 ease-out"
+            />
 
-          {/* Inner "full volume" ring at the clear-zone boundary. Inside it the partner is
-              at full conversational volume; outside it they begin to fade. The dashed outer
-              ring used to be the only cue, which made proximity look binary when the audio
-              is in fact a gradient — so people walked right up to each other or gave up. */}
-          <circle
-            cx={localParticipant.x}
-            cy={localParticipant.y}
-            r={maxHearableDistance * 0.35}
-            fill="none"
-            stroke="rgba(253,251,232,0.3)"
-            strokeWidth="1"
-            strokeDasharray="3 7"
-            className="transition-all duration-500 ease-out"
-          />
+            {/* 3. Inner "full volume" ring at the clear-zone boundary */}
+            <circle
+              cx="0"
+              cy="0"
+              r={maxHearableDistance * 0.35}
+              fill="none"
+              stroke="rgba(253,251,232,0.3)"
+              strokeWidth="1"
+              strokeDasharray="3 7"
+            />
 
-          {/* 4. Active Sound Waves Ripples (when speaking) */}
-          {localParticipant.isTalking && (
-            <>
-              <circle
-                cx={localParticipant.x}
-                cy={localParticipant.y}
-                r="55"
-                fill="none"
-                stroke="#34d399"
-                strokeWidth="2.5"
-                className="animate-ping origin-center opacity-70"
-                style={{ transformOrigin: `${localParticipant.x}px ${localParticipant.y}px` }}
-              />
-              <circle
-                cx={localParticipant.x}
-                cy={localParticipant.y}
-                r="95"
-                fill="none"
-                stroke="#10b981"
-                strokeWidth="1.5"
-                className="animate-ping origin-center opacity-40"
-                style={{ animationDuration: "1.6s", transformOrigin: `${localParticipant.x}px ${localParticipant.y}px` }}
-              />
-            </>
-          )}
+            {/* 4. Active Sound Waves Ripples (when speaking) */}
+            {localParticipant.isTalking && (
+              <>
+                <circle
+                  cx="0"
+                  cy="0"
+                  r="55"
+                  fill="none"
+                  stroke="#34d399"
+                  strokeWidth="2.5"
+                  className="animate-ping opacity-70"
+                  style={{ transformOrigin: "0px 0px" }}
+                />
+                <circle
+                  cx="0"
+                  cy="0"
+                  r="95"
+                  fill="none"
+                  stroke="#10b981"
+                  strokeWidth="1.5"
+                  className="animate-ping opacity-40"
+                  style={{ animationDuration: "1.6s", transformOrigin: "0px 0px" }}
+                />
+              </>
+            )}
+          </g>
 
           {/* 5. Luminous Proximity Tether to Partner when in range */}
           {participants
@@ -860,8 +859,8 @@ export const SpatialMeadow: React.FC<SpatialMeadowProps> = ({
         {/* Click indicator ripple animation */}
         {clickIndicator && (
           <div
-            style={{ left: clickIndicator.x, top: clickIndicator.y }}
-            className="absolute -translate-x-1/2 -translate-y-1/2 w-9 h-9 rounded-full border-2 border-emerald-200 bg-white/40 pointer-events-none animate-ping z-25"
+            style={{ left: `${clickIndicator.xPct}%`, top: `${clickIndicator.yPct}%` }}
+            className="absolute -translate-x-1/2 -translate-y-1/2 w-9 h-9 rounded-full border-2 border-emerald-200 bg-white/40 pointer-events-none animate-ping z-[25]"
           />
         )}
 
@@ -883,7 +882,7 @@ export const SpatialMeadow: React.FC<SpatialMeadowProps> = ({
                   left: `${(peer.x / WORLD_WIDTH) * 100}%`,
                   top: `${(peer.y / WORLD_HEIGHT) * 100}%`,
                 }}
-                className="absolute -translate-x-1/2 -translate-y-1/2 flex flex-col-reverse items-center pointer-events-none transition-[left,top] duration-200 ease-out z-20"
+                className="absolute -translate-x-1/2 -translate-y-1/2 flex flex-col-reverse items-center pointer-events-none transition-[left,top] duration-100 ease-out z-20"
               >
                 {/* Speech Bubble */}
                 {peer.speechText && (
@@ -907,7 +906,7 @@ export const SpatialMeadow: React.FC<SpatialMeadowProps> = ({
                     hue. The old pill shouted in neon green whatever was happening, which
                     left no room for "they are talking right now" to stand out. */}
                 <div
-                  className={`text-[11px] font-semibold px-3 py-1 rounded-full whitespace-nowrap flex items-center gap-1.5 border select-none backdrop-blur-md transition-all duration-300 ${
+                  className={`text-[10px] sm:text-[11px] font-semibold px-2.5 py-0.5 sm:px-3 sm:py-1 rounded-full whitespace-nowrap flex items-center gap-1.5 border select-none backdrop-blur-md transition-all duration-300 max-w-[180px] sm:max-w-[260px] ${
                     peer.isTalking
                       ? "bg-[#fdfbe8]/95 text-[#2f4a33] border-white/80 shadow-[0_0_20px_rgba(253,251,232,0.65)]"
                       : inRange
@@ -915,7 +914,7 @@ export const SpatialMeadow: React.FC<SpatialMeadowProps> = ({
                       : "bg-black/30 text-white/55 border-white/10 shadow-sm"
                   }`}
                 >
-                  <span className="relative flex h-1.5 w-1.5">
+                  <span className="relative flex h-1.5 w-1.5 shrink-0">
                     {peer.isTalking && (
                       <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#2f4a33] opacity-60" />
                     )}
@@ -929,9 +928,9 @@ export const SpatialMeadow: React.FC<SpatialMeadowProps> = ({
                       }`}
                     />
                   </span>
-                  <span>{peer.name}</span>
+                  <span className="truncate">{peer.name}</span>
                   <span
-                    className={`text-[9px] font-normal uppercase tracking-wider ${
+                    className={`hidden sm:inline text-[9px] font-normal uppercase tracking-wider shrink-0 ${
                       peer.isTalking ? "text-[#2f4a33]/70" : "text-white/50"
                     }`}
                   >
@@ -988,13 +987,13 @@ export const SpatialMeadow: React.FC<SpatialMeadowProps> = ({
               in exactly the same warm tone used for your partner, so one visual language
               covers both sides: cream glow means "this person is talking, right now". */}
           <div
-            className={`text-[11px] font-semibold px-3 py-1 rounded-full whitespace-nowrap flex items-center gap-1.5 border select-none backdrop-blur-md transition-all duration-300 ${
+            className={`text-[10px] sm:text-[11px] font-semibold px-2.5 py-0.5 sm:px-3 sm:py-1 rounded-full whitespace-nowrap flex items-center gap-1.5 border select-none backdrop-blur-md transition-all duration-300 max-w-[180px] sm:max-w-[260px] ${
               localParticipant.isTalking
                 ? "bg-[#fdfbe8]/95 text-[#2f4a33] border-white/80 shadow-[0_0_20px_rgba(253,251,232,0.7)]"
                 : "bg-black/50 text-white/90 border-primary/50 shadow-md"
             }`}
           >
-            <span className="relative flex h-1.5 w-1.5">
+            <span className="relative flex h-1.5 w-1.5 shrink-0">
               {localParticipant.isTalking && (
                 <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#2f4a33] opacity-60" />
               )}
@@ -1004,7 +1003,7 @@ export const SpatialMeadow: React.FC<SpatialMeadowProps> = ({
                 }`}
               />
             </span>
-            <span className="tracking-wide">{localParticipant.name} (You)</span>
+            <span className="tracking-wide truncate">{localParticipant.name} (You)</span>
           </div>
 
           {/* Local Avatar Sprite and Ground Shadow Container */}
@@ -1034,20 +1033,17 @@ export const SpatialMeadow: React.FC<SpatialMeadowProps> = ({
         ))}
       </div>
 
-      {/* Movement hint.
-          This sits bottom-left, not top-left: the lounge page renders its own live session
-          status bar at top-4 left-4, and the two were drawing on top of each other, which
-          clipped both. Between a one-off "how to walk" instruction and the live state of
-          the session, the session wins the prime corner. */}
-      <div className="absolute bottom-3.5 left-3.5 z-30 bg-black/65 backdrop-blur-md px-3.5 py-1.5 rounded-2xl border border-white/15 text-xs text-white/85 flex items-center gap-2 pointer-events-none shadow-xl">
-        <Sparkles className="w-3.5 h-3.5 text-white/60" />
-        <span>
+      {/* Movement hint */}
+      <div className="absolute bottom-2 left-2 sm:bottom-3.5 sm:left-3.5 z-30 bg-black/65 backdrop-blur-md px-2.5 py-1 sm:px-3.5 sm:py-1.5 rounded-2xl border border-white/15 text-[10px] sm:text-xs text-white/85 flex items-center gap-1.5 sm:gap-2 pointer-events-none shadow-xl max-w-[calc(100%-1rem)]">
+        <Sparkles className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-white/60 shrink-0" />
+        <span className="sm:hidden">Tap anywhere to walk.</span>
+        <span className="hidden sm:inline">
           Walk with <b>WASD</b>, <b>Arrow keys</b>, or <b>Clicking</b> on the grass.
         </span>
       </div>
 
       {/* Atmospheric Meadow Mood Pill (Top Right Pill) */}
-      <div className="absolute top-3.5 right-3.5 bg-black/55 backdrop-blur-md px-3 py-1.5 rounded-2xl border border-white/15 text-xs text-white/75 flex items-center gap-1.5 pointer-events-none shadow-xl">
+      <div className="hidden sm:flex absolute top-3.5 right-3.5 z-20 bg-black/55 backdrop-blur-md px-3 py-1.5 rounded-2xl border border-white/15 text-xs text-white/75 items-center gap-1.5 pointer-events-none shadow-xl">
         <Sun className="w-3.5 h-3.5 text-[#f6e7a8] animate-spin-slow" />
         <span>Serene Sunlit Meadow</span>
       </div>

@@ -152,6 +152,11 @@ export default {
           "70%": { transform: "scale(1.15)" },
           "100%": { transform: "scale(1)", opacity: "1" },
         },
+        /** Rising reaction emoji in the spatial meadow. */
+        "float-fade": {
+          "0%": { opacity: "1", transform: "translate(-50%, 0) scale(0.9)" },
+          "100%": { opacity: "0", transform: "translate(-50%, -64px) scale(1.2)" },
+        },
       },
       animation: {
         "accordion-down": "accordion-down 0.2s ease-out",
@@ -166,6 +171,8 @@ export default {
         "slide-left-hint": "slide-left-hint 1.6s ease-in-out infinite 0.4s",
         "voice-bubble-in": "voice-bubble-in 0.35s cubic-bezier(0.34,1.56,0.64,1) forwards",
         "lock-pop": "lock-pop 0.3s cubic-bezier(0.34,1.56,0.64,1) forwards",
+        "float-fade": "float-fade 2.5s ease-out forwards",
+        "spin-slow": "spin 12s linear infinite",
       },
       backgroundImage: {
         'gradient-radial': 'radial-gradient(var(--tw-gradient-stops))',

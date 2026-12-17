@@ -27,16 +27,21 @@ export const ATTENUATION = {
 } as const;
 
 /** Ambient "Zen Radio" tuning. */
-const AMBIENT_RANGE_MULTIPLIER = 2.2;
-const AMBIENT_MAX_GAIN = 0.32;
-const AMBIENT_ELEMENT_BASE_VOLUME = 0.35;
+const AMBIENT_RANGE_MULTIPLIER = 3.0;
+const AMBIENT_MAX_GAIN = 0.45;
+// Keep the <audio> element at unity when Web Audio is running so `ambientGain`
+// is the single source of truth (multiplying 0.35 * 0.32 left spawn points nearly silent).
+const AMBIENT_ELEMENT_BASE_VOLUME = 1.0;
 
 export interface SpatialAudioTrackNode {
-  sourceNode: MediaStreamAudioSourceNode;
-  pannerNode: StereoPannerNode;
-  gainNode: GainNode;
+  sourceNode: MediaStreamAudioSourceNode | null;
+  pannerNode: StereoPannerNode | null;
+  gainNode: GainNode | null;
   stream: MediaStream;
   audioElement?: HTMLAudioElement;
+  livekitDetach?: () => void;
+  targetGain: number;
+  targetPan: number;
   x: number;
   y: number;
 }
@@ -50,14 +55,77 @@ export class SpatialAudioManager {
   private ambientGain: GainNode | null = null;
   private ambientPanner: StereoPannerNode | null = null;
   private isAmbientPlaying: boolean = false;
+  private lastAmbientGain: number = 0;
+  private lastAmbientPan: number = 0;
   private speakerPos: { x: number; y: number } = { x: 340, y: 220 };
   private sidetoneNode: { source: MediaStreamAudioSourceNode; gain: GainNode } | null = null;
   private gestureUnlockArmed = false;
   private gestureUnlockTeardown: (() => void) | null = null;
   private sidetoneAudioElement: HTMLAudioElement | null = null;
+  private contextStateHandler: (() => void) | null = null;
+  private playbackBlockedListener: ((blocked: boolean) => void) | null = null;
+  private playbackBlocked = false;
 
   constructor(maxDistance: number = 650) {
     this.maxDistance = maxDistance;
+  }
+
+  public setPlaybackBlockedListener(listener: ((blocked: boolean) => void) | null): void {
+    this.playbackBlockedListener = listener;
+    if (listener) {
+      listener(this.playbackBlocked);
+    }
+  }
+
+  private setPlaybackBlocked(blocked: boolean): void {
+    if (this.playbackBlocked !== blocked) {
+      this.playbackBlocked = blocked;
+      this.playbackBlockedListener?.(blocked);
+    }
+  }
+
+  private isContextRunning(): boolean {
+    return this.audioCtx?.state === "running";
+  }
+
+  /**
+   * Keep raw <audio> element volumes in lockstep with AudioContext state so audio is
+   * neither doubled (when the graph wakes up) nor silent (while the graph is suspended).
+   */
+  private syncElementVolumes(): void {
+    const running = this.isContextRunning();
+
+    this.trackNodes.forEach((node) => {
+      const hasGraph = Boolean(node.sourceNode && node.gainNode && node.pannerNode);
+      if (node.audioElement) {
+        if (running && hasGraph) {
+          node.audioElement.volume = 0.0001;
+        } else {
+          node.audioElement.volume = Math.max(0.05, Math.min(1, node.targetGain));
+        }
+      }
+      if (running && node.gainNode && node.pannerNode && this.audioCtx) {
+        const now = this.audioCtx.currentTime;
+        node.gainNode.gain.setTargetAtTime(node.targetGain, now, 0.04);
+        node.pannerNode.pan.setTargetAtTime(node.targetPan, now, 0.04);
+      }
+    });
+
+    if (this.ambientAudioElement) {
+      if (running && this.ambientGain && this.audioCtx) {
+        const now = this.audioCtx.currentTime;
+        this.ambientAudioElement.volume = AMBIENT_ELEMENT_BASE_VOLUME;
+        const gainTarget = this.isAmbientPlaying ? this.lastAmbientGain : 0;
+        this.ambientGain.gain.setTargetAtTime(gainTarget, now, 0.08);
+        if (this.ambientPanner) {
+          this.ambientPanner.pan.setTargetAtTime(this.lastAmbientPan, now, 0.08);
+        }
+      } else {
+        this.ambientAudioElement.volume = this.isAmbientPlaying
+          ? Math.max(0, Math.min(1, this.lastAmbientGain))
+          : 0;
+      }
+    }
   }
 
   /**
@@ -69,14 +137,71 @@ export class SpatialAudioManager {
         window.AudioContext ||
         (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
       this.audioCtx = new AudioCtxClass();
+      this.contextStateHandler = () => {
+        this.syncElementVolumes();
+        if (this.isContextRunning()) {
+          this.setPlaybackBlocked(false);
+        } else if (this.trackNodes.size > 0 || this.isAmbientPlaying) {
+          this.setPlaybackBlocked(true);
+          this.armGestureUnlock();
+        }
+      };
+      this.audioCtx.addEventListener("statechange", this.contextStateHandler);
     }
-    if (this.audioCtx.state === "suspended") {
+    const state = this.audioCtx.state as string;
+    if (state === "suspended" || state === "interrupted") {
       void this.audioCtx.resume().catch(() => {
         /* Expected when no user gesture has happened yet; the unlock below handles it. */
       });
       this.armGestureUnlock();
     }
     return this.audioCtx;
+  }
+
+  /**
+   * Resume the AudioContext and any paused remote/ambient media elements on user gesture.
+   */
+  public async resumeAll(): Promise<boolean> {
+    const ctx = this.ensureContext();
+    const state = ctx.state as string;
+    if (state === "suspended" || state === "interrupted") {
+      try {
+        await ctx.resume();
+      } catch {
+        // Autoplay policy still blocking
+      }
+    }
+
+    let anyElementBlocked = false;
+    const playPromises: Promise<void>[] = [];
+
+    this.trackNodes.forEach((node) => {
+      if (node.audioElement) {
+        playPromises.push(
+          node.audioElement.play().catch(() => {
+            anyElementBlocked = true;
+          })
+        );
+      }
+    });
+
+    if (this.isAmbientPlaying && this.ambientAudioElement && this.ambientAudioElement.paused) {
+      playPromises.push(
+        this.ambientAudioElement.play().catch(() => {
+          anyElementBlocked = true;
+        })
+      );
+    }
+
+    await Promise.all(playPromises);
+    this.syncElementVolumes();
+
+    const ok = ctx.state === "running" && !anyElementBlocked;
+    this.setPlaybackBlocked(!ok && (this.trackNodes.size > 0 || this.isAmbientPlaying));
+    if (!ok) {
+      this.armGestureUnlock();
+    }
+    return ok;
   }
 
   /**
@@ -94,20 +219,11 @@ export class SpatialAudioManager {
     this.gestureUnlockArmed = true;
 
     const unlock = () => {
-      const ctx = this.audioCtx;
-      if (!ctx) return;
-      void ctx.resume().then(
-        () => {
-          if (ctx.state === "running") {
-            // Remote elements may also have been blocked by autoplay policy.
-            this.trackNodes.forEach((node) => {
-              void node.audioElement?.play().catch(() => {});
-            });
-            teardown();
-          }
-        },
-        () => {}
-      );
+      void this.resumeAll().then((ok) => {
+        if (ok) {
+          teardown();
+        }
+      });
     };
 
     const events: Array<keyof WindowEventMap> = ["pointerdown", "keydown", "touchstart"];
@@ -115,6 +231,7 @@ export class SpatialAudioManager {
       events.forEach((e) => window.removeEventListener(e, unlock));
       document.removeEventListener("visibilitychange", onVisible);
       this.gestureUnlockArmed = false;
+      this.gestureUnlockTeardown = null;
     };
     const onVisible = () => {
       if (document.visibilityState === "visible") unlock();
@@ -141,7 +258,10 @@ export class SpatialAudioManager {
     targetY: number,
     myX: number,
     myY: number,
-    livekitRemoteTrack?: { attach?: (el: HTMLMediaElement) => HTMLMediaElement }
+    livekitRemoteTrack?: {
+      attach?: (el: HTMLMediaElement) => HTMLMediaElement;
+      detach?: (el: HTMLMediaElement) => HTMLMediaElement;
+    }
   ): void {
     const ctx = this.ensureContext();
     this.detachTrack(id);
@@ -153,37 +273,70 @@ export class SpatialAudioManager {
       const audioElement = document.createElement("audio");
       audioElement.id = `spatial-remote-audio-${id}`;
       audioElement.autoplay = true;
-      // Keep muted = false and volume tiny (0.0001) so Chromium's WebRTC decoder actively decodes
-      // remote audio frames without silencing AudioContext.createMediaStreamSource(stream).
+      audioElement.setAttribute("playsinline", "");
+      (audioElement as HTMLAudioElement & { playsInline?: boolean }).playsInline = true;
+      // Keep muted = false and volume tiny (0.0001) when the Web Audio graph is running so
+      // Chromium's WebRTC decoder actively decodes frames without silencing the graph.
       audioElement.muted = false;
-      audioElement.volume = 0.0001;
+      audioElement.volume = ctx.state === "running" ? 0.0001 : 0.8;
       audioElement.style.display = "none";
 
+      let livekitDetach: (() => void) | undefined;
       if (livekitRemoteTrack && typeof livekitRemoteTrack.attach === "function") {
         livekitRemoteTrack.attach(audioElement);
+        if (typeof livekitRemoteTrack.detach === "function") {
+          livekitDetach = () => {
+            try {
+              livekitRemoteTrack.detach?.(audioElement);
+            } catch {
+              // Track may already be detached
+            }
+          };
+        }
       } else {
         audioElement.srcObject = stream;
       }
 
       document.body.appendChild(audioElement);
       void audioElement.play().catch(() => {
-        // Element play will unblock on user gesture if autoplay policy triggered
+        // Element play was blocked by autoplay policy — retry on the next gesture even if
+        // AudioContext itself was already running.
+        this.setPlaybackBlocked(true);
+        this.armGestureUnlock();
       });
 
       // Build the Web Audio source from whatever stream actually ended up on the element.
-      // LiveKit's attach() swaps in its own MediaStream, so feeding the graph the locally
-      // constructed wrapper meant the panner was reading a stream the decoder was not
-      // filling: the element was held near-silent by design, the graph got no frames, and
-      // the partner could not be heard at any distance.
+      // LiveKit's attach() may swap in its own MediaStream, so reading element.srcObject
+      // guarantees the panner sees the decoded stream.
       const graphStream =
-        audioElement.srcObject instanceof MediaStream ? audioElement.srcObject : stream;
-      const sourceNode = ctx.createMediaStreamSource(graphStream);
-      const pannerNode = ctx.createStereoPanner();
-      const gainNode = ctx.createGain();
+        audioElement.srcObject instanceof MediaStream &&
+        audioElement.srcObject.getAudioTracks().length > 0
+          ? audioElement.srcObject
+          : stream;
 
-      sourceNode.connect(pannerNode);
-      pannerNode.connect(gainNode);
-      gainNode.connect(ctx.destination);
+      let sourceNode: MediaStreamAudioSourceNode | null = null;
+      let pannerNode: StereoPannerNode | null = null;
+      let gainNode: GainNode | null = null;
+
+      if (graphStream.getAudioTracks().length > 0) {
+        try {
+          sourceNode = ctx.createMediaStreamSource(graphStream);
+          pannerNode = ctx.createStereoPanner();
+          gainNode = ctx.createGain();
+          sourceNode.connect(pannerNode);
+          pannerNode.connect(gainNode);
+          gainNode.connect(ctx.destination);
+        } catch (graphErr) {
+          console.warn("[SpatialAudio] Web Audio graph unavailable, falling back to element volume:", graphErr);
+          sourceNode = null;
+          pannerNode = null;
+          gainNode = null;
+        }
+      }
+
+      const dx = targetX - myX;
+      const dy = targetY - myY;
+      const distance = Math.hypot(dx, dy);
 
       this.trackNodes.set(id, {
         sourceNode,
@@ -191,11 +344,18 @@ export class SpatialAudioManager {
         gainNode,
         stream: graphStream,
         audioElement,
+        livekitDetach,
+        targetGain: this.gainForDistance(distance),
+        targetPan: this.panForOffset(dx, distance),
         x: targetX,
         y: targetY,
       });
 
       this.updateParticipantPosition(id, targetX, targetY, myX, myY);
+      if (ctx.state !== "running") {
+        this.setPlaybackBlocked(true);
+        this.armGestureUnlock();
+      }
     } catch (err) {
       console.warn("[SpatialAudio] Could not attach audio track:", err);
     }
@@ -275,15 +435,22 @@ export class SpatialAudioManager {
     node.y = targetY;
 
     const targetPan = this.panForOffset(dx, distance);
+    node.targetGain = targetGain;
+    node.targetPan = targetPan;
 
-    const now = this.audioCtx.currentTime;
-    node.gainNode.gain.setTargetAtTime(targetGain, now, 0.04);
-    node.pannerNode.pan.setTargetAtTime(targetPan, now, 0.04);
+    const hasGraph = Boolean(node.sourceNode && node.gainNode && node.pannerNode);
+    const running = this.audioCtx.state === "running";
 
-    // Fail-safe direct audio playback: if Web Audio is suspended or throttled,
-    // ensure HTMLAudioElement outputs the spatial volume directly so audio is never silent.
+    if (hasGraph && node.gainNode && node.pannerNode) {
+      const now = this.audioCtx.currentTime;
+      node.gainNode.gain.setTargetAtTime(targetGain, now, 0.04);
+      node.pannerNode.pan.setTargetAtTime(targetPan, now, 0.04);
+    }
+
+    // Fail-safe direct audio playback: if Web Audio is suspended or unavailable,
+    // output the spatial volume directly on the HTMLAudioElement so audio is never silent.
     if (node.audioElement) {
-      if (this.audioCtx.state === "running") {
+      if (running && hasGraph) {
         node.audioElement.volume = 0.0001;
       } else {
         node.audioElement.volume = Math.max(0.05, Math.min(1, targetGain));
@@ -301,9 +468,10 @@ export class SpatialAudioManager {
     if (!node) return;
 
     try {
-      node.gainNode.disconnect();
-      node.pannerNode.disconnect();
-      node.sourceNode.disconnect();
+      node.gainNode?.disconnect();
+      node.pannerNode?.disconnect();
+      node.sourceNode?.disconnect();
+      node.livekitDetach?.();
       if (node.audioElement) {
         node.audioElement.pause();
         node.audioElement.srcObject = null;
@@ -446,6 +614,7 @@ export class SpatialAudioManager {
   public createMicLevelAnalyser(stream: MediaStream): {
     analyser: AnalyserNode;
     getVolume: () => number;
+    cleanup: () => void;
   } {
     const ctx = this.ensureContext();
     const source = ctx.createMediaStreamSource(stream);
@@ -465,7 +634,16 @@ export class SpatialAudioManager {
       return Math.min(1, avg / 128); // Returns normalized 0 to 1
     };
 
-    return { analyser, getVolume };
+    const cleanup = () => {
+      try {
+        source.disconnect();
+        analyser.disconnect();
+      } catch {
+        // Ignored
+      }
+    };
+
+    return { analyser, getVolume, cleanup };
   }
 
   /**
@@ -531,12 +709,13 @@ export class SpatialAudioManager {
 
       if (this.ambientAudioElement) {
         this.ambientAudioElement.currentTime = this.ambientAudioElement.currentTime || 0;
+        this.updateAmbientPosition(myX, myY);
         void this.ambientAudioElement.play().catch((err) => {
           console.warn("[SpatialAudio] Zen radio playback error:", err);
+          this.setPlaybackBlocked(true);
+          this.armGestureUnlock();
         });
       }
-
-      this.updateAmbientPosition(myX, myY);
     } catch (err) {
       console.warn("[SpatialAudio] Zen radio start failed:", err);
     }
@@ -568,24 +747,27 @@ export class SpatialAudioManager {
 
     if (distance <= audibleRange) {
       const fraction = Math.max(0, 1 - distance / audibleRange);
-      targetGain = Math.pow(fraction, 1.5) * AMBIENT_MAX_GAIN;
+      targetGain = Math.pow(fraction, 1.3) * AMBIENT_MAX_GAIN;
       targetPan = Math.max(-1, Math.min(1, dx / (audibleRange * 0.7)));
     }
 
+    this.lastAmbientGain = targetGain;
+    this.lastAmbientPan = targetPan;
+
     if (this.ambientGain && this.audioCtx && this.audioCtx.state === "running") {
       const now = this.audioCtx.currentTime;
-      this.ambientGain.gain.setTargetAtTime(targetGain, now, 0.08);
+      this.ambientGain.gain.setTargetAtTime(this.isAmbientPlaying ? targetGain : 0, now, 0.08);
       if (this.ambientPanner) {
         this.ambientPanner.pan.setTargetAtTime(targetPan, now, 0.08);
       }
-      // Restore the element's base level — a previous suspended-context fallback may have
-      // written a spatial value onto it, which would then multiply with the graph gain.
       if (this.ambientAudioElement && this.ambientAudioElement.volume !== AMBIENT_ELEMENT_BASE_VOLUME) {
         this.ambientAudioElement.volume = AMBIENT_ELEMENT_BASE_VOLUME;
       }
     } else if (this.ambientAudioElement) {
       // Fallback volume on direct audio element if Web Audio context is suspended
-      this.ambientAudioElement.volume = Math.max(0, Math.min(1, targetGain));
+      this.ambientAudioElement.volume = this.isAmbientPlaying
+        ? Math.max(0, Math.min(1, targetGain))
+        : 0;
     }
   }
 
@@ -622,6 +804,8 @@ export class SpatialAudioManager {
   }
 
   public cleanup(): void {
+    this.gestureUnlockTeardown?.();
+    this.playbackBlockedListener = null;
     this.stopAmbientSpeaker();
     if (this.ambientAudioElement) {
       try {
@@ -639,8 +823,14 @@ export class SpatialAudioManager {
     for (const [id] of this.trackNodes) {
       this.detachTrack(id);
     }
-    if (this.audioCtx && this.audioCtx.state !== "closed") {
-      void this.audioCtx.close();
+    if (this.audioCtx) {
+      if (this.contextStateHandler) {
+        this.audioCtx.removeEventListener("statechange", this.contextStateHandler);
+        this.contextStateHandler = null;
+      }
+      if (this.audioCtx.state !== "closed") {
+        void this.audioCtx.close();
+      }
       this.audioCtx = null;
     }
   }

@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { AvatarStyle } from "@/types/spatialLounge";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
@@ -23,6 +23,15 @@ const AVATAR_OPTIONS: Array<{ id: AvatarStyle; label: string; desc: string; colo
   { id: "panda-emerald", label: "Zen Panda", desc: "Peaceful & Grounded", color: "bg-success/20 border-success-outline" },
 ];
 
+const AVATAR_SWATCH: Record<AvatarStyle, string> = {
+  "dino-green": "bg-emerald-500",
+  "dino-blue": "bg-blue-500",
+  "dino-red": "bg-red-500",
+  "fox-amber": "bg-amber-500",
+  "owl-violet": "bg-violet-500",
+  "panda-emerald": "bg-slate-700",
+};
+
 export const PeerProfileAliasModal: React.FC<PeerProfileAliasModalProps> = ({
   isOpen,
   onClose,
@@ -32,6 +41,14 @@ export const PeerProfileAliasModal: React.FC<PeerProfileAliasModalProps> = ({
 }) => {
   const [name, setName] = useState(currentName);
   const [selectedAvatar, setSelectedAvatar] = useState<AvatarStyle>(currentAvatar);
+
+  // Sync form state whenever the modal opens or server-verified profile hydrates.
+  useEffect(() => {
+    if (isOpen) {
+      setName(currentName);
+      setSelectedAvatar(currentAvatar);
+    }
+  }, [isOpen, currentName, currentAvatar]);
 
   const handleSave = () => {
     const trimmed = name.trim();
@@ -91,8 +108,8 @@ export const PeerProfileAliasModal: React.FC<PeerProfileAliasModalProps> = ({
                         : "bg-card/60 border-border hover:border-border"
                     }`}
                   >
-                    <div className="w-8 h-8 rounded-full bg-muted flex items-center justify-center font-bold text-sm shrink-0">
-                      {opt.id.startsWith("dino")?"": opt.id.startsWith("fox")?"": opt.id.startsWith("owl")?"":""}
+                    <div className="w-8 h-8 rounded-full bg-muted flex items-center justify-center shrink-0">
+                      <span className={`w-4 h-4 rounded-full ${AVATAR_SWATCH[opt.id]} ring-2 ring-white/40`} />
                     </div>
                     <div>
                       <p className="text-xs font-semibold text-foreground">{opt.label}</p>

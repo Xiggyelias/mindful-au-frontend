@@ -1807,7 +1807,10 @@ class ApiClient {
     };
   }
 
-  async getSessionSpatialLoungeToken(sessionId: number | string, payload?: { avatar?: string }) {
+  async getSessionSpatialLoungeToken(
+    sessionId: number | string,
+    payload?: { avatar?: string; explicit_avatar?: boolean }
+  ) {
     const response = await this.client.post(`/sessions/${sessionId}/spatial-lounge/token`, payload ?? {});
     return response.data as {
       success: boolean;
