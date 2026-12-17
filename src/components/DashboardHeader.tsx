@@ -259,24 +259,28 @@ export const DashboardHeader = ({ title, onMenuClick, className }: DashboardHead
               </Button>
             </>
           )}
-          <Button
-            variant="destructive"
-            size="sm"
-            onClick={handleQuickExit}
-            className="hidden sm:inline-flex"
-          >
-            <ShieldX className="h-4 w-4 mr-2" />
-            Quick Exit
-          </Button>
-          <Button
-            variant="destructive"
-            size="icon"
-            onClick={handleQuickExit}
-            className="h-9 w-9 sm:hidden"
-            aria-label="Quick exit"
-          >
-            <ShieldX className="h-4 w-4" />
-          </Button>
+          {role !== "student" && !location.pathname.toLowerCase().startsWith("/student") && (
+            <>
+              <Button
+                variant="destructive"
+                size="sm"
+                onClick={handleQuickExit}
+                className="hidden sm:inline-flex"
+              >
+                <ShieldX className="h-4 w-4 mr-2" />
+                Quick Exit
+              </Button>
+              <Button
+                variant="destructive"
+                size="icon"
+                onClick={handleQuickExit}
+                className="h-9 w-9 sm:hidden"
+                aria-label="Quick exit"
+              >
+                <ShieldX className="h-4 w-4" />
+              </Button>
+            </>
+          )}
           <SessionManagerDialog />
           <ThemeToggle />
           <Popover>

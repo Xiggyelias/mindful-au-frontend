@@ -282,11 +282,12 @@ export const PeerSpatialLounge = () => {
       setIsCancellingInvite(true);
       await api.cancelSessionSpatialLounge(sessionId);
       toast.success(
-        `Meadow invitation cancelled for ${partnerInfo?.name ||"student"}. The banner has been removed from their dashboard.`
+        `Meadow invitation cancelled for ${partnerInfo?.name || "student"}.`,
+        { id: "meadow-cancel-invite" }
       );
       navigate("/peer/dashboard");
     } catch (err: unknown) {
-      toast.error(getApiErrorMessage(err, "Failed to cancel invitation"));
+      toast.error(getApiErrorMessage(err, "Failed to cancel invitation"), { id: "meadow-cancel-invite" });
     } finally {
       setIsCancellingInvite(false);
     }
@@ -390,10 +391,9 @@ export const PeerSpatialLounge = () => {
         const students = await api.getPeerAssignedStudents();
         setAssignedStudents(students);
 
-        // Auto-link if exactly 1 assigned student and no sessionId currently selected
+        // Auto-link silently when exactly 1 assigned student is present (header already displays Linked: name)
         if (autoLinkIfSingle && !sessionId && students.length === 1) {
           const single = students[0];
-          toast.success(`Auto-linked with assigned student ${single.student_name}`);
           void api.requestSessionSpatialLounge(single.session_id).catch(() => {});
           navigate(`/peer/spatial-lounge?session_id=${single.session_id}`, { replace: true });
         } else if (autoLinkIfSingle && !sessionId && students.length > 1) {
@@ -429,10 +429,11 @@ export const PeerSpatialLounge = () => {
       setIsSendingInvite(true);
       await api.requestSessionSpatialLounge(sessionId);
       toast.success(
-        `Invitation ping re-sent to ${partnerInfo?.name ||"student"}! They'll see it on their dashboard.`
+        `Invitation ping re-sent to ${partnerInfo?.name || "student"}.`,
+        { id: "meadow-resend-invite" }
       );
     } catch (err: unknown) {
-      toast.error(getApiErrorMessage(err, "Failed to send invitation ping"));
+      toast.error(getApiErrorMessage(err, "Failed to send invitation ping"), { id: "meadow-resend-invite" });
     } finally {
       setIsSendingInvite(false);
     }
@@ -702,7 +703,7 @@ export const PeerSpatialLounge = () => {
             if (!room.canPlaybackAudio) {
               setAudioPlaybackBlocked(true);
             }
-            toast.success("Connected to Heart-to-Heart Spatial Audio Meadow!");
+            toast.success("Connected to Heart-to-Heart Meadow!", { id: "meadow-connected" });
 
             // Populate any existing remote participants already in the room
             if (room.remoteParticipants && room.remoteParticipants.size > 0) {
@@ -851,16 +852,11 @@ export const PeerSpatialLounge = () => {
             }
             livekitAudioPubRef.current = null;
             setLivekitConnected(false);
-            toast.info("Heart-to-Heart Meadow ready (Direct WebRTC audio mode).");
             handlersRef.current.ensureDirectOffer("fallback");
           }
-        } else {
-          // Direct WebRTC proximity lounge mode active
-          toast.info("Heart-to-Heart Meadow ready (Direct WebRTC audio mode).");
         }
       } catch (err: unknown) {
         console.warn("LiveKit lounge connection fallback:", err);
-        toast.info("Heart-to-Heart Meadow ready (Direct WebRTC audio mode).");
       } finally {
         if (!isCancelled) {
           setIsLoadingSession(false);
@@ -1822,7 +1818,7 @@ export const PeerSpatialLounge = () => {
       };
       setLocalParticipant((prev) => ({ ...prev, isTalking: false, isMuted: true }));
       publishPresenceState({ isTalking: false });
-      toast.info("Microphone muted.");
+      toast.info("Microphone muted.", { id: "meadow-mic-state" });
     } else {
       try {
         let stream = localStreamRef.current;
@@ -1903,10 +1899,10 @@ export const PeerSpatialLounge = () => {
         setLocalParticipant((prev) => ({ ...prev, isTalking: false, isMuted: false }));
         publishPresenceState({ isTalking: false });
 
-        toast.success("Audio active! Walk near your partner in the meadow to hear each other in 3D.");
+        toast.success("Microphone active. Move near your partner to hear each other.", { id: "meadow-mic-state" });
       } catch (err: unknown) {
         console.warn("Microphone activation failed:", err);
-        toast.error("Microphone permission needed to speak in the lounge.");
+        toast.error("Microphone permission needed to speak in the lounge.", { id: "meadow-mic-error" });
       }
     }
   };
@@ -1947,10 +1943,10 @@ export const PeerSpatialLounge = () => {
         // Re-bind mic level analyser to the new stream so VU meter & speaking state keep working
         startMicAnalyser(newStream);
         void refreshAudioDevices();
-        toast.success("Microphone updated!");
+        toast.success("Microphone updated.", { id: "meadow-mic-device" });
       } catch (err) {
         console.warn("Failed to switch audio input device:", err);
-        toast.error("Could not switch microphone device.");
+        toast.error("Could not switch microphone device.", { id: "meadow-mic-device" });
       }
     }
   };
@@ -2101,7 +2097,7 @@ export const PeerSpatialLounge = () => {
     }
 
     publishPresenceState();
-    toast.success(`Appearance updated as ${newName}!`);
+    toast.success(`Appearance updated as ${newName}.`, { id: "meadow-profile" });
   };
 
   // Calculate nearby participants within hearing circle
@@ -2157,8 +2153,24 @@ export const PeerSpatialLounge = () => {
               </div>
               <div className="flex-1 min-w-0">
                 <div className="flex items-center justify-between gap-1">
-                  <span className="font-semibold text-white/90 truncate text-[11px]">{msg.senderName}</span>
-                  <span className="text-[10px] text-white/60 shrink-0">{msg.timestamp}</span>
+                  <span
+                    className={`truncate text-[11px] font-semibold ${
+                      msg.senderId === "system"
+                        ? "text-muted-foreground"
+                        : msg.isLocal
+                        ? "text-primary-foreground"
+                        : "text-foreground"
+                    }`}
+                  >
+                    {msg.senderName}
+                  </span>
+                  <span
+                    className={`shrink-0 text-[10px] ${
+                      msg.isLocal ? "text-primary-foreground/75" : "text-muted-foreground"
+                    }`}
+                  >
+                    {msg.timestamp}
+                  </span>
                 </div>
                 <p className="mt-0.5 text-xs break-words">{msg.text}</p>
               </div>
@@ -2501,16 +2513,9 @@ export const PeerSpatialLounge = () => {
           </div>
         </header>
 
-        <main className={`p-2.5 sm:p-3 lg:p-5 space-y-3 sm:space-y-4 max-w-7xl mx-auto w-full min-w-0 ${isFullscreen ? "h-[100dvh] flex flex-col justify-between" : ""}`}>
-          {/* The session banner that used to sit here has gone.
-              It repeated the header's title, the header's "Private 1-on-1" chip and the
-              header's Link Student button, then explained the feature to someone already
-              standing in it. This screen is a place to talk; the meadow should be the
-              first thing on it. The one piece of state worth keeping — whether the lounge
-              is still connecting — moved into the header. */}
-
+        <main className={`mx-auto w-full min-w-0 max-w-7xl p-2.5 sm:p-3 lg:p-4 space-y-2.5 sm:space-y-3 ${isFullscreen ? "flex h-[100dvh] flex-col justify-between" : "lg:flex lg:h-[calc(100dvh-4rem)] lg:flex-col"}`}>
           {/* Main Spatial Audio Meadow Canvas */}
-          <div className="relative min-w-0">
+          <div className="relative min-w-0 lg:flex lg:min-h-0 lg:flex-1 lg:items-center lg:justify-center">
             <SpatialMeadow
               participants={participants}
               localParticipant={localParticipant}
@@ -2528,14 +2533,14 @@ export const PeerSpatialLounge = () => {
             <div className="absolute top-2.5 left-2.5 sm:top-3.5 sm:left-3.5 z-20 flex flex-wrap items-center gap-2 max-w-[calc(100%-1.5rem)]">
               <div className="bg-black/55 backdrop-blur-xl border border-white/15 px-2.5 py-1 sm:px-3 sm:py-1.5 rounded-full text-[11px] sm:text-xs text-white/90 flex items-center gap-2 shadow-lg max-w-full min-w-0">
                 <span className="relative flex h-2 w-2 shrink-0">
-                  <span className={`animate-pulse absolute inline-flex h-full w-full rounded-full opacity-75 ${nearbyPeers.length > 0 ? "bg-success" : "bg-warning"}`} />
-                  <span className={`relative inline-flex rounded-full h-2 w-2 ${nearbyPeers.length > 0 ? "bg-success" : "bg-warning"}`} />
+                  <span className={`animate-pulse absolute inline-flex h-full w-full rounded-full opacity-75 ${nearbyPeers.length > 0 ? "bg-emerald-400" : "bg-amber-300"}`} />
+                  <span className={`relative inline-flex rounded-full h-2 w-2 ${nearbyPeers.length > 0 ? "bg-emerald-400" : "bg-amber-300"}`} />
                 </span>
                 <span className="font-medium truncate max-w-[200px] sm:max-w-[280px]">
                   {partnerInfo ? (
                     participants.length > 0 ? (
                       nearbyPeers.length > 0 ? (
-                        <span className="text-success">In hearing range</span>
+                        <span className="text-emerald-300">In hearing range</span>
                       ) : (
                         <span>Walk closer to hear</span>
                       )

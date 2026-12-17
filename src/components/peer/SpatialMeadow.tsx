@@ -391,7 +391,7 @@ export const SpatialMeadow: React.FC<SpatialMeadowProps> = ({
       className={`relative w-full overflow-hidden select-none flex items-center justify-center ${
         isFullscreen
           ? "h-full w-full rounded-none border-none shadow-none"
-          : "rounded-3xl border border-border/60 shadow-[0_20px_50px_rgba(0,0,0,0.35)]"
+          : "h-full max-h-full rounded-3xl border border-border/60 shadow-[0_20px_50px_rgba(0,0,0,0.28)]"
       }`}
     >
       {/* 2D Meadow Canvas Viewport */}
@@ -402,7 +402,7 @@ export const SpatialMeadow: React.FC<SpatialMeadowProps> = ({
           aspectRatio: `${WORLD_WIDTH} / ${WORLD_HEIGHT}`,
           maxWidth: isFullscreen
             ? `min(100%, calc((100dvh - 14rem) * ${WORLD_WIDTH} / ${WORLD_HEIGHT}))`
-            : "100%",
+            : `min(100%, calc((100dvh - 13rem) * ${WORLD_WIDTH} / ${WORLD_HEIGHT}))`,
           maxHeight: "100%",
         }}
         className={`relative w-full cursor-crosshair overflow-hidden m-auto shadow-2xl ${
@@ -572,12 +572,12 @@ export const SpatialMeadow: React.FC<SpatialMeadowProps> = ({
 
         {/* Ancient Shady Oak Tree (Bottom Left — inline SVG so canopy & trunk stay crisp at any size) */}
         <svg
-          className="absolute bottom-[4%] left-[2%] w-[12%] h-auto pointer-events-none select-none drop-shadow-sm"
+          className="absolute bottom-[6%] left-[2.5%] w-[12%] h-auto pointer-events-none select-none drop-shadow-sm"
           viewBox="0 0 120 120"
           aria-hidden
         >
           <ellipse cx="60" cy="108" rx="34" ry="8" fill="#000" opacity="0.2" />
-          <path d="M50 70 L48 108 Q60 112 72 108 L70 70 Z" fill="#4f2f1e" />
+          <path d="M50 64 L48 108 Q60 112 72 108 L70 64 Z" fill="#4f2f1e" />
           <circle cx="38" cy="46" r="28" fill="#2f6642" />
           <circle cx="78" cy="48" r="26" fill="#3a7549" />
           <circle cx="58" cy="30" r="26" fill="#468352" />
@@ -586,21 +586,24 @@ export const SpatialMeadow: React.FC<SpatialMeadowProps> = ({
           <circle cx="74" cy="52" r="3" fill="#9c3b28" />
         </svg>
 
-        {/* Cozy Picnic Mat & Teapot Nook (Under Sakura Tree) */}
-        <div className="absolute top-[29%] right-[23%] pointer-events-none flex items-center justify-center scale-[0.55] sm:scale-[0.75] md:scale-90 lg:scale-100 origin-center">
-          <div className="w-16 h-12 rounded-lg bg-[#a8584f]/85 border border-[#c47c70]/70 shadow-md flex items-center justify-around px-1 transform -rotate-3">
-            {/* Teapot and cup */}
-            <svg className="w-5 h-5" viewBox="0 0 20 20" aria-hidden>
-              <path d="M4 9h9a4 4 0 0 1 0 8H8a4 4 0 0 1-4-4V9Z" fill="#f2ead9" />
-              <path d="M13 11h2.2a1.8 1.8 0 0 1 0 3.6H13" fill="none" stroke="#f2ead9" strokeWidth="1.4" />
-              <path d="M6 9c0-1.6 1.4-2.6 3-2.6S12 7.4 12 9" fill="none" stroke="#f2ead9" strokeWidth="1.3" />
-            </svg>
-            <svg className="w-3.5 h-3.5" viewBox="0 0 16 16" aria-hidden>
-              <path d="M3 7h8v3.5A3.5 3.5 0 0 1 7.5 14h-1A3.5 3.5 0 0 1 3 10.5V7Z" fill="#f2ead9" />
-              <ellipse cx="7" cy="7" rx="4" ry="1.3" fill="#d9cfbb" />
-            </svg>
-          </div>
-        </div>
+        {/* Grounded Picnic Mat & Teapot Nook (under Sakura canopy) */}
+        <svg
+          className="absolute top-[27%] right-[13%] w-[8.5%] h-auto pointer-events-none select-none drop-shadow-sm"
+          viewBox="0 0 96 64"
+          aria-hidden
+        >
+          <ellipse cx="48" cy="50" rx="40" ry="10" fill="#000" opacity="0.16" />
+          <path d="M12 22 L84 18 L90 50 L6 54 Z" fill="#9f584d" stroke="#c88c7e" strokeWidth="2" />
+          <path d="M24 21 L28 53 M44 20 L48 52 M64 19 L68 51" stroke="#b97567" strokeWidth="3" opacity="0.55" />
+          <path d="M9 36 L87 32" stroke="#b97567" strokeWidth="3" opacity="0.55" />
+          {/* Teapot */}
+          <path d="M28 33h14a5.5 5.5 0 0 1 0 11H33.5A5.5 5.5 0 0 1 28 38.5V33Z" fill="#f5eedf" />
+          <path d="M42 36h3.2a2.5 2.5 0 0 1 0 5H42" fill="none" stroke="#f5eedf" strokeWidth="2" />
+          <path d="M31 33c0-2.5 2-4 4-4s4 1.5 4 4" fill="none" stroke="#f5eedf" strokeWidth="1.8" />
+          {/* Teacup */}
+          <path d="M55 37h10v4a4.5 4.5 0 0 1-4.5 4.5h-1A4.5 4.5 0 0 1 55 41v-4Z" fill="#f5eedf" />
+          <ellipse cx="60" cy="37" rx="5" ry="1.6" fill="#d9cfbb" />
+        </svg>
 
         {/* Subtle Fireflies */}
         {Array.from({ length: 5 }).map((_, i) => (
@@ -900,8 +903,8 @@ export const SpatialMeadow: React.FC<SpatialMeadowProps> = ({
                     peer.isTalking
                       ? "bg-[#fdfbe8]/95 text-[#2f4a33] border-white/80 shadow-[0_0_20px_rgba(253,251,232,0.65)]"
                       : inRange
-                      ? "bg-black/45 text-white/90 border-white/25 shadow-md"
-                      : "bg-black/30 text-white/55 border-white/10 shadow-sm"
+                      ? "bg-slate-900/75 text-white border-white/25 shadow-md"
+                      : "bg-slate-900/60 text-white/85 border-white/15 shadow-sm"
                   }`}
                 >
                   <span className="relative flex h-1.5 w-1.5 shrink-0">
@@ -913,15 +916,15 @@ export const SpatialMeadow: React.FC<SpatialMeadowProps> = ({
                         peer.isTalking
                           ? "bg-[#2f4a33]"
                           : inRange
-                          ? "bg-white/80"
-                          : "bg-white/35"
+                          ? "bg-emerald-400"
+                          : "bg-white/50"
                       }`}
                     />
                   </span>
                   <span className="truncate">{peer.name}</span>
                   <span
-                    className={`hidden sm:inline text-[9px] font-normal uppercase tracking-wider shrink-0 ${
-                      peer.isTalking ? "text-[#2f4a33]/70" : "text-white/50"
+                    className={`hidden sm:inline text-[9px] font-medium uppercase tracking-wider shrink-0 ${
+                      peer.isTalking ? "text-[#2f4a33]/75" : "text-white/75"
                     }`}
                   >
                     {peer.role === "peer_counselor" ? "Counselor" : "Student"}
@@ -980,7 +983,7 @@ export const SpatialMeadow: React.FC<SpatialMeadowProps> = ({
             className={`text-[10px] sm:text-[11px] font-semibold px-2.5 py-0.5 sm:px-3 sm:py-1 rounded-full whitespace-nowrap flex items-center gap-1.5 border select-none backdrop-blur-md transition-all duration-300 max-w-[180px] sm:max-w-[260px] ${
               localParticipant.isTalking
                 ? "bg-[#fdfbe8]/95 text-[#2f4a33] border-white/80 shadow-[0_0_20px_rgba(253,251,232,0.7)]"
-                : "bg-black/50 text-white/90 border-primary/50 shadow-md"
+                : "bg-slate-900/80 text-white border-primary/70 shadow-md"
             }`}
           >
             <span className="relative flex h-1.5 w-1.5 shrink-0">

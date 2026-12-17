@@ -157,7 +157,7 @@ const Index = () => {
                 <a
                   href={crisisTel}
                   aria-label={crisisAriaLabel}
-                  className="landing-cta-glow inline-flex min-h-[42px] shrink-0 items-center justify-center gap-2 rounded-full bg-gradient-to-r from-[#f0746e] via-[#ea565c] to-[#dc3d48] px-5 text-sm font-semibold text-white shadow-[0_0_28px_-4px_rgba(240,104,104,0.75)] transition-[transform,filter,box-shadow] duration-200 hover:-translate-y-px hover:brightness-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#f28482] focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+                  className="inline-flex min-h-[42px] shrink-0 items-center justify-center gap-2 rounded-full bg-gradient-to-r from-[#f0746e] via-[#ea565c] to-[#dc3d48] px-5 text-sm font-semibold text-white shadow-[0_8px_24px_-8px_rgba(220,61,72,0.55)] transition-[transform,filter,box-shadow] duration-200 hover:-translate-y-px hover:brightness-110 hover:shadow-[0_10px_28px_-6px_rgba(220,61,72,0.65)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#f28482] focus-visible:ring-offset-2 focus-visible:ring-offset-background"
                 >
                   <Phone className="h-4 w-4 shrink-0" aria-hidden />
                   <span>{crisisLinkText}</span>

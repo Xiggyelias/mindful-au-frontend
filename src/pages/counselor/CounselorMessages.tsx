@@ -2089,9 +2089,9 @@ const CounselorMessages = () => {
               variant="glass"
               className={`flex min-h-0 flex-1 min-w-0 flex-col overflow-hidden lg:ml-4 lg:rounded-2xl lg:border lg:border-border/80 lg:shadow-lg  ${!selectedSessionId ? "hidden lg:flex" : "flex"}`}
             >
-              <CardHeader className="shrink-0 space-y-0 border-b border-border/60 bg-background/80 px-3 py-3 backdrop-blur-xl sm:px-5">
-                <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
-                  <div className="flex w-full min-w-0 flex-1 items-start gap-2 sm:w-auto sm:gap-3">
+              <CardHeader className="shrink-0 space-y-2 border-b border-border/60 bg-background/90 px-3 py-2.5 backdrop-blur-xl sm:px-5 sm:py-3">
+                <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center sm:justify-between sm:gap-3">
+                  <div className="flex min-w-0 flex-1 items-center gap-2 sm:gap-3">
                     <Button variant="ghost" size="icon" className="h-9 w-9 shrink-0 lg:hidden" onClick={() => setSidebarOpen(true)} aria-label="Open navigation">
                       <Menu className="h-5 w-5" />
                     </Button>
@@ -2100,7 +2100,7 @@ const CounselorMessages = () => {
                     </Button>
                     <div
                       className={cn(
-                        "flex h-11 w-11 shrink-0 items-center justify-center rounded-full shadow-inner ring-2 ring-background",
+                        "flex h-10 w-10 shrink-0 items-center justify-center rounded-full shadow-inner ring-1 ring-border/60",
                         selectedChat?.isAnonymous && selectedChat?.studentName === anonymousLabelForCounselor()
                           ? "bg-foreground text-background ring-destructive/70"
                           : getUserColor(selectedChat?.studentName || "Student")
@@ -2110,7 +2110,7 @@ const CounselorMessages = () => {
                         {selectedChat ? (selectedChat.isAnonymous && selectedChat.studentName === anonymousLabelForCounselor() ? "AU" : getInitials(selectedChat.studentName)) : <User className="h-4 w-4 text-muted-foreground" />}
                       </span>
                     </div>
-                    <div className="min-w-0 flex-1 space-y-1">
+                    <div className="min-w-0 flex-1">
                       <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
                         <p className="max-w-full truncate text-sm font-semibold leading-tight sm:text-base">
                           {selectedChat?.studentName || "Select a conversation"}
@@ -2123,43 +2123,27 @@ const CounselorMessages = () => {
                             Shared Peer Case
                           </span>
                         )}
-                        <div className="pill-success hidden items-center gap-1.5 rounded-full px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider leading-normal xl:flex">
+                        <div className="pill-success hidden items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider leading-normal xl:flex">
                           <Shield className="h-3 w-3" />
                           <span>Active</span>
                         </div>
-                        
                       </div>
-                      <div className="flex items-center gap-1.5">
+                      <div className="mt-0.5 flex items-center gap-1.5">
                         <span
                           className={cn(
                             "h-2 w-2 shrink-0 rounded-full",
-                            selectedChatIsOnline ? "animate-pulse bg-success" : "bg-muted-foreground/40"
+                            selectedChatIsOnline ? "bg-success" : "bg-muted-foreground/40"
                           )}
                         />
                         <p
                           className={cn(
                             "truncate text-[11px] font-medium",
-                            selectedChatIsOnline ? "text-success dark:text-success" : "text-muted-foreground"
+                            selectedChatIsOnline ? "text-success-on-surface" : "text-muted-foreground"
                           )}
                         >
                           {selectedChat ? (selectedChatIsOnline ? "Online" : "Away") : ""}
                         </p>
                       </div>
-                      {selectedChat && (
-                        <div className="flex max-w-full flex-wrap items-center gap-1.5 pt-1 max-[380px]:hidden">
-                          <span className="pill-neutral hidden rounded-full px-2.5 py-0.5 text-[11px] font-medium leading-normal min-[420px]:inline-flex">
-                            Student: {selectedChat.studentName}
-                          </span>
-                          {activePeerParticipant && (
-                            <span className="pill-info rounded-full px-2.5 py-0.5 text-[11px] font-medium leading-normal">
-                              Peer Counselor: {activePeerParticipant.name}
-                            </span>
-                          )}
-                          <span className="pill-neutral rounded-full px-2.5 py-0.5 text-[11px] font-medium leading-normal">
-                            Counselor: {selectedChat.counselorName}
-                          </span>
-                        </div>
-                      )}
                     </div>
                   </div>
                   {selectedSessionId && (
@@ -2264,6 +2248,21 @@ const CounselorMessages = () => {
                     </div>
                   )}
                 </div>
+                {selectedChat && (
+                  <div className="flex max-w-full flex-wrap items-center gap-1.5 border-t border-border/40 pt-2 max-[380px]:hidden">
+                    <span className="pill-neutral hidden rounded-full px-2.5 py-0.5 text-[11px] font-medium leading-normal min-[420px]:inline-flex">
+                      Student: {selectedChat.studentName}
+                    </span>
+                    {activePeerParticipant && (
+                      <span className="pill-info rounded-full px-2.5 py-0.5 text-[11px] font-medium leading-normal">
+                        Peer Counselor: {activePeerParticipant.name}
+                      </span>
+                    )}
+                    <span className="pill-neutral rounded-full px-2.5 py-0.5 text-[11px] font-medium leading-normal">
+                      Counselor: {selectedChat.counselorName}
+                    </span>
+                  </div>
+                )}
               </CardHeader>
 
               {/* Session Prep Briefing Panel */}

@@ -91,7 +91,7 @@ export const LandingNav = ({
           <a
             href={crisisTel}
             aria-label={crisisAriaLabel}
-            className="landing-cta-glow inline-flex min-h-[38px] items-center gap-2 rounded-full bg-gradient-to-r from-[#f0746e] via-[#ea565c] to-[#dc3d48] px-3.5 text-sm font-semibold text-white shadow-[0_0_26px_-4px_rgba(240,104,104,0.72)] transition-[transform,filter,box-shadow] duration-200 hover:-translate-y-px hover:brightness-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#f28482] focus-visible:ring-offset-2 focus-visible:ring-offset-background sm:px-4"
+            className="inline-flex min-h-[38px] items-center gap-2 rounded-full bg-gradient-to-r from-[#f0746e] via-[#ea565c] to-[#dc3d48] px-3.5 text-sm font-semibold text-white shadow-[0_8px_24px_-8px_rgba(220,61,72,0.55)] transition-[transform,filter,box-shadow] duration-200 hover:-translate-y-px hover:brightness-110 hover:shadow-[0_10px_28px_-6px_rgba(220,61,72,0.65)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#f28482] focus-visible:ring-offset-2 focus-visible:ring-offset-background sm:px-4"
           >
             <Phone className="h-3.5 w-3.5 shrink-0" aria-hidden />
             <span className="hidden sm:inline">Emergency: {crisisLinkText}</span>
