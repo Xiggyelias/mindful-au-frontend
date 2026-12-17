@@ -30,8 +30,8 @@
     --accent: 351 60% 95%;
     --accent-foreground: 351 70% 30%;
 
-    --destructive: 0 84% 60%;
-    --destructive-foreground: 0 0% 98%;
+    --destructive: 0 74% 46%;
+    --destructive-foreground: 0 0% 100%;
 
     --border: 0 0% 88%;
     --input: 0 0% 92%;
@@ -42,14 +42,41 @@
     /* Custom tokens */
     --glass-bg: 0 0% 0% / 0.02;
     --glass-border: 0 0% 0% / 0.08;
-    --success: 142 71% 35%;
+    /* Status ramps.
+       Each status is a five-slot ramp, not a single hue, because a status almost
+       never appears alone: a badge needs a tint, a readable text colour on that
+       tint, an outline, and a solid fill with its own foreground. Shipping only
+       the bare hue is why the codebase grew 1,500-odd hardcoded emerald/amber/
+       rose classes — there was no token for "pale green pill with dark green
+       text", so people reached for the Tailwind palette and hand-wrote the dark
+       variant. These flip with the theme, so a `dark:` override is never needed. */
+    --success: 142 64% 30%;
+    --success-foreground: 0 0% 100%;
+    --success-surface: 142 52% 95%;
+    --success-on-surface: 142 70% 22%;
+    --success-outline: 142 35% 78%;
+
     --warning: 38 92% 45%;
-    --info: 217 91% 50%;
+    --warning-foreground: 38 95% 12%;
+    --warning-surface: 38 92% 94%;
+    --warning-on-surface: 32 90% 24%;
+    --warning-outline: 38 70% 76%;
+
+    --info: 217 85% 42%;
+    --info-foreground: 0 0% 100%;
+    --info-surface: 217 90% 96%;
+    --info-on-surface: 217 85% 28%;
+    --info-outline: 217 60% 82%;
+
+    --destructive-surface: 0 86% 96%;
+    --destructive-on-surface: 0 70% 32%;
+    --destructive-outline: 0 60% 84%;
 
     /* Gradients */
     --gradient-primary: linear-gradient(135deg, hsl(351, 70%, 38%), hsl(351, 80%, 28%));
     --gradient-dark: linear-gradient(180deg, hsl(0, 0%, 98%), hsl(0, 0%, 94%));
     --gradient-glass: linear-gradient(135deg, hsla(0, 0%, 0%, 0.03), hsla(0, 0%, 0%, 0.01));
+    --gradient-glass-hover: linear-gradient(135deg, hsla(0, 0%, 0%, 0.06), hsla(0, 0%, 0%, 0.02));
     --gradient-red-glow: radial-gradient(ellipse at center, hsla(351, 70%, 38%, 0.15), transparent 70%);
 
     /* Shadows */
@@ -104,14 +131,33 @@
     /* Custom tokens */
     --glass-bg: 0 0% 100% / 0.05;
     --glass-border: 0 0% 100% / 0.1;
-    --success: 142 71% 45%;
-    --warning: 38 92% 50%;
-    --info: 217 91% 60%;
+    --success: 142 65% 45%;
+    --success-foreground: 142 80% 8%;
+    --success-surface: 142 45% 12%;
+    --success-on-surface: 142 60% 70%;
+    --success-outline: 142 35% 26%;
+
+    --warning: 38 92% 55%;
+    --warning-foreground: 38 95% 10%;
+    --warning-surface: 38 50% 12%;
+    --warning-on-surface: 38 85% 68%;
+    --warning-outline: 38 45% 28%;
+
+    --info: 217 90% 62%;
+    --info-foreground: 217 90% 10%;
+    --info-surface: 217 50% 14%;
+    --info-on-surface: 217 85% 74%;
+    --info-outline: 217 45% 30%;
+
+    --destructive-surface: 0 50% 14%;
+    --destructive-on-surface: 0 85% 76%;
+    --destructive-outline: 0 45% 30%;
 
     /* Gradients */
     --gradient-primary: linear-gradient(135deg, hsl(351, 70%, 38%), hsl(351, 80%, 28%));
     --gradient-dark: linear-gradient(180deg, hsl(0, 0%, 7%), hsl(0, 0%, 3%));
     --gradient-glass: linear-gradient(135deg, hsla(0, 0%, 100%, 0.1), hsla(0, 0%, 100%, 0.05));
+    --gradient-glass-hover: linear-gradient(135deg, hsla(0, 0%, 100%, 0.14), hsla(0, 0%, 100%, 0.06));
     --gradient-red-glow: radial-gradient(ellipse at center, hsla(351, 70%, 38%, 0.3), transparent 70%);
 
     /* Shadows */
@@ -150,7 +196,11 @@
 @layer components {
   .glass {
     @apply backdrop-blur-xl border border-border/50;
-    background: linear-gradient(135deg, hsla(0, 0%, 100%, 0.08), hsla(0, 0%, 100%, 0.02));
+    /* Uses the themed token rather than a hardcoded white film. A white wash over
+       a near-white light-mode background is invisible, which left every glass
+       surface flat and borderless in light mode; --gradient-glass is already
+       defined per theme (dark film on light, light film on dark). */
+    background: var(--gradient-glass);
   }
 
   .glass-card {
@@ -160,7 +210,7 @@
 
   .glass-card:hover {
     transform: translateY(-2px);
-    background: linear-gradient(135deg, hsla(0, 0%, 100%, 0.12), hsla(0, 0%, 100%, 0.04));
+    background: var(--gradient-glass-hover);
     box-shadow: var(--shadow-glow-sm);
   }
 
@@ -256,6 +306,81 @@
     background-size: 200% 100%;
     animation: shimmer 1.8s infinite ease-in-out;
   }
+
+  /* ---------------------------------------------------------------------------
+     Status vocabulary
+     ---------------------------------------------------------------------------
+     Colour here is a signal, not decoration. The palette is deliberately small:
+     neutral for everything structural, AU red for brand and interaction, and
+     exactly three status hues — green, amber, blue — plus red for danger.
+
+     Use a status class only when the colour is the information. A green pill
+     must mean "well / available / improving"; an amber one "needs attention";
+     a red one "risk". If every card is tinted, a genuine risk badge stops
+     reading as urgent, which in a counselling tool is a safety problem and not
+     just a style one. Anything merely structural takes .pill-neutral/.tile-neutral.
+
+     Each class is theme-complete, so never pair one with a `dark:` override.
+  --------------------------------------------------------------------------- */
+  .pill-neutral {
+    @apply border border-border bg-muted text-muted-foreground;
+  }
+  .pill-success {
+    @apply border border-success-outline bg-success-surface text-success-on-surface;
+  }
+  .pill-warning {
+    @apply border border-warning-outline bg-warning-surface text-warning-on-surface;
+  }
+  .pill-info {
+    @apply border border-info-outline bg-info-surface text-info-on-surface;
+  }
+  .pill-danger {
+    @apply border border-destructive-outline bg-destructive-surface text-destructive-on-surface;
+  }
+  .pill-brand {
+    @apply border border-primary/25 bg-primary/10 text-primary;
+  }
+
+  /* Solid fills. Reserve for counts and genuinely urgent single items — a solid
+     block of colour is the loudest thing on a screen. */
+  .solid-success {
+    @apply bg-success text-success-foreground;
+  }
+  .solid-warning {
+    @apply bg-warning text-warning-foreground;
+  }
+  .solid-info {
+    @apply bg-info text-info-foreground;
+  }
+  .solid-danger {
+    @apply bg-destructive text-destructive-foreground;
+  }
+
+  /* Icon tiles. The tint is the surface; the glyph carries the status hue. */
+  .tile-neutral {
+    @apply bg-muted text-muted-foreground;
+  }
+  .tile-brand {
+    @apply bg-primary/10 text-primary;
+  }
+  .tile-success {
+    @apply bg-success-surface text-success;
+  }
+  .tile-warning {
+    @apply bg-warning-surface text-warning;
+  }
+  .tile-info {
+    @apply bg-info-surface text-info;
+  }
+  .tile-danger {
+    @apply bg-destructive-surface text-destructive;
+  }
+
+  /* Status dot for presence/availability. */
+  .dot-success { @apply bg-success; }
+  .dot-warning { @apply bg-warning; }
+  .dot-danger  { @apply bg-destructive; }
+  .dot-muted   { @apply bg-muted-foreground/40; }
 }
 
 html {

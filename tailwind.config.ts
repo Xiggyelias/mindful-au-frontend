@@ -35,6 +35,9 @@ export default {
         destructive: {
           DEFAULT: "hsl(var(--destructive))",
           foreground: "hsl(var(--destructive-foreground))",
+          surface: "hsl(var(--destructive-surface))",
+          "on-surface": "hsl(var(--destructive-on-surface))",
+          outline: "hsl(var(--destructive-outline))",
         },
         muted: {
           DEFAULT: "hsl(var(--muted))",
@@ -52,9 +55,31 @@ export default {
           DEFAULT: "hsl(var(--card))",
           foreground: "hsl(var(--card-foreground))",
         },
-        success: "hsl(var(--success))",
-        warning: "hsl(var(--warning))",
-        info: "hsl(var(--info))",
+        /* Five-slot ramps: DEFAULT is the fill/glyph hue, foreground the text that
+           sits on that fill, and surface/on-surface/outline the tinted-badge
+           trio. Defined per theme in index.css, so `dark:` overrides are never
+           needed on a status colour. */
+        success: {
+          DEFAULT: "hsl(var(--success))",
+          foreground: "hsl(var(--success-foreground))",
+          surface: "hsl(var(--success-surface))",
+          "on-surface": "hsl(var(--success-on-surface))",
+          outline: "hsl(var(--success-outline))",
+        },
+        warning: {
+          DEFAULT: "hsl(var(--warning))",
+          foreground: "hsl(var(--warning-foreground))",
+          surface: "hsl(var(--warning-surface))",
+          "on-surface": "hsl(var(--warning-on-surface))",
+          outline: "hsl(var(--warning-outline))",
+        },
+        info: {
+          DEFAULT: "hsl(var(--info))",
+          foreground: "hsl(var(--info-foreground))",
+          surface: "hsl(var(--info-surface))",
+          "on-surface": "hsl(var(--info-on-surface))",
+          outline: "hsl(var(--info-outline))",
+        },
         sidebar: {
           DEFAULT: "hsl(var(--sidebar-background))",
           foreground: "hsl(var(--sidebar-foreground))",
