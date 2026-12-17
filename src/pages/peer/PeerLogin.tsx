@@ -1,15 +1,24 @@
 import { useEffect, useState } from "react";
 import { useNavigate, Link } from "react-router-dom";
-import { ArrowLeft, Eye, EyeOff, Users } from "lucide-react";
+import { Eye, EyeOff, Users } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Logo } from "@/components/Logo";
-import { BackgroundEffects } from "@/components/BackgroundEffects";
-import { ThemeToggle } from "@/components/ThemeToggle";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Label } from "@/components/ui/label";
+import {
+  AuthGlassCard,
+  AuthPageShell,
+  authCtaClass,
+  authIconTileClass,
+  authInputClass,
+  authLabelClass,
+  authLinkClass,
+  authMutedLinkClass,
+} from "@/components/auth/AuthPageShell";
 import { toast } from "sonner";
 import { useAuth } from "@/hooks/useAuth";
+import { resolveInstitutionName } from "@/lib/runtimeConfig";
+
+const INSTITUTION_NAME = resolveInstitutionName();
 
 const PeerLogin = () => {
   const navigate = useNavigate();
@@ -74,142 +83,111 @@ const PeerLogin = () => {
   };
 
   return (
-    <div className="min-h-screen bg-background relative">
-      <BackgroundEffects />
-
-      <div className="relative z-10 min-h-screen flex flex-col">
-        <header className="p-6 lg:p-8 flex items-center justify-between">
-          <Logo size="md" />
-          <div className="flex items-center gap-2">
-            <ThemeToggle />
-            <Button
-              variant="ghost"
-              onClick={() => navigate("/")}
-              className="gap-2"
-            >
-              <ArrowLeft className="h-4 w-4" />
-              Back
-            </Button>
+    <AuthPageShell badgeText={`Confidential · ${INSTITUTION_NAME}`}>
+      <AuthGlassCard>
+        <div className="text-center">
+          <div className={authIconTileClass}>
+            <Users className="h-6 w-6" strokeWidth={1.7} />
           </div>
-        </header>
+          <h1 className="font-display text-2xl font-bold tracking-tight text-foreground dark:text-white sm:text-[1.7rem]">
+            Peer Counselor Portal
+          </h1>
+          <p className="mt-2 text-sm leading-relaxed text-muted-foreground dark:text-white/70">
+            Sign in to manage assigned peer support sessions and escalations
+          </p>
+        </div>
 
-        <main className="flex-1 flex items-center justify-center px-4 py-8">
-          <Card variant="glass" className="w-full max-w-md opacity-0 animate-slide-up">
-            <CardHeader className="text-center">
-              <div className="mx-auto mb-4 p-4 rounded-full bg-primary/10 w-fit">
-                <Users className="h-8 w-8 text-primary" />
-              </div>
-              <CardTitle className="text-2xl">Peer Counselor Portal</CardTitle>
-              <CardDescription>
-                Sign in to manage assigned peer support sessions and escalations
-              </CardDescription>
-            </CardHeader>
-            <CardContent>
-              <form onSubmit={handleSubmit} className="space-y-4">
-                <div className="space-y-2">
-                  <Label htmlFor="email">Email Address</Label>
-                  <Input
-                    id="email"
-                    type="email"
-                    placeholder="Enter your email"
-                    value={formData.email}
-                    onChange={(e) =>
-                      setFormData({ ...formData, email: e.target.value })
-                    }
-                    required
+        <form onSubmit={handleSubmit} className="mt-7 space-y-4">
+          <div className="space-y-2">
+            <Label htmlFor="email" className={authLabelClass}>
+              Email Address
+            </Label>
+            <Input
+              id="email"
+              type="email"
+              placeholder="Enter your email"
+              className={authInputClass}
+              value={formData.email}
+              onChange={(e) => setFormData({ ...formData, email: e.target.value })}
+              required
+            />
+          </div>
+
+          <div className="space-y-2">
+            <Label htmlFor="password" className={authLabelClass}>
+              Password
+            </Label>
+            <div className="relative">
+              <Input
+                id="password"
+                type={showPassword ? "text" : "password"}
+                placeholder="Enter your password"
+                className={`${authInputClass} pr-11`}
+                value={formData.password}
+                onChange={(e) => setFormData({ ...formData, password: e.target.value })}
+                required
+              />
+              <Button
+                type="button"
+                variant="ghost"
+                size="icon"
+                aria-label={showPassword ? "Hide password" : "Show password"}
+                className="absolute right-0 top-0 h-full px-3 text-muted-foreground hover:bg-transparent hover:text-foreground dark:text-white/60 dark:hover:text-white"
+                onClick={() => setShowPassword(!showPassword)}
+              >
+                {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+              </Button>
+            </div>
+          </div>
+
+          <Button
+            type="submit"
+            size="lg"
+            className={`${authCtaClass} mt-2`}
+            disabled={isLoading || authLoading}
+          >
+            {isLoading ? (
+              <div className="flex items-center gap-2">
+                <svg className="h-4 w-4 animate-spin" viewBox="0 0 24 24">
+                  <circle
+                    className="opacity-25"
+                    cx="12"
+                    cy="12"
+                    r="10"
+                    stroke="currentColor"
+                    strokeWidth="4"
+                    fill="none"
                   />
-                </div>
-
-                <div className="space-y-2">
-                  <Label htmlFor="password">Password</Label>
-                  <div className="relative">
-                    <Input
-                      id="password"
-                      type={showPassword ? "text" : "password"}
-                      placeholder="Enter your password"
-                      value={formData.password}
-                      onChange={(e) =>
-                        setFormData({ ...formData, password: e.target.value })
-                      }
-                      required
-                    />
-                    <Button
-                      type="button"
-                      variant="ghost"
-                      size="icon"
-                      className="absolute right-0 top-0 h-full px-3 hover:bg-transparent"
-                      onClick={() => setShowPassword(!showPassword)}
-                    >
-                      {showPassword ? (
-                        <EyeOff className="h-4 w-4 text-muted-foreground" />
-                      ) : (
-                        <Eye className="h-4 w-4 text-muted-foreground" />
-                      )}
-                    </Button>
-                  </div>
-                </div>
-
-                <Button
-                  type="submit"
-                  variant="hero"
-                  size="lg"
-                  className="w-full"
-                  disabled={isLoading || authLoading}
-                >
-                  {isLoading ? (
-                    <div className="flex items-center gap-2">
-                      <svg
-                        className="animate-spin h-4 w-4"
-                        viewBox="0 0 24 24"
-                      >
-                        <circle
-                          className="opacity-25"
-                          cx="12"
-                          cy="12"
-                          r="10"
-                          stroke="currentColor"
-                          strokeWidth="4"
-                          fill="none"
-                        />
-                        <path
-                          className="opacity-75"
-                          fill="currentColor"
-                          d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
-                        />
-                      </svg>
-                      Signing in...
-                    </div>
-                  ) : (
-                    "Sign In"
-                  )}
-                </Button>
-              </form>
-
-              <div className="mt-6 text-center space-y-4">
-                <p className="text-sm text-muted-foreground">
-                  New peer counselor?{" "}
-                  <Link
-                    to="/counselor/register?role=peer_counselor"
-                    className="inline-block -my-2 py-2 text-primary hover:underline font-medium"
-                  >
-                    Register here
-                  </Link>
-                </p>
-                <p className="text-sm text-muted-foreground">
-                  Counselor account?{" "}
-                  <Link
-                    to="/counselor/login"
-                    className="inline-block -my-2 py-2 text-info hover:underline font-medium"
-                  >
-                    Counselor Login
-                  </Link>
-                </p>
+                  <path
+                    className="opacity-75"
+                    fill="currentColor"
+                    d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
+                  />
+                </svg>
+                Signing in...
               </div>
-            </CardContent>
-          </Card>
-        </main>
-      </div>
-    </div>
+            ) : (
+              "Sign In"
+            )}
+          </Button>
+        </form>
+
+        <div className="mt-6 space-y-2.5 border-t border-border/50 pt-5 text-center text-sm text-muted-foreground dark:border-white/[0.1] dark:text-white/65">
+          <p>
+            New peer counselor?{" "}
+            <Link to="/counselor/register?role=peer_counselor" className={authLinkClass}>
+              Register here
+            </Link>
+          </p>
+          <p>
+            Counselor account?{" "}
+            <Link to="/counselor/login" className={authMutedLinkClass}>
+              Counselor Login
+            </Link>
+          </p>
+        </div>
+      </AuthGlassCard>
+    </AuthPageShell>
   );
 };
 

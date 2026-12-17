@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef } from "react";
 import { useNavigate } from "react-router-dom";
 import { Loader2 } from "lucide-react";
 import { toast } from "sonner";
+import { AuthGlassCard, AuthPageShell, authIconTileClass } from "@/components/auth/AuthPageShell";
 import { useAuth } from "@/hooks/useAuth";
 import { resolveApiBaseUrl } from "@/lib/runtimeConfig";
 import { getStudentHomePath } from "@/lib/studentRoutes";
@@ -119,12 +120,19 @@ const OAuthCallback = () => {
   }, [completeOAuthLoginWithTicket, navigate, redirectByRole]);
 
   return (
-    <div className="min-h-screen bg-background flex items-center justify-center">
-      <div className="flex flex-col items-center gap-3">
-        <Loader2 className="h-8 w-8 animate-spin text-primary" />
-        <p className="text-sm text-muted-foreground">Completing secure Google sign-in...</p>
-      </div>
-    </div>
+    <AuthPageShell showHeader={false} showFooter={false}>
+      <AuthGlassCard className="max-w-sm text-center">
+        <div className={authIconTileClass}>
+          <Loader2 className="h-6 w-6 animate-spin" />
+        </div>
+        <h1 className="font-display text-xl font-bold tracking-tight text-foreground dark:text-white">
+          Signing you in
+        </h1>
+        <p className="mt-2 text-sm text-muted-foreground dark:text-white/70">
+          Completing secure Google sign-in...
+        </p>
+      </AuthGlassCard>
+    </AuthPageShell>
   );
 };
 

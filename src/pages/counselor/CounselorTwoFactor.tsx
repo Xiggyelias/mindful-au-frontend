@@ -1,15 +1,23 @@
 import { useEffect, useMemo, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
-import { ShieldCheck, KeyRound, ArrowLeft } from "lucide-react";
-import { BackgroundEffects } from "@/components/BackgroundEffects";
-import { Logo } from "@/components/Logo";
-import { ThemeToggle } from "@/components/ThemeToggle";
+import { ShieldCheck, KeyRound } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import {
+  AuthGlassCard,
+  AuthPageShell,
+  authCtaClass,
+  authInfoIconTileClass,
+  authInputClass,
+  authLabelClass,
+  authSecondaryBtnClass,
+} from "@/components/auth/AuthPageShell";
 import { useAuth } from "@/hooks/useAuth";
 import { toast } from "sonner";
+import { resolveInstitutionName } from "@/lib/runtimeConfig";
+
+const INSTITUTION_NAME = resolveInstitutionName();
 
 const CounselorTwoFactor = () => {
   const navigate = useNavigate();
@@ -61,8 +69,16 @@ const CounselorTwoFactor = () => {
       setSetupSecret(setup.secret ?? "");
       setSetupUri(setup.otpauth_uri ?? "");
       toast.success("2FA secret generated. Add it to your authenticator app.");
-    } catch (error: any) {
-      toast.error(error?.response?.data?.message || "Failed to generate 2FA setup details.");
+    } catch (error: unknown) {
+      const message =
+        typeof error === "object" &&
+        error !== null &&
+        "response" in error &&
+        typeof (error as { response?: { data?: { message?: unknown } } }).response?.data?.message ===
+          "string"
+          ? (error as { response: { data: { message: string } } }).response.data.message
+          : "Failed to generate 2FA setup details.";
+      toast.error(message);
     } finally {
       setIsSettingUp(false);
     }
@@ -89,106 +105,94 @@ const CounselorTwoFactor = () => {
   };
 
   return (
-    <div className="min-h-screen bg-background relative">
-      <BackgroundEffects />
-
-      <div className="relative z-10 min-h-screen flex flex-col">
-        <header className="p-6 lg:p-8 flex items-center justify-between">
-          <Logo size="md" />
-          <div className="flex items-center gap-2">
-            <ThemeToggle />
-            <Button
-              variant="ghost"
-              onClick={() => navigate(loginHomePath)}
-              className="gap-2"
-            >
-              <ArrowLeft className="h-4 w-4" />
-              Back
-            </Button>
+    <AuthPageShell backTo={loginHomePath} badgeText={`Confidential · ${INSTITUTION_NAME}`}>
+      <AuthGlassCard className="max-w-lg">
+        <div className="text-center">
+          <div className={authInfoIconTileClass}>
+            <ShieldCheck className="h-6 w-6" strokeWidth={1.7} />
           </div>
-        </header>
+          <h1 className="font-display text-2xl font-bold tracking-tight text-foreground dark:text-white sm:text-[1.7rem]">
+            Two-Factor Verification
+          </h1>
+          <p className="mt-2 text-sm leading-relaxed text-muted-foreground dark:text-white/70">
+            Secure sign-in requires a second verification step when enabled for your account.
+          </p>
+        </div>
 
-        <main className="flex-1 flex items-center justify-center px-4 py-8">
-          <Card variant="glass" className="w-full max-w-lg opacity-0 animate-slide-up">
-            <CardHeader className="text-center">
-              <div className="mx-auto mb-4 p-4 rounded-full bg-info/20 w-fit">
-                <ShieldCheck className="h-8 w-8 text-info" />
+        <div className="mt-6 space-y-5">
+          {twoFactor.setupRequired && (
+            <div className="space-y-3 rounded-2xl border border-border/60 bg-background/40 p-4 dark:border-white/[0.14] dark:bg-white/[0.04]">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div className="flex items-center gap-2 text-sm font-medium text-foreground dark:text-white/90">
+                  <KeyRound className="h-4 w-4 text-primary dark:text-[#f6a5a0]" />
+                  Setup Required
+                </div>
+                <Button
+                  type="button"
+                  size="sm"
+                  onClick={handleSetup}
+                  disabled={isSettingUp}
+                  className="rounded-full bg-gradient-to-r from-[#f0746e] to-[#dc3d48] px-4 text-xs font-semibold text-white hover:brightness-110"
+                >
+                  {isSettingUp ? "Generating..." : "Generate Secret"}
+                </Button>
               </div>
-              <CardTitle className="text-2xl">Two-Factor Verification</CardTitle>
-              <CardDescription>
-                Secure sign-in requires a second verification step when enabled for your account.
-              </CardDescription>
-            </CardHeader>
-            <CardContent className="space-y-5">
-              {twoFactor.setupRequired && (
-                <div className="rounded-xl border border-border/60 bg-secondary/20 p-4 space-y-3">
-                  <div className="flex items-center justify-between">
-                    <div className="flex items-center gap-2 text-sm font-medium">
-                      <KeyRound className="h-4 w-4" />
-                      Setup Required
-                    </div>
-                    <Button
-                      type="button"
-                      size="sm"
-                      onClick={handleSetup}
-                      disabled={isSettingUp}
-                    >
-                      {isSettingUp ? "Generating..." : "Generate Secret"}
-                    </Button>
-                  </div>
-                  {setupSecret && (
-                    <div className="space-y-2">
-                      <p className="text-xs text-muted-foreground">
-                        Add this secret in your authenticator app:
-                      </p>
-                      <code className="block rounded bg-background px-3 py-2 text-sm break-all">
-                        {setupSecret}
-                      </code>
-                    </div>
-                  )}
-                  {setupUri && (
-                    <div className="space-y-2">
-                      <p className="text-xs text-muted-foreground">
-                        OTP URI (for QR generators):
-                      </p>
-                      <code className="block rounded bg-background px-3 py-2 text-xs break-all">
-                        {setupUri}
-                      </code>
-                    </div>
-                  )}
+              {setupSecret && (
+                <div className="space-y-1.5">
+                  <p className="text-xs text-muted-foreground dark:text-white/65">
+                    Add this secret in your authenticator app:
+                  </p>
+                  <code className="block break-all rounded-xl border border-border/60 bg-muted/60 px-3 py-2 text-sm text-foreground dark:border-white/[0.12] dark:bg-black/30 dark:text-white/90">
+                    {setupSecret}
+                  </code>
                 </div>
               )}
+              {setupUri && (
+                <div className="space-y-1.5">
+                  <p className="text-xs text-muted-foreground dark:text-white/65">
+                    OTP URI (for QR generators):
+                  </p>
+                  <code className="block break-all rounded-xl border border-border/60 bg-muted/60 px-3 py-2 text-xs text-foreground dark:border-white/[0.12] dark:bg-black/30 dark:text-white/85">
+                    {setupUri}
+                  </code>
+                </div>
+              )}
+            </div>
+          )}
 
-              <form onSubmit={handleVerify} className="space-y-3">
-                <Label htmlFor="totp-code">Authenticator Code</Label>
-                <Input
-                  id="totp-code"
-                  value={code}
-                  onChange={(e) => setCode(e.target.value.replace(/\s+/g, ""))}
-                  inputMode="numeric"
-                  autoComplete="one-time-code"
-                  maxLength={8}
-                  placeholder="Enter 6-digit code"
-                  required
-                />
-                <Button type="submit" className="w-full" disabled={isLoading}>
-                  {isLoading ? "Verifying..." : "Verify and Continue"}
-                </Button>
-              </form>
+          <form onSubmit={handleVerify} className="space-y-3">
+            <div className="space-y-2">
+              <Label htmlFor="totp-code" className={authLabelClass}>
+                Authenticator Code
+              </Label>
+              <Input
+                id="totp-code"
+                className={`${authInputClass} text-center tracking-[0.22em]`}
+                value={code}
+                onChange={(e) => setCode(e.target.value.replace(/\s+/g, ""))}
+                inputMode="numeric"
+                autoComplete="one-time-code"
+                maxLength={8}
+                placeholder="Enter 6-digit code"
+                required
+              />
+            </div>
+            <Button type="submit" className={authCtaClass} disabled={isLoading}>
+              {isLoading ? "Verifying..." : "Verify and Continue"}
+            </Button>
+          </form>
 
-              <Button
-                type="button"
-                variant="outline"
-                className="w-full"
-                onClick={() => void signOut()}
-              >
-                Sign out
-              </Button>
-            </CardContent>
-          </Card>
-        </main>
-      </div>
-    </div>
+          <Button
+            type="button"
+            variant="ghost"
+            className={authSecondaryBtnClass}
+            onClick={() => void signOut()}
+          >
+            Sign out
+          </Button>
+        </div>
+      </AuthGlassCard>
+    </AuthPageShell>
   );
 };
 
