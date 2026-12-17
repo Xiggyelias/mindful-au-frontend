@@ -60,7 +60,7 @@ export const PortalCard = ({
       onClick={onClick}
       className={cn(
         "group/card relative h-full w-full overflow-hidden rounded-2xl border text-left",
-        "border-border/70 bg-card/50 p-5 backdrop-blur-sm",
+        "border-border/60 bg-card/80 p-5 backdrop-blur-2xl sm:p-6",
         "transition-[transform,border-color,background-color,box-shadow] duration-300 ease-out",
         "hover:-translate-y-1.5 hover:border-primary/50 hover:bg-primary/[0.04] hover:shadow-lg",
         "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/60 focus-visible:ring-offset-2 focus-visible:ring-offset-background"
@@ -94,26 +94,26 @@ export const PortalCard = ({
       </span>
 
       <div className="relative flex h-full flex-col">
-        <span className="mb-4 inline-flex h-12 w-12 items-center justify-center rounded-xl bg-muted text-muted-foreground transition-colors duration-300 group-hover/card:bg-primary/12 group-hover/card:text-primary">
+        <span className="mb-5 inline-flex h-12 w-12 items-center justify-center rounded-xl border border-primary/25 bg-primary/10 text-primary shadow-[0_0_18px_-6px_hsl(var(--primary)/0.55)] transition-all duration-300 group-hover/card:border-primary/45 group-hover/card:bg-primary/15 group-hover/card:shadow-[0_0_26px_-6px_hsl(var(--primary)/0.75)]">
           <Icon className="h-6 w-6" />
         </span>
 
-        <h3 className="font-display text-base font-semibold leading-snug text-foreground">
+        <h3 className="font-display text-lg font-semibold leading-snug text-foreground">
           {title}
         </h3>
 
         {/* No line-clamp. These sentences are short enough to show in full, and a portal
             whose description stops at "System admini..." tells a first-time visitor
             nothing about whether it is the door they want. */}
-        <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground">
+        <p className="mt-2 pb-5 text-sm leading-relaxed text-muted-foreground">
           {description}
         </p>
 
         {/* mt-auto pins this to the foot, so the four cards' action rows line up even
             though their descriptions differ in length. */}
-        <span className="mt-auto flex items-center gap-1.5 pt-4 text-xs font-semibold uppercase tracking-wider text-muted-foreground transition-colors duration-300 group-hover/card:text-primary">
+        <span className="mt-auto inline-flex w-fit items-center gap-2 rounded-full border border-border/70 bg-background/40 px-3.5 py-1.5 pt-1.5 text-sm font-medium text-foreground transition-colors duration-300 group-hover/card:border-primary/50 group-hover/card:bg-primary group-hover/card:text-primary-foreground">
           Enter
-          <ArrowRight className="h-3.5 w-3.5 transition-transform duration-300 group-hover/card:translate-x-1" />
+          <ArrowRight className="h-3.5 w-3.5 transition-transform duration-300 group-hover/card:translate-x-0.5" />
         </span>
       </div>
     </button>

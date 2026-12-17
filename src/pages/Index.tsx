@@ -1,10 +1,10 @@
 import { Link, useNavigate } from "react-router-dom";
 import { GraduationCap, Stethoscope, Shield, Users, Phone, Lock } from "lucide-react";
-import { Logo } from "@/components/Logo";
 import { PortalCard } from "@/components/PortalCard";
 import { BackgroundEffects } from "@/components/BackgroundEffects";
 import { ParticleField } from "@/components/ParticleField";
-import { ThemeToggle } from "@/components/ThemeToggle";
+import { AuroraRibbons } from "@/components/AuroraRibbons";
+import { LandingNav } from "@/components/LandingNav";
 import { resolveCrisisHotlineTelHref, resolveInstitutionName } from "@/lib/runtimeConfig";
 
 const INSTITUTION_NAME = resolveInstitutionName();
@@ -36,15 +36,32 @@ const Index = () => {
   const crisisAriaLabel = `${crisisHeadline}, ${crisisLinkText} (${crisisTelPlain})`;
 
   return (
-    <div className="min-h-[100dvh] bg-background relative">
+    <div className="relative min-h-[100dvh] overflow-x-hidden bg-background">
       <BackgroundEffects />
+      {/* The ribbons are fixed rather than scrolled with the page: they are the room the
+          content sits in, not an element of it. */}
+      <div className="pointer-events-none fixed inset-0 z-0 overflow-hidden">
+        <AuroraRibbons />
+        {/* A scrim between the ribbons and the content. The aurora is deliberately bright,
+            and a bright band passing under a paragraph is a contrast failure, not a mood —
+            this keeps the middle of the page, where all the text lives, dark enough to
+            read against while leaving the edges lit. */}
+        <div
+          className="absolute inset-0"
+          style={{
+            background:
+              "radial-gradient(ellipse 62% 48% at 50% 44%, hsl(var(--background) / 0.78) 0%, hsl(var(--background) / 0.45) 52%, hsl(var(--background) / 0.08) 82%, transparent 100%)",
+          }}
+        />
+      </div>
 
       <div className="relative z-10 min-h-[100dvh] flex flex-col">
-        {/* Header */}
-        <header className="p-6 lg:p-8 flex items-center justify-between">
-          <Logo size="md" />
-          <ThemeToggle />
-        </header>
+        <LandingNav
+          crisisTel={crisisTel}
+          crisisLinkText={crisisLinkText}
+          crisisAriaLabel={crisisAriaLabel}
+          onSignIn={() => navigate("/student/login")}
+        />
 
         {/* Main Content */}
         {/* max-w-4xl split four ways gave each card about 200px, which is what forced
@@ -64,9 +81,9 @@ const Index = () => {
                   Confidential · {INSTITUTION_NAME}
                 </span>
 
-                <h1 className="mt-6 font-display text-4xl font-bold leading-[1.05] tracking-tight text-foreground opacity-0 animate-slide-up sm:text-5xl lg:text-6xl">
+                <h1 className="mt-7 font-display text-4xl font-bold leading-[1.04] tracking-tight text-foreground opacity-0 animate-slide-up sm:text-5xl lg:text-[4.25rem]">
                   Counseling{" "}
-                  <span className="text-gradient">Management System</span>
+                  <span className="text-gradient-hero">Management System</span>
                 </h1>
 
                 <p className="mx-auto mt-5 max-w-2xl text-base leading-relaxed text-muted-foreground opacity-0 animate-slide-up stagger-1 sm:text-lg">
@@ -77,7 +94,7 @@ const Index = () => {
             </div>
 
             {/* Portal Selection */}
-            <div className="mt-14">
+            <div id="portals" className="mt-16 scroll-mt-24">
               <h2 className="sr-only">Choose your portal</h2>
               <div className="grid items-stretch gap-4 sm:grid-cols-2 lg:grid-cols-4">
                 <PortalCard
@@ -122,24 +139,27 @@ const Index = () => {
                 as a real target. It stays calm on purpose: a red alarm panel on a landing
                 page is read as decoration within a week, and this one has to still carry
                 weight on the day it matters. */}
-            <div className="mx-auto mt-14 max-w-2xl opacity-0 animate-fade-in stagger-4">
-              <div className="rounded-2xl border border-border/70 bg-card/40 p-5 text-center backdrop-blur-sm sm:p-6">
-                <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-                  In case of emergency
-                </p>
-                <p className="mt-2 text-base font-semibold text-foreground">{crisisHeadline}</p>
+            <div id="support" className="mx-auto mt-14 max-w-4xl scroll-mt-24 opacity-0 animate-fade-in stagger-4">
+              <div className="flex flex-col gap-4 rounded-2xl border border-border/60 bg-card/60 p-5 backdrop-blur-xl sm:flex-row sm:items-center sm:justify-between sm:gap-6 sm:p-6">
+                <div className="min-w-0">
+                  <p className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-primary">
+                    <span className="inline-block h-1.5 w-1.5 shrink-0 rounded-full bg-primary" aria-hidden />
+                    In case of emergency
+                  </p>
+                  <p className="mt-1.5 font-display text-xl font-bold text-foreground">{crisisHeadline}</p>
+                  <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground">
+                    Life-threatening emergencies: use your national emergency number or seek
+                    immediate in-person help.
+                  </p>
+                </div>
                 <a
                   href={crisisTel}
                   aria-label={crisisAriaLabel}
-                  className="mt-3 inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl border border-primary/30 bg-primary/[0.06] px-5 py-2.5 text-base font-semibold text-primary transition-colors hover:border-primary/50 hover:bg-primary/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/60"
+                  className="inline-flex min-h-[48px] shrink-0 items-center justify-center gap-2 rounded-full bg-primary px-6 text-base font-semibold text-primary-foreground shadow-[0_0_28px_-8px_hsl(var(--primary)/0.9)] transition-colors hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/60 focus-visible:ring-offset-2 focus-visible:ring-offset-background"
                 >
                   <Phone className="h-4 w-4 shrink-0" aria-hidden />
                   <span>{crisisLinkText}</span>
                 </a>
-                <p className="mx-auto mt-3 max-w-md text-xs leading-relaxed text-muted-foreground">
-                  Life-threatening emergencies: use your national emergency number or seek
-                  immediate in-person help.
-                </p>
               </div>
             </div>
           </div>
@@ -150,7 +170,8 @@ const Index = () => {
           {/* Legal documents are reachable from the landing page, before sign-up — a consent
               screen is not the only place the terms should appear. */}
           <nav
-            className="mb-3 flex flex-wrap items-center justify-center gap-x-3 gap-y-1.5 text-xs"
+            id="resources"
+            className="mb-3 flex scroll-mt-28 flex-wrap items-center justify-center gap-x-3 gap-y-1.5 text-xs"
             aria-label="Legal"
           >
             {[
