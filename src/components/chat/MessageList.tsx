@@ -163,7 +163,7 @@ const MessageBubble = React.memo(
               <div className="pt-1">
                 <a
                   href={loungeUrl}
-                  className="inline-flex items-center gap-2 rounded-xl bg-success hover:bg-success text-white font-semibold text-xs px-3.5 py-1.5 shadow-sm transition-all"
+                  className="inline-flex items-center gap-2 rounded-xl bg-success hover:bg-success/90 text-success-foreground font-semibold text-xs px-3.5 py-1.5 shadow-sm transition-all"
                 >
                   <Radio className="w-3.5 h-3.5 animate-pulse" />
                   <span>Join Spatial Lounge</span>

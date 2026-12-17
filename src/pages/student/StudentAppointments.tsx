@@ -1341,7 +1341,7 @@ const StudentAppointments = () => {
                                       className={`rounded-xl border px-3 py-2 text-left text-xs transition-colors ${
                                         isSelected
                                           ? "border-primary bg-primary text-primary-foreground"
-                                          : "border-success-outline bg-success-surface text-success hover:border-success-outline dark:border-success/40 dark:bg-success/30 dark:text-success"
+                                          : "border-border bg-card text-foreground hover:border-primary/40 hover:bg-accent/40"
                                       }`}
                                     >
                                       <span className="block whitespace-nowrap text-[11px] font-semibold tabular-nums sm:text-xs">
@@ -1572,7 +1572,7 @@ const StudentAppointments = () => {
                   <div
                     className={`flex items-center justify-between rounded-2xl border p-3 transition-colors ${
                       form.is_anonymous
-                        ? "border-destructive-outline bg-black text-white shadow-[0_0_0_1px_rgba(255,255,255,0.06)]"
+                        ? "border-primary/40 bg-primary/10"
                         : "border-primary/10 bg-primary/5"
                     }`}
                   >
@@ -1583,12 +1583,12 @@ const StudentAppointments = () => {
                       <div>
                         <Label
                           htmlFor="appointment-anonymous-mode"
-                          className={`cursor-pointer text-sm font-medium ${form.is_anonymous ? "text-white" : ""}`}
+                          className="cursor-pointer text-sm font-medium"
                         >
                           Book anonymously
                         </Label>
                         <p
-                          className={`text-xs ${form.is_anonymous ? "text-white/75" : "text-muted-foreground"}`}
+                          className="text-xs text-muted-foreground"
                         >
                           Your name, photo, and contact details stay hidden from your counselor unless a safety reveal applies.
                           {form.mode === "online" && form.is_anonymous
@@ -1651,7 +1651,7 @@ const StudentAppointments = () => {
                                       isSelected
                                         ? "border-primary bg-primary text-primary-foreground"
                                         : isAvailable
-                                          ? "border-success-outline bg-success-surface text-success hover:border-success-outline"
+                                          ? "border-border bg-card text-foreground hover:border-primary/40 hover:bg-accent/40"
                                           : "border-border bg-muted text-muted-foreground opacity-70"
                                     }`}
                                   >
@@ -2087,7 +2087,7 @@ const StudentAppointments = () => {
                               <AnonymousModeIndicator variant="badge" />
                               <Badge
                                 variant="outline"
-                                className="border-destructive/80 bg-black text-[11px] font-medium text-white"
+                                className="border-transparent bg-foreground text-background text-[11px] font-medium"
                               >
                                 Audio only
                               </Badge>
@@ -2128,7 +2128,7 @@ const StudentAppointments = () => {
                                 <Button
                                   size="sm"
                                   variant="outline"
-                                  className="gap-1 border-success/40 bg-success/10 text-success hover:bg-success/20 dark:text-success dark:border-success/30 dark:bg-success/15 text-xs font-medium transition-colors"
+                                  className="gap-1 border-success-outline bg-success-surface text-success-on-surface hover:bg-success/20 dark:text-success dark:border-success/30 dark:bg-success/15 text-xs font-medium transition-colors"
                                   onClick={() => {
                                     setSelectedCheckInAppointment(apt);
                                     setShowPreSessionModal(true);

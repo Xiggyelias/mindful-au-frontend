@@ -266,7 +266,7 @@ export function CounselorIncomingCallBanner({
                 <Button
                   type="button"
                   size="sm"
-                  className="gap-1.5 rounded-full bg-success font-semibold text-white hover:bg-success"
+                  className="gap-1.5 rounded-full bg-success font-semibold text-success-foreground hover:bg-success/90"
                   disabled={busyId === call.id}
                   onClick={() => void handleAccept(call)}
                 >

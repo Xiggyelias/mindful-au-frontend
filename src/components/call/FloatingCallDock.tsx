@@ -450,7 +450,7 @@ export function FloatingCallDock() {
         <Button
           type="button"
           size="icon"
-          className="h-8 w-8 rounded-full bg-destructive text-white shadow-[0_0_20px_hsl(var(--destructive)/0.45)] hover:bg-destructive"
+          className="h-8 w-8 rounded-full bg-destructive text-destructive-foreground shadow-[0_0_20px_hsl(var(--destructive)/0.45)] hover:bg-destructive/90"
           onClick={endCall}
           aria-label="End call"
         >

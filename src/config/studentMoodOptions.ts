@@ -18,7 +18,7 @@ export const studentMoodOptions: StudentMoodOption[] = [
   {
     value: "great",
     label: "Great",
-    display: "\u{1F60A} Great",
+    display: "Great",
     icon: Smile,
     iconClass: "text-success",
     bgClass: "bg-success/10",
@@ -26,7 +26,7 @@ export const studentMoodOptions: StudentMoodOption[] = [
   {
     value: "okay",
     label: "Okay",
-    display: "\u{1F610} Okay",
+    display: "Okay",
     icon: Meh,
     iconClass: "text-warning",
     bgClass: "bg-warning/10",
@@ -34,7 +34,7 @@ export const studentMoodOptions: StudentMoodOption[] = [
   {
     value: "low",
     label: "Low",
-    display: "\u{1F614} Low",
+    display: "Low",
     icon: Frown,
     iconClass: "text-destructive",
     bgClass: "bg-destructive/10",
@@ -42,7 +42,7 @@ export const studentMoodOptions: StudentMoodOption[] = [
   {
     value: "stressed",
     label: "Stressed",
-    display: "\u{1F62B} Stressed",
+    display: "Stressed",
     icon: Meh,
     iconClass: "text-warning",
     bgClass: "bg-warning/10",
@@ -50,7 +50,7 @@ export const studentMoodOptions: StudentMoodOption[] = [
   {
     value: "tired",
     label: "Tired",
-    display: "\u{1F634} Tired",
+    display: "Tired",
     icon: Frown,
     iconClass: "text-muted-foreground",
     bgClass: "bg-muted/10",

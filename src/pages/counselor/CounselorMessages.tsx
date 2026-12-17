@@ -1884,7 +1884,7 @@ const CounselorMessages = () => {
             <Button
               type="button"
               size="sm"
-              className="inline-flex items-center gap-1.5 rounded-xl bg-success hover:bg-success text-white font-semibold text-xs px-3.5 py-1.5 shadow-sm transition-all"
+              className="inline-flex items-center gap-1.5 rounded-xl bg-success hover:bg-success/90 text-success-foreground font-semibold text-xs px-3.5 py-1.5 shadow-sm transition-all"
               onClick={() => navigate(`/peer/spatial-lounge?session_id=${selectedSessionId}`)}
             >
               <Radio className="w-3.5 h-3.5 animate-pulse" />
@@ -2180,7 +2180,7 @@ const CounselorMessages = () => {
                           className={cn(
                             "h-9 shrink-0 gap-1.5 rounded-xl px-3 transition-all",
                             spatialLoungeActive
-                              ? "bg-success hover:bg-success text-white shadow-sm animate-pulse"
+                              ? "bg-success hover:bg-success/90 text-success-foreground shadow-sm animate-pulse"
                               : "border-success/30 bg-success/10 text-success hover:bg-success/20 dark:text-success"
                           )}
                           onClick={handleSpatialLoungeAction}
@@ -2268,7 +2268,7 @@ const CounselorMessages = () => {
                   </div>
                   <Button
                     size="sm"
-                    className="h-7 text-xs bg-success hover:bg-success text-white rounded-lg px-2.5 font-medium shadow-sm"
+                    className="h-7 text-xs bg-success hover:bg-success/90 text-success-foreground rounded-lg px-2.5 font-medium shadow-sm"
                     onClick={() => navigate(`/peer/spatial-lounge?session_id=${selectedSessionId}`)}
                   >
                     Enter Meadow

@@ -96,8 +96,8 @@ const PeerLogin = () => {
         <main className="flex-1 flex items-center justify-center px-4 py-8">
           <Card variant="glass" className="w-full max-w-md opacity-0 animate-slide-up">
             <CardHeader className="text-center">
-              <div className="mx-auto mb-4 p-4 rounded-full bg-info/20 w-fit">
-                <Users className="h-8 w-8 text-info" />
+              <div className="mx-auto mb-4 p-4 rounded-full bg-primary/10 w-fit">
+                <Users className="h-8 w-8 text-primary" />
               </div>
               <CardTitle className="text-2xl">Peer Counselor Portal</CardTitle>
               <CardDescription>

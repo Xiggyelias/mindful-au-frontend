@@ -111,7 +111,7 @@ export const PeerProfileAliasModal: React.FC<PeerProfileAliasModalProps> = ({
           </Button>
           <Button
             onClick={handleSave}
-            className="bg-success hover:bg-success text-foreground font-semibold"
+            className="bg-success hover:bg-success/90 text-foreground font-semibold"
           >
             Save & Enter Meadow
           </Button>

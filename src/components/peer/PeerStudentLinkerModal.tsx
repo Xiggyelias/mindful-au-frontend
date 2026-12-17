@@ -183,7 +183,7 @@ export const PeerStudentLinkerModal: React.FC<PeerStudentLinkerModalProps> = ({
                             onSelectStudent(student);
                             onClose();
                           }}
-                          className="bg-success hover:bg-success text-foreground text-xs h-8 px-3 rounded-xl gap-1 shadow-sm font-semibold"
+                          className="bg-success hover:bg-success/90 text-foreground text-xs h-8 px-3 rounded-xl gap-1 shadow-sm font-semibold"
                         >
                           <span>Connect</span>
                           <ArrowRight className="w-3.5 h-3.5" />

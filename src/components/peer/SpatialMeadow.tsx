@@ -26,6 +26,46 @@ interface SpatialMeadowProps {
   proximityGain?: (distance: number) => number;
 }
 
+/**
+ * Small pieces of the meadow's scenery, drawn rather than typed.
+ *
+ * The scene used emoji for its detail — lotus flowers, fruit, a teapot, music notes. Emoji
+ * render in each platform's own house style, so they sat inside a hand-drawn illustration
+ * looking like stickers, and they are sized by the font rather than by the layout. These
+ * are plain SVG: they inherit size from the class, keep the scene's palette, and look the
+ * same on every machine the counselling team uses.
+ */
+const LilyPad: React.FC<{ className?: string; rotate?: number; bloom?: boolean }> = ({
+  className,
+  rotate = 0,
+  bloom = false,
+}) => (
+  <svg className={className} viewBox="0 0 24 24" style={{ transform: `rotate(${rotate}deg)` }} aria-hidden>
+    {/* A pad is a disc with a wedge cut out of it; that notch is what makes it read as a
+        lily pad instead of a green dot. */}
+    <path
+      d="M12 2a10 10 0 1 1-1.6 19.87l1.6-9.87Z"
+      fill="#5f8a5a"
+      stroke="#436b45"
+      strokeWidth="0.8"
+      transform="rotate(-20 12 12)"
+    />
+    <path d="M12 12 6.5 6.9M12 12l6.6-3.4M12 12l4.4 6.3" stroke="#4a7350" strokeWidth="0.7" opacity="0.65" />
+    {bloom && (
+      <g>
+        <circle cx="12" cy="11.4" r="2.6" fill="#e8d7df" opacity="0.92" />
+        <circle cx="12" cy="11.4" r="1.1" fill="#d8b36a" />
+      </g>
+    )}
+  </svg>
+);
+
+const MusicNote: React.FC<{ className?: string }> = ({ className }) => (
+  <svg className={className} viewBox="0 0 12 16" fill="currentColor" aria-hidden>
+    <path d="M11 0 4.5 1.9v9.3a2.6 2.6 0 1 0 1.5 2.3V5.1L11 3.4V0Z" />
+  </svg>
+);
+
 export const SpatialMeadow: React.FC<SpatialMeadowProps> = ({
   participants,
   localParticipant,
@@ -446,22 +486,16 @@ export const SpatialMeadow: React.FC<SpatialMeadowProps> = ({
           <div
             className="absolute inset-3 rounded-[44%] shadow-inner overflow-hidden"
             style={{
-              background: "radial-gradient(ellipse at 50% 50%, #38bdf8 0%, #0284c7 60%, #0369a1 100%)",
+              background: "radial-gradient(ellipse at 42% 36%, #7fa3a6 0%, #4e7175 45%, #35545c 100%)",
             }}
           >
             {/* Shimmering Water Ripples */}
-            <div className="absolute inset-0 opacity-40 animate-pulse bg-[radial-gradient(circle_at_40%_40%,rgba(255,255,255,0.7)_0%,transparent_60%)]" />
+            <div className="absolute inset-0 opacity-25 animate-pulse bg-[radial-gradient(circle_at_38%_32%,rgba(255,255,255,0.45)_0%,transparent_55%)]" />
             
             {/* Lily Pads & Lotus Blossoms */}
-            <div className="absolute top-4 left-6 w-8 h-8 rounded-full bg-emerald-600 border border-emerald-400 flex items-center justify-center shadow-xs">
-              <span className="text-[10px]"></span>
-            </div>
-            <div className="absolute bottom-6 left-16 w-10 h-10 rounded-full bg-emerald-500 border border-emerald-300 flex items-center justify-center shadow-xs">
-              <span className="text-xs"></span>
-            </div>
-            <div className="absolute top-8 right-10 w-7 h-7 rounded-full bg-emerald-600 border border-emerald-400 flex items-center justify-center shadow-xs">
-              <span className="text-[9px]"></span>
-            </div>
+            <LilyPad className="absolute top-4 left-6 w-8 h-8" rotate={-18} bloom />
+            <LilyPad className="absolute bottom-6 left-16 w-10 h-10" rotate={24} />
+            <LilyPad className="absolute top-8 right-10 w-7 h-7" rotate={62} bloom />
             {/* Koi silhouette, drawn rather than an emoji glyph: the emoji rendered in a
                 different style (and differently on every platform) from the rest of the
                 meadow, which is all hand-drawn shapes. */}
@@ -531,8 +565,9 @@ export const SpatialMeadow: React.FC<SpatialMeadowProps> = ({
               <div className="absolute top-0 left-1 w-18 h-18 rounded-full bg-emerald-800 shadow-md border-2 border-emerald-700" />
               <div className="absolute top-2 right-1 w-16 h-16 rounded-full bg-emerald-700 shadow-md border-2 border-emerald-600" />
               <div className="absolute top-5 left-5 w-20 h-16 rounded-full bg-green-800 shadow-md border-2 border-green-700" />
-              {/* Apple / Leaf highlight */}
-              <span className="absolute top-4 left-8 text-xs"></span>
+              {/* Fruit, drawn rather than an emoji glyph. */}
+              <span className="absolute top-4 left-8 h-2.5 w-2.5 rounded-full bg-[#b4452f] shadow-[0_1px_0_rgba(0,0,0,0.25)]" />
+              <span className="absolute top-9 left-14 h-2 w-2 rounded-full bg-[#9c3b28] shadow-[0_1px_0_rgba(0,0,0,0.25)]" />
             </div>
             <div className="w-6 h-9 bg-amber-950 -mt-2 rounded-b-md shadow-xs" />
           </div>
@@ -540,9 +575,18 @@ export const SpatialMeadow: React.FC<SpatialMeadowProps> = ({
 
         {/* Cozy Picnic Mat & Teapot Nook (Under Sakura Tree) */}
         <div className="absolute top-[28%] right-[22%] pointer-events-none flex items-center justify-center">
-          <div className="w-16 h-12 rounded-lg bg-red-400/80 border border-red-300 shadow-md flex items-center justify-around px-1 transform -rotate-3">
-            <span className="text-xs"></span>
-            <span className="text-xs"></span>
+          <div className="w-16 h-12 rounded-lg bg-[#a8584f]/85 border border-[#c47c70]/70 shadow-md flex items-center justify-around px-1 transform -rotate-3">
+            {/* Teapot and cup. The mat used to hold two emoji; stripping them left it an
+                empty rectangle, so they are drawn now. */}
+            <svg className="w-5 h-5" viewBox="0 0 20 20" aria-hidden>
+              <path d="M4 9h9a4 4 0 0 1 0 8H8a4 4 0 0 1-4-4V9Z" fill="#f2ead9" />
+              <path d="M13 11h2.2a1.8 1.8 0 0 1 0 3.6H13" fill="none" stroke="#f2ead9" strokeWidth="1.4" />
+              <path d="M6 9c0-1.6 1.4-2.6 3-2.6S12 7.4 12 9" fill="none" stroke="#f2ead9" strokeWidth="1.3" />
+            </svg>
+            <svg className="w-3.5 h-3.5" viewBox="0 0 16 16" aria-hidden>
+              <path d="M3 7h8v3.5A3.5 3.5 0 0 1 7.5 14h-1A3.5 3.5 0 0 1 3 10.5V7Z" fill="#f2ead9" />
+              <ellipse cx="7" cy="7" rx="4" ry="1.3" fill="#d9cfbb" />
+            </svg>
           </div>
         </div>
 
@@ -599,9 +643,11 @@ export const SpatialMeadow: React.FC<SpatialMeadowProps> = ({
             {/* Musical notes floating upwards when playing */}
             {isSpeakerPlaying && (
               <div className="absolute -top-7 flex items-center gap-1.5 text-xs animate-bounce pointer-events-none">
-                <span className="text-amber-300 drop-shadow-sm"></span>
-                <span className="text-emerald-300 drop-shadow-sm text-sm"></span>
-                <span className="text-yellow-200 drop-shadow-sm"></span>
+                {/* Notes, drawn. These were emoji, so stripping them left the Zen Radio
+                    with no visible sign that it was playing at all. */}
+                <MusicNote className="w-2.5 h-3.5 text-[#f6e7b8]" />
+                <MusicNote className="w-3 h-4 text-[#dfeccd]" />
+                <MusicNote className="w-2.5 h-3.5 text-[#f8f0cf]" />
               </div>
             )}
 
@@ -747,6 +793,9 @@ export const SpatialMeadow: React.FC<SpatialMeadowProps> = ({
               const inRange = dist <= maxHearableDistance;
 
               if (inRange) {
+                // Close enough that the midpoint pill would sit on top of both name tags,
+                // and near enough that it has nothing to report either way.
+                const tooCloseForPill = dist < maxHearableDistance * 0.45;
                 const midX = (localParticipant.x + peer.x) / 2;
                 const midY = (localParticipant.y + peer.y) / 2;
                 const gainPct = proximityGain
@@ -778,7 +827,7 @@ export const SpatialMeadow: React.FC<SpatialMeadowProps> = ({
                       className="animate-pulse"
                     />
                     {/* Connection Pill at Midpoint */}
-                    <g transform={`translate(${midX}, ${midY})`}>
+                    <g transform={`translate(${midX}, ${midY})`} opacity={tooCloseForPill ? 0 : 1} className="transition-opacity duration-200">
                       <rect
                         x="-54"
                         y="-11"
@@ -798,7 +847,7 @@ export const SpatialMeadow: React.FC<SpatialMeadowProps> = ({
                         fontWeight="bold"
                         fontFamily="sans-serif"
                       >
-                        {`\u{1F33F} In range \u00B7 ${gainPct}% volume`}
+                        {`In range \u00B7 ${gainPct}% volume`}
                       </text>
                     </g>
                   </g>
@@ -834,7 +883,7 @@ export const SpatialMeadow: React.FC<SpatialMeadowProps> = ({
                   left: `${(peer.x / WORLD_WIDTH) * 100}%`,
                   top: `${(peer.y / WORLD_HEIGHT) * 100}%`,
                 }}
-                className="absolute -translate-x-1/2 -translate-y-1/2 flex flex-col items-center pointer-events-none transition-[left,top] duration-200 ease-out z-20"
+                className="absolute -translate-x-1/2 -translate-y-1/2 flex flex-col-reverse items-center pointer-events-none transition-[left,top] duration-200 ease-out z-20"
               >
                 {/* Speech Bubble */}
                 {peer.speechText && (
@@ -891,7 +940,7 @@ export const SpatialMeadow: React.FC<SpatialMeadowProps> = ({
                 </div>
 
                 {/* Avatar Sprite and Ground Shadow Container */}
-                <div className="relative mt-0.5">
+                <div className="relative mb-0.5">
                   <div className="absolute -bottom-1 left-1/2 -translate-x-1/2 w-11 h-3.5 bg-black/25 rounded-full blur-[1.5px] pointer-events-none" />
                   <div
                     className={`relative transition-[filter] duration-300 ${
@@ -990,7 +1039,7 @@ export const SpatialMeadow: React.FC<SpatialMeadowProps> = ({
           status bar at top-4 left-4, and the two were drawing on top of each other, which
           clipped both. Between a one-off "how to walk" instruction and the live state of
           the session, the session wins the prime corner. */}
-      <div className="absolute bottom-3.5 left-3.5 bg-black/55 backdrop-blur-md px-3.5 py-1.5 rounded-2xl border border-white/15 text-xs text-white/80 flex items-center gap-2 pointer-events-none shadow-xl">
+      <div className="absolute bottom-3.5 left-3.5 z-30 bg-black/65 backdrop-blur-md px-3.5 py-1.5 rounded-2xl border border-white/15 text-xs text-white/85 flex items-center gap-2 pointer-events-none shadow-xl">
         <Sparkles className="w-3.5 h-3.5 text-white/60" />
         <span>
           Walk with <b>WASD</b>, <b>Arrow keys</b>, or <b>Clicking</b> on the grass.

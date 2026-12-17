@@ -34,11 +34,11 @@ const COUNSELOR_PHONE = resolveCounselorPhone() ?? "tel:+263774068265";
 const navItems = studentNavItems;
 
 const moodOptions = [
-  { value: "great", label: "Great", display: "\u{1F60A} Great" },
-  { value: "okay", label: "Okay", display: "\u{1F610} Okay" },
-  { value: "low", label: "Low", display: "\u{1F614} Low" },
-  { value: "stressed", label: "Stressed", display: "\u{1F62B} Stressed" },
-  { value: "tired", label: "Tired", display: "\u{1F634} Tired" },
+  { value: "great", label: "Great", display: "Great" },
+  { value: "okay", label: "Okay", display: "Okay" },
+  { value: "low", label: "Low", display: "Low" },
+  { value: "stressed", label: "Stressed", display: "Stressed" },
+  { value: "tired", label: "Tired", display: "Tired" },
 ] as const;
 
 type StudentMood = (typeof moodOptions)[number]["value"];
@@ -348,17 +348,17 @@ const StudentDashboard = () => {
           {activeSpatialLounge?.active &&
             activeSpatialLounge?.session_id &&
             dismissedLoungeId !== activeSpatialLounge.session_id && (
-            <div className="rounded-3xl bg-gradient-to-r from-success/70 via-success/50 to-muted border border-success/40 p-6 shadow-xl relative overflow-hidden animate-in fade-in slide-in-from-top-3">
+            <div className="rounded-3xl bg-card border border-border p-6 shadow-sm relative overflow-hidden animate-in fade-in slide-in-from-top-3">
               <div className="absolute right-0 top-0 bottom-0 w-1/3 opacity-15 pointer-events-none bg-[radial-gradient(circle_at_center,hsl(var(--primary)/0.5)_0,transparent_70%)]" />
               <div className="flex flex-col md:flex-row md:items-center justify-between gap-5 relative z-10">
                 <div className="flex items-start sm:items-center gap-4">
-                  <div className="w-12 h-12 rounded-2xl bg-success/20 border border-success/40 flex items-center justify-center text-success shrink-0">
-                    <Radio className="w-6 h-6 animate-pulse text-success" />
+                  <div className="w-12 h-12 rounded-2xl tile-brand flex items-center justify-center shrink-0">
+                    <Radio className="w-6 h-6 animate-pulse" />
                   </div>
                   <div>
                     <div className="flex items-center gap-2 flex-wrap">
-                      <span className="text-[11px] font-bold uppercase tracking-wider text-success bg-success/20 px-2.5 py-0.5 rounded-full border border-success/30 flex items-center gap-1.5">
-                        <span className="w-2 h-2 rounded-full bg-success animate-ping" />
+                      <span className="text-[11px] font-bold uppercase tracking-wider pill-brand px-2.5 py-0.5 rounded-full flex items-center gap-1.5">
+                        <span className="w-2 h-2 rounded-full bg-primary animate-ping" />
                         Heart-to-Heart Voice Meadow
                       </span>
                     </div>
@@ -376,7 +376,7 @@ const StudentDashboard = () => {
                     onClick={() =>
                       navigate(`/student/spatial-lounge?session_id=${activeSpatialLounge.session_id}`)
                     }
-                    className="bg-success hover:bg-success text-white font-bold px-6 h-11 rounded-2xl shadow-lg flex items-center gap-2"
+                    className="bg-primary hover:bg-primary/90 text-primary-foreground font-bold px-6 h-11 rounded-2xl shadow-sm flex items-center gap-2"
                   >
                     <Radio className="w-4 h-4 animate-pulse" />
                     <span>Join Voice Meadow</span>
@@ -385,7 +385,7 @@ const StudentDashboard = () => {
                     variant="ghost"
                     size="icon"
                     onClick={handleDismissLoungeBanner}
-                    className="text-success hover:text-white hover:bg-white/10 rounded-2xl w-11 h-11 shrink-0 border border-success/30"
+                    className="text-muted-foreground hover:text-foreground hover:bg-accent rounded-2xl w-11 h-11 shrink-0 border border-border"
                     title="Dismiss invitation"
                     aria-label="Dismiss invitation"
                   >
@@ -505,12 +505,12 @@ const StudentDashboard = () => {
 
 
             <Card
-              className="group cursor-pointer border-none bg-gradient-to-br from-success/5 to-transparent hover:from-success/10 glide-card tap-spring transition-all duration-300 rounded-3xl"
+              className="group cursor-pointer border border-border bg-card hover:border-primary/40 glide-card tap-spring transition-all duration-300 rounded-3xl"
               onClick={() => navigate("/student/wellness")}
             >
               <CardContent className="p-6 flex flex-col items-center text-center gap-4">
-                <div className="h-16 w-16 rounded-2xl bg-success/10 flex items-center justify-center group-hover:scale-110 transition-transform duration-500">
-                  <Heart className="h-8 w-8 text-success" />
+                <div className="h-16 w-16 rounded-2xl bg-muted text-muted-foreground flex items-center justify-center transition-colors duration-300 group-hover:bg-primary/10 group-hover:text-primary">
+                  <Heart className="h-8 w-8" />
                 </div>
                 <div>
                   <h3 className="font-bold text-lg mb-1">Self-Care</h3>

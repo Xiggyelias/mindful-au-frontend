@@ -635,13 +635,13 @@ const AdminStudents = () => {
 
           <div className="grid gap-4 grid-cols-1 sm:grid-cols-2 lg:grid-cols-5">
             {/* Card 1: Total Students */}
-            <div className="h-full rounded-2xl border border-border bg-card p-5 shadow-sm hover:shadow-md transition-all duration-300 flex flex-col justify-between relative overflow-hidden bg-gradient-to-br from-destructive/20 to-transparent">
+            <div className="h-full rounded-2xl border border-border bg-card p-5 shadow-sm hover:shadow-md transition-all duration-300 flex flex-col justify-between relative overflow-hidden">
               <div className="flex items-start justify-between">
                 <div>
                   <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">Total Students</p>
-                  <p className="text-3xl font-bold mt-2 text-destructive font-display">{stats.total}</p>
+                  <p className="text-3xl font-bold mt-2 text-foreground font-display">{stats.total}</p>
                 </div>
-                <div className="p-3 rounded-xl bg-destructive-surface text-destructive shrink-0">
+                <div className="p-3 rounded-xl tile-brand shrink-0">
                   <Users className="h-5 w-5" />
                 </div>
               </div>
@@ -663,9 +663,9 @@ const AdminStudents = () => {
               <div className="flex items-start justify-between">
                 <div>
                   <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">High Risk</p>
-                  <p className="text-3xl font-bold mt-2 text-warning font-display">{stats.atRisk}</p>
+                  <p className="text-3xl font-bold mt-2 text-destructive font-display">{stats.atRisk}</p>
                 </div>
-                <div className="p-3 rounded-xl bg-warning-surface text-warning shrink-0">
+                <div className="p-3 rounded-xl bg-destructive-surface text-destructive shrink-0">
                   <AlertTriangle className="h-5 w-5" />
                 </div>
               </div>

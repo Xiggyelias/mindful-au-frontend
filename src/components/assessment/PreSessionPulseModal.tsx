@@ -154,7 +154,7 @@ export const PreSessionPulseModal = ({
     <Dialog open={isOpen} onOpenChange={(open) => { if (!open && !isSubmitting) onClose(); }}>
       <DialogContent className="max-w-lg p-0 overflow-hidden border-border bg-background shadow-2xl rounded-2xl">
         {/* Header Banner */}
-        <div className="bg-gradient-to-r from-destructive/15 via-primary/10 to-muted/15 p-5 border-b border-border/60">
+        <div className="bg-muted/40 p-5 border-b border-border">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2">
               <div className="h-8 w-8 rounded-xl bg-primary/20 flex items-center justify-center text-primary">

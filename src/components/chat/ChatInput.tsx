@@ -553,7 +553,7 @@ export const ChatInput: React.FC<ChatInputProps> = React.memo(
                   className={cn(
                     "h-10 w-10 shrink-0 select-none rounded-full transition-all duration-150 motion-reduce:transition-none sm:h-11 sm:w-11",
                     isRecordingHold
-                      ? "scale-110 bg-destructive text-white shadow-lg hover:bg-destructive"
+                      ? "scale-110 bg-destructive text-destructive-foreground shadow-lg hover:bg-destructive/90"
                       : isCancelling
                       ? "scale-95 bg-destructive/70 text-white hover:bg-destructive/70"
                       : "bg-primary text-primary-foreground shadow-md shadow-primary/25 hover:bg-primary/90"

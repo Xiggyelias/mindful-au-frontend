@@ -282,7 +282,7 @@ export function IncomingCallOverlay({
             onClick={() => onDecline(call)}
             className={cn(
               "h-16 w-16 rounded-full border-0 shadow-[0_0_30px_hsl(var(--destructive)/0.45)] transition-transform active:scale-95",
-              "bg-destructive hover:bg-destructive text-white"
+              "bg-destructive hover:bg-destructive/90 text-destructive-foreground"
             )}
             aria-label="Decline call"
           >
@@ -300,7 +300,7 @@ export function IncomingCallOverlay({
             onClick={() => onAccept(call)}
             className={cn(
               "h-16 w-16 rounded-full border-0 shadow-[0_0_30px_hsl(var(--success)/0.45)] transition-transform active:scale-95",
-              "bg-success hover:bg-success text-white"
+              "bg-success hover:bg-success/90 text-success-foreground"
             )}
             aria-label="Accept call"
           >

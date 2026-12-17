@@ -263,7 +263,7 @@ const StudentWellness = () => {
             </Card>
 
             <Card className="border-none shadow-xl shadow-primary/5 rounded-[2.5rem] bg-background relative overflow-hidden">
-              <div className="absolute top-0 left-0 w-full h-2 bg-gradient-to-r from-info/40 to-success/40" />
+              <div className="absolute top-0 left-0 w-full h-2 bg-primary/30" />
               <CardHeader className="pt-8">
                 <CardTitle className="text-xl font-bold flex items-center gap-3">
                   <div className="p-2 rounded-xl bg-info/10">
@@ -286,8 +286,8 @@ const StudentWellness = () => {
                       <p className="text-base text-foreground leading-relaxed">{insightText}</p>
                     </div>
 
-                    <div className="p-5 rounded-2xl bg-success/5 border border-success/10">
-                      <p className="text-sm font-bold text-success uppercase mb-3">Recommended Actions</p>
+                    <div className="p-5 rounded-2xl bg-muted/40 border border-border">
+                      <p className="text-sm font-bold text-foreground uppercase mb-3">Recommended Actions</p>
                       <p className="text-base text-foreground leading-relaxed">{recommendationText}</p>
                     </div>
 

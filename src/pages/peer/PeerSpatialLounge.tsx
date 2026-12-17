@@ -1691,8 +1691,8 @@ export const PeerSpatialLounge = () => {
   const renderChatDrawer = () => (
     <div className="fixed top-18 right-4 sm:right-6 z-50 w-80 sm:w-96 max-w-[calc(100vw-2rem)] bg-black/70 backdrop-blur-2xl border border-white/15 rounded-2xl shadow-[0_20px_50px_rgba(0,0,0,0.7)] p-4 flex flex-col gap-3 animate-in fade-in slide-in-from-right-4 duration-200">
       <div className="flex items-center justify-between border-b border-border pb-2.5">
-        <h3 className="text-sm font-bold flex items-center gap-2 text-foreground">
-          <MessageSquare className="w-4 h-4 text-foreground" />
+        <h3 className="text-sm font-bold flex items-center gap-2 text-white/90">
+          <MessageSquare className="w-4 h-4 text-white/90" />
           <span>Meadow Chat Logs</span>
           {conversationMessages.length > 0 && (
             <span className="text-[10px] pill-brand px-1.5 py-0.5 rounded-full font-semibold">
@@ -1704,7 +1704,7 @@ export const PeerSpatialLounge = () => {
           variant="ghost"
           size="sm"
           onClick={() => setShowChatHistory(false)}
-          className="h-7 w-7 p-0 rounded-lg text-muted-foreground hover:text-foreground hover:bg-white/10"
+          className="h-7 w-7 p-0 rounded-lg text-white/60 hover:text-white hover:bg-white/10"
           title="Close Chat Logs"
         >
           <X className="w-4 h-4" />
@@ -1714,7 +1714,7 @@ export const PeerSpatialLounge = () => {
       {/* Chat message history list */}
       <div className="max-h-72 overflow-y-auto space-y-2 pr-1 text-xs">
         {chatMessages.length === 0 ? (
-          <div className="py-8 text-center text-muted-foreground text-xs">
+          <div className="py-8 text-center text-white/60 text-xs">
             No conversation messages yet. Type in the bar below to talk!
           </div>
         ) : (
@@ -1734,8 +1734,8 @@ export const PeerSpatialLounge = () => {
               </div>
               <div className="flex-1 min-w-0">
                 <div className="flex items-center justify-between gap-1">
-                  <span className="font-semibold text-foreground truncate text-[11px]">{msg.senderName}</span>
-                  <span className="text-[10px] text-muted-foreground shrink-0">{msg.timestamp}</span>
+                  <span className="font-semibold text-white/90 truncate text-[11px]">{msg.senderName}</span>
+                  <span className="text-[10px] text-white/60 shrink-0">{msg.timestamp}</span>
                 </div>
                 <p className="mt-0.5 text-xs break-words">{msg.text}</p>
               </div>
@@ -1788,11 +1788,11 @@ export const PeerSpatialLounge = () => {
               </div>
               <span className="font-bold">Heart-to-Heart Meadow</span>
               {partnerInfo ? (
-                <span className="text-foreground border-l border-border pl-2">
-                  Paired with <strong className="text-foreground">{partnerInfo.name}</strong>
+                <span className="text-white/90 border-l border-border pl-2">
+                  Paired with <strong className="text-white/90">{partnerInfo.name}</strong>
                 </span>
               ) : sessionId ? (
-                <span className="text-muted-foreground border-l border-border pl-2 text-[11px]">
+                <span className="text-white/60 border-l border-border pl-2 text-[11px]">
                   Private 1-on-1 Session
                 </span>
               ) : null}
@@ -1804,15 +1804,15 @@ export const PeerSpatialLounge = () => {
                 <span className={`animate-pulse absolute inline-flex h-full w-full rounded-full opacity-75 ${nearbyPeers.length > 0 ? "bg-success" : "bg-warning"}`} />
                 <span className={`relative inline-flex rounded-full h-2 w-2 ${nearbyPeers.length > 0 ? "bg-success" : "bg-warning"}`} />
               </span>
-              <span className={`font-semibold flex items-center gap-1.5 ${nearbyPeers.length > 0 ? "text-success" : "text-muted-foreground"}`}>
+              <span className={`font-semibold flex items-center gap-1.5 ${nearbyPeers.length > 0 ? "text-success" : "text-white/60"}`}>
                 {nearbyPeers.length > 0 ? (
                   <>
-                    <Volume2 className="w-3.5 h-3.5 text-foreground" />
+                    <Volume2 className="w-3.5 h-3.5 text-white/90" />
                     <span>Within Hearing Aura</span>
                   </>
                 ) : (
                   <>
-                    <Headphones className="w-3.5 h-3.5 text-muted-foreground" />
+                    <Headphones className="w-3.5 h-3.5 text-white/60" />
                     <span>Walk Closer to Hear</span>
                   </>
                 )}
@@ -1874,13 +1874,13 @@ export const PeerSpatialLounge = () => {
               <div className="bg-black/70 backdrop-blur-md border border-white/15 rounded-2xl p-3.5 shadow-2xl flex items-center justify-between gap-3 text-white/90">
                 <div className="flex items-center gap-2.5 min-w-0">
                   <div className="w-8 h-8 rounded-xl tile-brand flex items-center justify-center shrink-0">
-                    <Loader2 className="w-4 h-4 animate-spin text-foreground" />
+                    <Loader2 className="w-4 h-4 animate-spin text-white/90" />
                   </div>
                   <div className="min-w-0">
-                    <p className="text-xs font-semibold text-foreground truncate">
-                      Waiting for <span className="text-foreground font-bold">{partnerInfo.name}</span> to enter...
+                    <p className="text-xs font-semibold text-white/90 truncate">
+                      Waiting for <span className="text-white/90 font-bold">{partnerInfo.name}</span> to enter...
                     </p>
-                    <p className="text-[11px] text-muted-foreground truncate">
+                    <p className="text-[11px] text-white/60 truncate">
                       An invite is active. You can re-ping them anytime.
                     </p>
                   </div>
@@ -2120,17 +2120,17 @@ export const PeerSpatialLounge = () => {
           <div className="relative">
             {/* Waiting for partner prompt overlay */}
             {sessionId && partnerInfo && participants.length === 0 && (
-              <div className="absolute top-4 left-1/2 -translate-x-1/2 z-30 w-full max-w-lg px-4 pointer-events-auto">
+              <div className="absolute top-16 left-1/2 -translate-x-1/2 z-30 w-full max-w-lg px-4 pointer-events-auto">
                 <div className="bg-black/70 backdrop-blur-md border border-white/15 rounded-2xl p-3.5 shadow-2xl flex items-center justify-between gap-3 text-white/90 animate-in fade-in slide-in-from-top-2">
                   <div className="flex items-center gap-2.5 min-w-0">
                     <div className="w-8 h-8 rounded-xl tile-brand flex items-center justify-center shrink-0">
-                      <Loader2 className="w-4 h-4 animate-spin text-foreground" />
+                      <Loader2 className="w-4 h-4 animate-spin text-white/90" />
                     </div>
                     <div className="min-w-0">
-                      <p className="text-xs font-semibold text-foreground truncate">
-                        Waiting for <span className="text-foreground font-bold">{partnerInfo.name}</span> to enter...
+                      <p className="text-xs font-semibold text-white/90 truncate">
+                        Waiting for <span className="text-white/90 font-bold">{partnerInfo.name}</span> to enter...
                       </p>
-                      <p className="text-[11px] text-muted-foreground truncate">
+                      <p className="text-[11px] text-white/60 truncate">
                         An invite is active. You can re-ping them anytime.
                       </p>
                     </div>
@@ -2174,7 +2174,7 @@ export const PeerSpatialLounge = () => {
                       size="sm"
                       variant="ghost"
                       onClick={() => setShowLinkerModal(true)}
-                      className="h-7 text-[11px] px-2 text-muted-foreground hover:text-foreground"
+                      className="h-7 text-[11px] px-2 text-white/60 hover:text-white"
                     >
                       Switch
                     </Button>
@@ -2203,8 +2203,8 @@ export const PeerSpatialLounge = () => {
                   <span className={`animate-pulse absolute inline-flex h-full w-full rounded-full opacity-75 ${nearbyPeers.length > 0 ? "bg-success" : "bg-warning"}`} />
                   <span className={`relative inline-flex rounded-full h-2 w-2 ${nearbyPeers.length > 0 ? "bg-success" : "bg-warning"}`} />
                 </span>
-                <Users className="w-3.5 h-3.5 text-foreground" />
-                <span className="font-medium text-foreground">
+                <Users className="w-3.5 h-3.5 text-white/90" />
+                <span className="font-medium text-white/90">
                   {partnerInfo ? (
                     participants.length > 0 ? (
                       <span>Partner in Meadow</span>
@@ -2215,16 +2215,16 @@ export const PeerSpatialLounge = () => {
                     <span>Private Session</span>
                   )}
                 </span>
-                <span className="text-muted-foreground">|</span>
-                <span className={`font-semibold flex items-center gap-1.5 ${nearbyPeers.length > 0 ? "text-success" : "text-muted-foreground"}`}>
+                <span className="text-white/60">|</span>
+                <span className={`font-semibold flex items-center gap-1.5 ${nearbyPeers.length > 0 ? "text-success" : "text-white/60"}`}>
                   {nearbyPeers.length > 0 ? (
                     <>
-                      <Volume2 className="w-3.5 h-3.5 text-foreground" />
+                      <Volume2 className="w-3.5 h-3.5 text-white/90" />
                       <span>Within Hearing Aura</span>
                     </>
                   ) : (
                     <>
-                      <Headphones className="w-3.5 h-3.5 text-muted-foreground" />
+                      <Headphones className="w-3.5 h-3.5 text-white/60" />
                       <span>Walk Closer to Hear</span>
                     </>
                   )}
