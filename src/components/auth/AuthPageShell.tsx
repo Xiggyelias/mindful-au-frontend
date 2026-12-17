@@ -77,7 +77,11 @@ interface AuthPageShellProps {
   children: ReactNode;
   backTo?: string;
   backLabel?: string;
+  onBack?: () => void;
+  headerAction?: ReactNode;
+  headerMaxWidthClass?: string;
   badgeText?: string;
+  legalRole?: string;
   showHeader?: boolean;
   showFooter?: boolean;
 }
@@ -86,7 +90,11 @@ export const AuthPageShell = ({
   children,
   backTo = "/",
   backLabel = "Back",
+  onBack,
+  headerAction,
+  headerMaxWidthClass = "max-w-5xl",
   badgeText,
+  legalRole,
   showHeader = true,
   showFooter = true,
 }: AuthPageShellProps) => {
@@ -127,7 +135,10 @@ export const AuthPageShell = ({
           <header className="sticky top-3 z-50 px-3 sm:top-5 sm:px-6">
             <nav
               aria-label="Auth navigation"
-              className="mx-auto flex max-w-5xl items-center gap-3 rounded-2xl border border-border/60 bg-card/75 px-3.5 py-2.5 shadow-[0_12px_40px_-16px_rgba(0,0,0,0.22)] backdrop-blur-2xl dark:border-white/[0.14] dark:bg-[#231216]/55 dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.12),0_12px_40px_-16px_rgba(0,0,0,0.72)] sm:px-5"
+              className={cn(
+                "mx-auto flex items-center gap-3 rounded-2xl border border-border/60 bg-card/75 px-3.5 py-2.5 shadow-[0_12px_40px_-16px_rgba(0,0,0,0.22)] backdrop-blur-2xl dark:border-white/[0.14] dark:bg-[#231216]/55 dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.12),0_12px_40px_-16px_rgba(0,0,0,0.72)] sm:px-5",
+                headerMaxWidthClass
+              )}
             >
               <Link
                 to="/"
@@ -169,14 +180,16 @@ export const AuthPageShell = ({
                   <ThemeToggle />
                 </div>
 
-                <button
-                  type="button"
-                  onClick={() => navigate(backTo)}
-                  className="inline-flex min-h-[36px] items-center gap-1.5 rounded-full border border-border/70 bg-background/50 px-3.5 text-sm font-medium text-foreground transition-colors hover:bg-muted dark:border-white/20 dark:bg-white/[0.08] dark:text-white/90 dark:hover:bg-white/[0.14] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/60"
-                >
-                  <ArrowLeft className="h-3.5 w-3.5 shrink-0" aria-hidden />
-                  <span>{backLabel}</span>
-                </button>
+                {headerAction ?? (
+                  <button
+                    type="button"
+                    onClick={() => (onBack ? onBack() : navigate(backTo))}
+                    className="inline-flex min-h-[36px] items-center gap-1.5 rounded-full border border-border/70 bg-background/50 px-3.5 text-sm font-medium text-foreground transition-colors hover:bg-muted dark:border-white/20 dark:bg-white/[0.08] dark:text-white/90 dark:hover:bg-white/[0.14] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/60"
+                  >
+                    <ArrowLeft className="h-3.5 w-3.5 shrink-0" aria-hidden />
+                    <span>{backLabel}</span>
+                  </button>
+                )}
               </div>
             </nav>
           </header>
@@ -216,7 +229,7 @@ export const AuthPageShell = ({
                     </span>
                   )}
                   <Link
-                    to={item.to}
+                    to={legalRole ? `${item.to}?role=${legalRole}` : item.to}
                     className="text-muted-foreground underline-offset-4 transition-colors hover:text-foreground hover:underline dark:text-white/65 dark:hover:text-white"
                   >
                     {item.label}

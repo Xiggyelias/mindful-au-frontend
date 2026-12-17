@@ -65,7 +65,7 @@ const AdminLogin = () => {
   };
 
   return (
-    <AuthPageShell badgeText={`Confidential · ${INSTITUTION_NAME}`}>
+    <AuthPageShell badgeText={`Confidential · ${INSTITUTION_NAME}`} legalRole="admin">
       <AuthGlassCard>
         <div className="text-center">
           <div className={authIconTileClass}>

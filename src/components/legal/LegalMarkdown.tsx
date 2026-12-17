@@ -12,7 +12,6 @@ import React, { useMemo } from "react";
 
 type Inline = React.ReactNode;
 
-/** Render **bold** and `code` spans; everything else stays literal text. */
 const renderInline = (text: string, keyPrefix: string): Inline[] => {
   const nodes: Inline[] = [];
   const pattern = /(\*\*[^*]+\*\*|`[^`]+`)/g;
@@ -27,7 +26,10 @@ const renderInline = (text: string, keyPrefix: string): Inline[] => {
     const token = match[0];
     if (token.startsWith("**")) {
       nodes.push(
-        <strong key={`${keyPrefix}-b-${i}`} className="font-semibold text-foreground">
+        <strong
+          key={`${keyPrefix}-b-${i}`}
+          className="font-semibold text-foreground dark:text-white"
+        >
           {token.slice(2, -2)}
         </strong>
       );
@@ -35,7 +37,7 @@ const renderInline = (text: string, keyPrefix: string): Inline[] => {
       nodes.push(
         <code
           key={`${keyPrefix}-c-${i}`}
-          className="rounded bg-muted px-1 py-0.5 font-mono text-[0.85em]"
+          className="rounded bg-muted px-1.5 py-0.5 font-mono text-[0.85em] text-foreground dark:bg-white/[0.08] dark:text-white/90"
         >
           {token.slice(1, -1)}
         </code>
@@ -80,7 +82,7 @@ export const LegalMarkdown: React.FC<{ body: string; className?: string }> = ({
       paragraph = [];
       if (text === "") return;
       out.push(
-        <p key={`p-${key++}`} className="leading-relaxed text-muted-foreground">
+        <p key={`p-${key++}`} className="leading-relaxed text-muted-foreground dark:text-white/75">
           {renderInline(text, `p-${key}`)}
         </p>
       );
@@ -93,8 +95,14 @@ export const LegalMarkdown: React.FC<{ body: string; className?: string }> = ({
       out.push(
         <ul key={`ul-${key++}`} className="ml-1 space-y-1.5">
           {items.map((item, idx) => (
-            <li key={idx} className="flex gap-2.5 leading-relaxed text-muted-foreground">
-              <span aria-hidden className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-primary/60" />
+            <li
+              key={idx}
+              className="flex gap-2.5 leading-relaxed text-muted-foreground dark:text-white/75"
+            >
+              <span
+                aria-hidden
+                className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-primary/70 dark:bg-[#f28482]"
+              />
               <span>{renderInline(item, `li-${key}-${idx}`)}</span>
             </li>
           ))}
@@ -119,7 +127,7 @@ export const LegalMarkdown: React.FC<{ body: string; className?: string }> = ({
 
       if (/^---+$/.test(trimmed)) {
         flushAll();
-        out.push(<hr key={`hr-${key++}`} className="my-6 border-border/60" />);
+        out.push(<hr key={`hr-${key++}`} className="my-6 border-border/60 dark:border-white/[0.1]" />);
         continue;
       }
 
@@ -129,21 +137,23 @@ export const LegalMarkdown: React.FC<{ body: string; className?: string }> = ({
         const level = heading[1].length;
         const text = heading[2];
         const sizes: Record<number, string> = {
-          1: "text-2xl sm:text-3xl font-bold tracking-tight mt-2",
-          2: "text-lg sm:text-xl font-semibold tracking-tight mt-7",
+          1: "font-display text-2xl sm:text-3xl font-bold tracking-tight mt-2",
+          2: "font-display text-lg sm:text-xl font-semibold tracking-tight mt-7",
           3: "text-base font-semibold mt-5",
-          4: "text-sm font-semibold uppercase tracking-wide text-muted-foreground mt-4",
+          4: "text-xs font-semibold uppercase tracking-[0.08em] text-muted-foreground dark:text-white/60 mt-4",
         };
         const Tag = (`h${Math.min(level + 1, 6)}` as unknown) as keyof JSX.IntrinsicElements;
         out.push(
-          <Tag key={`h-${key++}`} className={`${sizes[level]} text-foreground`}>
+          <Tag
+            key={`h-${key++}`}
+            className={`${sizes[level]} ${level < 4 ? "text-foreground dark:text-white" : ""}`}
+          >
             {renderInline(text, `h-${key}`)}
           </Tag>
         );
         continue;
       }
 
-      // Tables: a header row followed by a |---|---| divider.
       if (trimmed.startsWith("|") && i + 1 < lines.length && isTableDivider(lines[i + 1])) {
         flushAll();
         const header = splitTableRow(trimmed);
@@ -156,14 +166,17 @@ export const LegalMarkdown: React.FC<{ body: string; className?: string }> = ({
         i = j - 1;
 
         out.push(
-          <div key={`t-${key++}`} className="my-4 overflow-x-auto rounded-xl border border-border/60">
+          <div
+            key={`t-${key++}`}
+            className="my-4 overflow-x-auto rounded-xl border border-border/60 dark:border-white/[0.12]"
+          >
             <table className="w-full border-collapse text-sm">
-              <thead className="bg-muted/50">
+              <thead className="bg-muted/50 dark:bg-white/[0.05]">
                 <tr>
                   {header.map((cell, idx) => (
                     <th
                       key={idx}
-                      className="px-3 py-2 text-left font-semibold text-foreground"
+                      className="px-3 py-2.5 text-left font-semibold text-foreground dark:text-white"
                       scope="col"
                     >
                       {renderInline(cell, `th-${key}-${idx}`)}
@@ -173,9 +186,12 @@ export const LegalMarkdown: React.FC<{ body: string; className?: string }> = ({
               </thead>
               <tbody>
                 {rows.map((row, rIdx) => (
-                  <tr key={rIdx} className="border-t border-border/50">
+                  <tr key={rIdx} className="border-t border-border/50 dark:border-white/[0.08]">
                     {row.map((cell, cIdx) => (
-                      <td key={cIdx} className="px-3 py-2 align-top text-muted-foreground">
+                      <td
+                        key={cIdx}
+                        className="px-3 py-2.5 align-top text-muted-foreground dark:text-white/75"
+                      >
                         {renderInline(cell, `td-${key}-${rIdx}-${cIdx}`)}
                       </td>
                     ))}
@@ -202,7 +218,6 @@ export const LegalMarkdown: React.FC<{ body: string; className?: string }> = ({
         continue;
       }
 
-      // Continuation of a wrapped list item.
       if (list.length > 0 && /^\s{2,}\S/.test(raw)) {
         list[list.length - 1] = `${list[list.length - 1]} ${trimmed}`;
         continue;

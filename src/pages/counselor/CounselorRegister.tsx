@@ -108,6 +108,7 @@ const CounselorRegister = () => {
       backTo={loginPath}
       backLabel="Back to Login"
       badgeText={`Confidential · ${INSTITUTION_NAME}`}
+      legalRole={role}
     >
       <AuthGlassCard className="max-w-lg">
         <div className="text-center">

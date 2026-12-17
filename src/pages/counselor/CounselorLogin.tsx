@@ -97,7 +97,7 @@ const CounselorLogin = () => {
   };
 
   return (
-    <AuthPageShell badgeText={`Confidential · ${INSTITUTION_NAME}`}>
+    <AuthPageShell badgeText={`Confidential · ${INSTITUTION_NAME}`} legalRole="counselor">
       <AuthGlassCard>
         <div className="text-center">
           <div className={authIconTileClass}>
