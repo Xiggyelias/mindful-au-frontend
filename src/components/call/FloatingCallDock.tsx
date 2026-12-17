@@ -371,7 +371,7 @@ export function FloatingCallDock() {
               </div>
             </>
           ) : (
-            <div className="absolute inset-0 flex flex-col items-center justify-center gap-1.5 bg-[radial-gradient(circle_at_30%_20%,rgba(16,185,129,0.25),transparent_45%),linear-gradient(180deg,#0b141a,#111b21)]">
+            <div className="absolute inset-0 flex flex-col items-center justify-center gap-1.5 bg-[radial-gradient(circle_at_30%_20%,hsl(var(--primary)/0.25),transparent_45%),linear-gradient(180deg,#0b141a,#111b21)]">
               <div className="flex h-14 w-14 items-center justify-center rounded-full border border-white/10 bg-white/10 text-xl font-semibold">
                 {peerInitial}
               </div>
@@ -450,7 +450,7 @@ export function FloatingCallDock() {
         <Button
           type="button"
           size="icon"
-          className="h-8 w-8 rounded-full bg-destructive text-white shadow-[0_0_20px_rgba(239,68,68,0.4)] hover:bg-destructive"
+          className="h-8 w-8 rounded-full bg-destructive text-white shadow-[0_0_20px_hsl(var(--destructive)/0.45)] hover:bg-destructive"
           onClick={endCall}
           aria-label="End call"
         >

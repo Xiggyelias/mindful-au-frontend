@@ -64,7 +64,7 @@ export function WellnessCheckInIntro({
       className={cn(
         "relative mx-auto flex min-h-[min(720px,calc(100dvh-8rem))] w-full max-w-lg flex-col justify-center",
         "rounded-[2rem] border border-border/80 bg-gradient-to-b from-accent/40 via-card to-background",
-        "px-6 py-10 shadow-[0_24px_60px_-24px_rgba(56,89,120,0.35)] animate-fade-in"
+        "px-6 py-10 shadow-[0_24px_60px_-24px_hsl(var(--foreground)/0.18)] animate-fade-in"
       )}
     >
       <div className="pointer-events-none absolute -right-8 -top-8 h-32 w-32 rounded-full bg-primary/10 blur-2xl" />

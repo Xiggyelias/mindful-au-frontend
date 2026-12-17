@@ -216,7 +216,7 @@ const PeerDashboard = () => {
               action in the system. Green survives only on the availability dot, where it
               genuinely means "online". */}
           <Card className="border-border bg-card relative overflow-hidden shadow-xl">
-            <div className="absolute right-0 top-0 bottom-0 w-1/3 opacity-15 pointer-events-none bg-[radial-gradient(circle_at_center,rgba(52,211,153,0.4)_0,transparent_70%)]" />
+            <div className="absolute right-0 top-0 bottom-0 w-1/3 opacity-15 pointer-events-none bg-[radial-gradient(circle_at_center,hsl(var(--primary)/0.4)_0,transparent_70%)]" />
             <CardContent className="pt-6 flex flex-col md:flex-row md:items-center justify-between gap-6 relative z-10">
               <div className="space-y-2">
                 <div className="flex items-center gap-2 flex-wrap">

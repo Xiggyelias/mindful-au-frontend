@@ -349,7 +349,7 @@ const StudentDashboard = () => {
             activeSpatialLounge?.session_id &&
             dismissedLoungeId !== activeSpatialLounge.session_id && (
             <div className="rounded-3xl bg-gradient-to-r from-success/70 via-success/50 to-muted border border-success/40 p-6 shadow-xl relative overflow-hidden animate-in fade-in slide-in-from-top-3">
-              <div className="absolute right-0 top-0 bottom-0 w-1/3 opacity-15 pointer-events-none bg-[radial-gradient(circle_at_center,rgba(52,211,153,0.5)_0,transparent_70%)]" />
+              <div className="absolute right-0 top-0 bottom-0 w-1/3 opacity-15 pointer-events-none bg-[radial-gradient(circle_at_center,hsl(var(--primary)/0.5)_0,transparent_70%)]" />
               <div className="flex flex-col md:flex-row md:items-center justify-between gap-5 relative z-10">
                 <div className="flex items-start sm:items-center gap-4">
                   <div className="w-12 h-12 rounded-2xl bg-success/20 border border-success/40 flex items-center justify-center text-success shrink-0">

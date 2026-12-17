@@ -1304,7 +1304,7 @@ const StudentVideoCall = () => {
                             "absolute inset-0",
                             showRemoteVideo
                               ? "bg-gradient-to-b from-black/55 via-black/10 to-black/75"
-                              : "bg-[radial-gradient(circle_at_18%_18%,rgba(16,185,129,0.22),transparent_22%),radial-gradient(circle_at_82%_18%,rgba(34,197,94,0.14),transparent_18%),radial-gradient(circle_at_50%_82%,rgba(59,130,246,0.16),transparent_26%),linear-gradient(180deg,rgba(11,20,26,0.97),rgba(17,27,33,0.98))]"
+                              : "bg-[radial-gradient(circle_at_18%_18%,hsl(var(--primary)/0.22),transparent_22%),radial-gradient(circle_at_82%_18%,hsl(var(--primary)/0.14),transparent_18%),radial-gradient(circle_at_50%_82%,hsl(var(--primary)/0.14),transparent_26%),linear-gradient(180deg,rgba(11,20,26,0.97),rgba(17,27,33,0.98))]"
                           )}
                         />
                         <div className="absolute inset-x-0 top-0 h-36 bg-gradient-to-b from-black/45 via-black/15 to-transparent" />
@@ -1421,7 +1421,7 @@ const StudentVideoCall = () => {
                                 <div className="absolute inset-[-18px] rounded-full border border-success/30 animate-ping" />
                               )}
                               <div className="absolute inset-[-26px] rounded-full bg-success/18 blur-3xl" />
-                              <div className="relative flex h-28 w-28 items-center justify-center rounded-full border border-white/10 bg-white/10 text-4xl font-semibold tracking-tight text-white shadow-[0_24px_80px_-30px_rgba(16,185,129,0.45)]">
+                              <div className="relative flex h-28 w-28 items-center justify-center rounded-full border border-white/10 bg-white/10 text-4xl font-semibold tracking-tight text-white shadow-[0_24px_80px_-30px_hsl(var(--primary)/0.45)]">
                                 {activeAppointment ? getInitials(remoteParticipantName) : "--"}
                               </div>
                             </div>
@@ -1521,7 +1521,7 @@ const StudentVideoCall = () => {
                                 <Button
                                   variant="destructive"
                                   size="icon"
-                                  className="h-16 w-16 rounded-full shadow-[0_0_30px_rgba(239,68,68,0.4)] hover:scale-105 active:scale-95"
+                                  className="h-16 w-16 rounded-full shadow-[0_0_30px_hsl(var(--destructive)/0.45)] hover:scale-105 active:scale-95"
                                   onClick={handleEndCall}
                                 >
                                   <Phone className="h-7 w-7 rotate-[135deg]" />
@@ -1531,7 +1531,7 @@ const StudentVideoCall = () => {
                               <Button
                                 variant="default"
                                 size="lg"
-                                className="h-14 rounded-full bg-success px-8 text-white shadow-[0_18px_45px_-18px_rgba(16,185,129,0.75)] hover:bg-success font-semibold"
+                                className="h-14 rounded-full bg-success px-8 text-success-foreground shadow-lg hover:bg-success/90 font-semibold"
                                 onClick={handleStartCall}
                                 disabled={!canStartSelectedCall || isConnecting}
                               >

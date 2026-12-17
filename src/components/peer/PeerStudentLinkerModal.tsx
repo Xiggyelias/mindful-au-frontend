@@ -61,7 +61,7 @@ export const PeerStudentLinkerModal: React.FC<PeerStudentLinkerModalProps> = ({
 
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
-      <DialogContent className="sm:max-w-[540px] bg-background border border-success/30 text-white shadow-2xl">
+      <DialogContent className="sm:max-w-[540px] bg-background border border-success/30 text-foreground shadow-2xl">
         <DialogHeader className="space-y-1">
           <div className="flex items-center justify-between">
             <DialogTitle className="text-lg font-bold flex items-center gap-2 text-success">
@@ -74,7 +74,7 @@ export const PeerStudentLinkerModal: React.FC<PeerStudentLinkerModalProps> = ({
               onClick={onRefresh}
               disabled={isLoading}
               title="Refresh assigned students list"
-              className="h-8 w-8 text-muted-foreground hover:text-white hover:bg-card"
+              className="h-8 w-8 text-muted-foreground hover:text-foreground hover:bg-card"
             >
               <RefreshCw className={`w-4 h-4 ${isLoading ? "animate-spin text-success" : ""}`} />
             </Button>
@@ -93,7 +93,7 @@ export const PeerStudentLinkerModal: React.FC<PeerStudentLinkerModalProps> = ({
                 placeholder="Search assigned students..."
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
-                className="pl-9 h-9 bg-card border-border text-white text-xs placeholder:text-muted-foreground rounded-xl"
+                className="pl-9 h-9 bg-card border-border text-foreground text-xs placeholder:text-muted-foreground rounded-xl"
               />
             </div>
           )}
@@ -142,7 +142,7 @@ export const PeerStudentLinkerModal: React.FC<PeerStudentLinkerModalProps> = ({
                       </div>
                       <div className="min-w-0">
                         <div className="flex items-center gap-2 flex-wrap">
-                          <p className="text-sm font-semibold text-white truncate">
+                          <p className="text-sm font-semibold text-foreground truncate">
                             {student.student_name}
                           </p>
                           {student.is_anonymous && (
@@ -183,7 +183,7 @@ export const PeerStudentLinkerModal: React.FC<PeerStudentLinkerModalProps> = ({
                             onSelectStudent(student);
                             onClose();
                           }}
-                          className="bg-success hover:bg-success text-white text-xs h-8 px-3 rounded-xl gap-1 shadow-sm font-semibold"
+                          className="bg-success hover:bg-success text-foreground text-xs h-8 px-3 rounded-xl gap-1 shadow-sm font-semibold"
                         >
                           <span>Connect</span>
                           <ArrowRight className="w-3.5 h-3.5" />
@@ -207,7 +207,7 @@ export const PeerStudentLinkerModal: React.FC<PeerStudentLinkerModalProps> = ({
             variant="ghost"
             size="sm"
             onClick={onClose}
-            className="text-xs text-muted-foreground hover:text-white"
+            className="text-xs text-muted-foreground hover:text-foreground"
           >
             Close
           </Button>

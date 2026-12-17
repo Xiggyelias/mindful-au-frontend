@@ -43,7 +43,7 @@ export const PeerProfileAliasModal: React.FC<PeerProfileAliasModalProps> = ({
 
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
-      <DialogContent className="sm:max-w-[460px] bg-background border border-success/30 text-white shadow-2xl">
+      <DialogContent className="sm:max-w-[460px] bg-background border border-success/30 text-foreground shadow-2xl">
         <DialogHeader>
           <DialogTitle className="text-xl font-bold flex items-center gap-2 text-success">
             <Sparkles className="w-5 h-5 text-success" />
@@ -64,7 +64,7 @@ export const PeerProfileAliasModal: React.FC<PeerProfileAliasModalProps> = ({
                 value={name}
                 onChange={(e) => setName(e.target.value)}
                 placeholder="Enter your lounge display name"
-                className="pl-9 bg-card border-border text-white text-sm"
+                className="pl-9 bg-card border-border text-foreground text-sm"
               />
             </div>
             <p className="text-[11px] text-muted-foreground">
@@ -95,7 +95,7 @@ export const PeerProfileAliasModal: React.FC<PeerProfileAliasModalProps> = ({
                       {opt.id.startsWith("dino")?"": opt.id.startsWith("fox")?"": opt.id.startsWith("owl")?"":""}
                     </div>
                     <div>
-                      <p className="text-xs font-semibold text-white">{opt.label}</p>
+                      <p className="text-xs font-semibold text-foreground">{opt.label}</p>
                       <p className="text-[10px] text-muted-foreground">{opt.desc}</p>
                     </div>
                   </button>
@@ -106,12 +106,12 @@ export const PeerProfileAliasModal: React.FC<PeerProfileAliasModalProps> = ({
         </div>
 
         <DialogFooter className="gap-2 sm:gap-0">
-          <Button variant="ghost" onClick={onClose} className="text-muted-foreground hover:text-white">
+          <Button variant="ghost" onClick={onClose} className="text-muted-foreground hover:text-foreground">
             Cancel
           </Button>
           <Button
             onClick={handleSave}
-            className="bg-success hover:bg-success text-white font-semibold"
+            className="bg-success hover:bg-success text-foreground font-semibold"
           >
             Save & Enter Meadow
           </Button>

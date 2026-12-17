@@ -344,7 +344,7 @@ const StudentWellness = () => {
                         <div
                           className={`h-2 w-2 rounded-full ${
                             entry.risk_level === "high" || entry.risk_level === "critical"
-                              ? "bg-destructive shadow-[0_0_10px_rgba(239,68,68,0.5)]"
+                              ? "bg-destructive shadow-[0_0_10px_hsl(var(--destructive)/0.5)]"
                               : entry.risk_level === "medium"
                               ? "bg-warning"
                               : "bg-success"

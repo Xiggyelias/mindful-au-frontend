@@ -85,25 +85,25 @@ export const SpatialAudioControls: React.FC<SpatialAudioControlsProps> = ({
   const activeBars = Math.round(clampedLevel * 5);
 
   return (
-    <div className="w-full bg-background/85 backdrop-blur-2xl border border-success/20 rounded-2xl p-3.5 lg:p-4 shadow-[0_10px_35px_rgba(0,0,0,0.5)] flex flex-col gap-3.5 transition-all">
+    <div className="w-full bg-background/85 backdrop-blur-2xl border border-border rounded-2xl p-3.5 lg:p-4 shadow-[0_10px_35px_rgba(0,0,0,0.5)] flex flex-col gap-3.5 transition-all">
       {/* Top row: Quick thought bubble chat & floating emojis */}
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-success/10 pb-3">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border pb-3">
         {/* Chat input */}
         <form onSubmit={handleChatSubmit} className="flex-1 min-w-[260px] flex items-center gap-2">
           <div className="relative flex-1 flex items-center">
-            <MessageCircle className="absolute left-3 w-4 h-4 text-success/80 pointer-events-none" />
+            <MessageCircle className="absolute left-3 w-4 h-4 text-muted-foreground pointer-events-none" />
             <Input
               value={chatText}
               onChange={(e) => setChatText(e.target.value)}
               placeholder="Share a thought... (appears as speech bubble over your avatar)"
-              className="bg-card/90 border-border text-white placeholder:text-muted-foreground text-xs h-9 pl-9 pr-3 rounded-xl focus-visible:ring-success/40 focus-visible:border-success/60"
+              className="bg-card/90 border-border text-foreground placeholder:text-muted-foreground text-xs h-9 pl-9 pr-3 rounded-xl focus-visible:ring-primary/30 focus-visible:border-border"
             />
           </div>
           <Button
             type="submit"
             size="sm"
             variant="default"
-            className="h-9 px-4 bg-success hover:bg-success text-white text-xs font-semibold rounded-xl gap-1.5 shadow-md "
+            className="h-9 px-4 bg-primary hover:bg-primary/90 text-primary-foreground text-xs font-semibold rounded-xl gap-1.5 shadow-md"
           >
             <Send className="w-3.5 h-3.5" />
             <span>Send</span>
@@ -116,7 +116,7 @@ export const SpatialAudioControls: React.FC<SpatialAudioControlsProps> = ({
             <button
               key={emoji}
               onClick={() => onSendReaction(emoji)}
-              className="p-1 hover:scale-130 transition-transform active:scale-95 text-base hover:bg-success/20 rounded-lg"
+              className="p-1 hover:scale-130 transition-transform active:scale-95 text-base hover:bg-muted rounded-lg"
               title={`Express ${label} (${emoji})`}
             >
               {emoji}
@@ -130,20 +130,20 @@ export const SpatialAudioControls: React.FC<SpatialAudioControlsProps> = ({
         {/* Left: Audio Device Selector */}
         <div className="flex items-center gap-2 w-full sm:w-auto shrink-0">
           <div className="flex items-center gap-2 bg-card/90 border border-border hover:border-border px-3 py-1.5 rounded-xl text-xs text-muted-foreground max-w-[200px] lg:max-w-[220px] truncate shadow-sm transition-colors">
-            <Mic className="w-3.5 h-3.5 text-success shrink-0" />
+            <Mic className="w-3.5 h-3.5 text-foreground shrink-0" />
             <select
               value={selectedAudioDeviceId}
               onChange={(e) => onSelectAudioDevice(e.target.value)}
-              className="bg-transparent text-white border-none outline-none cursor-pointer truncate text-xs w-full font-medium"
+              className="bg-transparent text-foreground border-none outline-none cursor-pointer truncate text-xs w-full font-medium"
             >
               {audioInputDevices.length > 0 ? (
                 audioInputDevices.map((device, idx) => (
-                  <option key={device.deviceId || idx} value={device.deviceId} className="bg-card text-white">
+                  <option key={device.deviceId || idx} value={device.deviceId} className="bg-card text-foreground">
                     {device.label || `Microphone ${idx + 1}`}
                   </option>
                 ))
               ) : (
-                <option value="default" className="bg-card text-white">
+                <option value="default" className="bg-card text-foreground">
                   Default Microphone
                 </option>
               )}
@@ -158,8 +158,8 @@ export const SpatialAudioControls: React.FC<SpatialAudioControlsProps> = ({
             size="lg"
             className={`h-11 px-6 rounded-full font-bold transition-all shadow-xl flex items-center gap-2 text-sm shrink-0 ${
               isMicActive
-                ? "bg-gradient-to-r from-success to-success hover:from-success hover:to-success text-foreground ring-4 ring-success/30 shadow-[0_0_20px_rgba(52,211,153,0.4)]"
-                : "bg-gradient-to-r from-success via-success to-success hover:from-success hover:to-success text-white shadow-[0_0_15px_rgba(16,185,129,0.25)]"
+                ? "bg-destructive hover:bg-destructive/90 text-destructive-foreground ring-4 ring-destructive/25"
+                : "bg-primary hover:bg-primary/90 text-primary-foreground shadow-md"
             }`}
           >
             {isMicActive ? (
@@ -169,7 +169,7 @@ export const SpatialAudioControls: React.FC<SpatialAudioControlsProps> = ({
               </>
             ) : (
               <>
-                <MicOff className="w-4 h-4 text-success" />
+                <MicOff className="w-4 h-4 text-foreground" />
                 <span>Request to Talk</span>
               </>
             )}
@@ -186,8 +186,8 @@ export const SpatialAudioControls: React.FC<SpatialAudioControlsProps> = ({
                     className={`w-1.5 rounded-full transition-all duration-75 ${
                       barIdx < activeBars
                         ? barIdx === 4
-                          ? "h-3.5 bg-warning shadow-[0_0_6px_rgba(251,191,36,0.8)]"
-                          : "h-3 bg-success shadow-[0_0_6px_rgba(52,211,153,0.8)]"
+                          ? "h-3.5 bg-warning shadow-[0_0_6px_hsl(var(--warning)/0.8)]"
+                          : "h-3 bg-success shadow-[0_0_6px_hsl(var(--success)/0.8)]"
                         : "h-1.5 bg-muted"
                     }`}
                   />
@@ -209,14 +209,14 @@ export const SpatialAudioControls: React.FC<SpatialAudioControlsProps> = ({
             size="sm"
             className={`h-9 px-3 rounded-xl border text-xs gap-1.5 font-medium transition-all ${
               isAmbientPlaying
-                ? "border-success/60 bg-success/15 text-success shadow-[0_0_10px_rgba(52,211,153,0.2)]"
-                : "border-border bg-card/90 text-muted-foreground hover:text-white hover:border-border"
+                ? "border-border bg-muted text-foreground"
+                : "border-border bg-card/90 text-muted-foreground hover:text-foreground hover:border-border"
             }`}
             title="Toggle Meadow Zen Radio (Spatial Ambient Music)"
           >
             {isAmbientPlaying ? (
               <>
-                <Volume2 className="w-3.5 h-3.5 text-success animate-pulse" />
+                <Volume2 className="w-3.5 h-3.5 text-foreground animate-pulse" />
                 <span>Zen Radio On</span>
               </>
             ) : (
@@ -232,18 +232,18 @@ export const SpatialAudioControls: React.FC<SpatialAudioControlsProps> = ({
             onClick={onOpenProfileSettings}
             variant="outline"
             size="sm"
-            className="h-9 px-3 rounded-xl border-border bg-card/90 text-muted-foreground hover:text-white hover:border-border text-xs gap-1.5 font-medium"
+            className="h-9 px-3 rounded-xl border-border bg-card/90 text-muted-foreground hover:text-foreground hover:border-border text-xs gap-1.5 font-medium"
             title="Change your alias or character sprite"
           >
-            <Settings2 className="w-3.5 h-3.5 text-success" />
+            <Settings2 className="w-3.5 h-3.5 text-foreground" />
             <span className="hidden md:inline">Customize Avatar</span>
             <span className="md:hidden">Avatar</span>
           </Button>
 
           {/* Nearby Count Badge */}
-          <div className="px-2.5 py-1.5 rounded-xl bg-card/90 border border-success/30 text-[11px] text-muted-foreground flex items-center gap-1.5 shadow-sm whitespace-nowrap">
-            <span className="w-2 h-2 rounded-full bg-success animate-pulse" />
-            <span className="font-semibold text-success">{nearbyCount}</span>
+          <div className="px-2.5 py-1.5 rounded-xl bg-card/90 border border-border text-[11px] text-muted-foreground flex items-center gap-1.5 shadow-sm whitespace-nowrap">
+            <span className={`w-2 h-2 rounded-full ${nearbyCount > 0 ? "bg-success animate-pulse" : "bg-muted-foreground/40"}`} />
+            <span className={`font-semibold ${nearbyCount > 0 ? "text-success" : "text-muted-foreground"}`}>{nearbyCount}</span>
             <span className="text-muted-foreground">in range</span>
           </div>
         </div>

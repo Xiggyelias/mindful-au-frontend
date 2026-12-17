@@ -198,11 +198,7 @@ export function IncomingCallOverlay({
         "fixed inset-0 z-[200] flex flex-col items-center justify-between overflow-y-auto",
         "animate-in fade-in slide-in-from-bottom-4 duration-300 motion-reduce:animate-none",
         // Background
-        isAnonymous
-          ? "bg-gradient-to-b from-[#0e0714] via-[#1a0d2e] to-[#0e0714]"
-          : isVideo
-          ? "bg-gradient-to-b from-[#041f14] via-[#072e1b] to-[#041f14]"
-          : "bg-gradient-to-b from-[#04121f] via-[#071e2e] to-[#04121f]"
+        "bg-gradient-to-b from-[#0d1117] via-[#161b22] to-[#0d1117]"
       )}
       role="dialog"
       aria-modal="true"
@@ -285,7 +281,7 @@ export function IncomingCallOverlay({
             disabled={busy}
             onClick={() => onDecline(call)}
             className={cn(
-              "h-16 w-16 rounded-full border-0 shadow-[0_0_30px_rgba(239,68,68,0.4)] transition-transform active:scale-95",
+              "h-16 w-16 rounded-full border-0 shadow-[0_0_30px_hsl(var(--destructive)/0.45)] transition-transform active:scale-95",
               "bg-destructive hover:bg-destructive text-white"
             )}
             aria-label="Decline call"
@@ -303,7 +299,7 @@ export function IncomingCallOverlay({
             disabled={busy}
             onClick={() => onAccept(call)}
             className={cn(
-              "h-16 w-16 rounded-full border-0 shadow-[0_0_30px_rgba(34,197,94,0.4)] transition-transform active:scale-95",
+              "h-16 w-16 rounded-full border-0 shadow-[0_0_30px_hsl(var(--success)/0.45)] transition-transform active:scale-95",
               "bg-success hover:bg-success text-white"
             )}
             aria-label="Accept call"

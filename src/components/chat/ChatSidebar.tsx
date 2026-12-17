@@ -318,7 +318,7 @@ export const ChatSidebar: React.FC<ChatSidebarProps> = ({
           className={cn(
             "mt-3 flex items-center justify-between rounded-xl border p-2.5 shadow-sm transition-colors relative z-10",
             anonymousStartMode
-              ? "border-destructive-outline bg-background text-white shadow-[inset_0_0_0_1px_rgba(190,24,93,0.4)]"
+              ? "border-destructive-outline bg-background text-white shadow-[inset_0_0_0_1px_hsl(var(--primary)/0.4)]"
               : "border-success/80 bg-success/70"
           )}
         >
