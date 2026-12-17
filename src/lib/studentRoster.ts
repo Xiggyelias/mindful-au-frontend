@@ -59,6 +59,12 @@ export const buildStudentRosterRows = ({
     }
     const riskRaw = String(diagnostic.risk_level || "").toLowerCase();
     const normalizedRisk: "low" | "medium" | "high" =
+      // The backend models four bands; this roster deliberately shows three, folding
+      // 'critical' into 'high'. That is lossy but fail-safe: a critical student is shown in
+      // the most severe band this screen has, carries the alert icon, and is barred from
+      // peer-counsellor assignment exactly as a high-risk student is. Anything that needs the
+      // fourth band (daily report, analytics, escalations) reads risk_level from the API
+      // directly rather than from here.
       riskRaw === "high" || riskRaw === "critical"
         ? "high"
         : riskRaw === "medium"

@@ -54,7 +54,12 @@ self.onmessage = async (e: MessageEvent<Inbound>) => {
       }
       key = await crypto.subtle.importKey(
         "raw",
-        keyBytes,
+        // Copy into a plain ArrayBuffer: BufferSource rejects a possibly-shared buffer.
+        (() => {
+          const copy = new ArrayBuffer(keyBytes.byteLength);
+          new Uint8Array(copy).set(keyBytes);
+          return copy;
+        })(),
         { name: ALGO, length: 256 },
         false,
         ["decrypt"]

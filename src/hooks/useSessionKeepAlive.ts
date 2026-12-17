@@ -113,16 +113,20 @@ export const useSessionKeepAlive = ({
       }
 
       try {
-        const response = await api.touchSession(currentSessionKey, { timeout_ms: 5000 });
+        // touchSession returns the payload itself, not an axios response. Reading
+        // `response.data.ok` here was always undefined, so every successful keep-alive was
+        // treated as a failure: the success callback never ran, the backoff was never
+        // cleared, and onError fired on every tick with "Unknown error".
+        const result = await api.touchSession(currentSessionKey, { timeout_ms: 5000 });
 
-        if (response.data?.ok) {
+        if (result?.ok) {
           const touchedAt = Date.now();
           lastTouchTimeRef.current = touchedAt;
           lastTouchBySessionRef.current.set(currentSessionKey, touchedAt);
           backoffUntilBySessionRef.current.delete(currentSessionKey);
           onSuccessRef.current?.();
         } else {
-          onErrorRef.current?.(new Error(`Keep-alive failed: ${response.data?.message || 'Unknown error'}`));
+          onErrorRef.current?.(new Error(`Keep-alive failed: ${result?.message || 'Unknown error'}`));
         }
       } catch (error) {
         const message = error instanceof Error ? error.message : String(error);

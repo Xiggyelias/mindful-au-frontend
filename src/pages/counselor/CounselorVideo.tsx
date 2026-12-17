@@ -675,7 +675,10 @@ const CounselorVideo = () => {
     const sessionStillOpen = await finalizeEndedSession(sessionIdToEnd);
     if (!sessionStillOpen) {
       setLastEndedStudentName(
-        activeRow?.student?.name || (activeRow as any)?.student_name || "the student"
+        // `student.name` did not exist on this payload, so this always read "the student".
+        // resolveCounselorStudentDisplayName masks anonymous threads and knows the
+        // real field chain (profile.full_name first).
+        resolveCounselorStudentDisplayName(activeRow as never, "the student")
       );
       setLastEndedSessionId(sessionIdToEnd);
       setPostDebriefOpen(true);
@@ -1040,7 +1043,7 @@ const CounselorVideo = () => {
         if (sessionIdToEnd) {
           void finalizeEndedSession(sessionIdToEnd);
           setLastEndedStudentName(
-            activeSession?.student?.name || (activeSession as any)?.student_name || "the student"
+            resolveCounselorStudentDisplayName(activeSession as never, "the student")
           );
           setLastEndedSessionId(sessionIdToEnd);
           setPostDebriefOpen(true);

@@ -50,6 +50,13 @@ function urlBase64ToUint8Array(base64String: string): Uint8Array {
  * Subscribes this browser to web push and registers the subscription with the API.
  * Caller should ensure user is authenticated (`api` sends Bearer token).
  */
+/** A standalone ArrayBuffer copy, acceptable anywhere BufferSource is required. */
+const toArrayBuffer = (bytes: Uint8Array): ArrayBuffer => {
+  const copy = new ArrayBuffer(bytes.byteLength);
+  new Uint8Array(copy).set(bytes);
+  return copy;
+};
+
 export async function registerPushSubscriptionWithServer(): Promise<{ ok: boolean; reason?: string }> {
   if (typeof window === "undefined" || !("Notification" in window) || !("PushManager" in window)) {
     logWebPushDebug("abort", "unsupported");
@@ -98,7 +105,9 @@ export async function registerPushSubscriptionWithServer(): Promise<{ ok: boolea
   try {
     subscription = await registration.pushManager.subscribe({
       userVisibleOnly: true,
-      applicationServerKey: urlBase64ToUint8Array(vapid.publicKey),
+      // Copy into a plain ArrayBuffer: a Uint8Array can be backed by a SharedArrayBuffer,
+      // which BufferSource does not accept.
+      applicationServerKey: toArrayBuffer(urlBase64ToUint8Array(vapid.publicKey)),
     });
     logWebPushDebug("subscribed", subscription.endpoint?.slice(0, 48) + "…");
   } catch (err) {

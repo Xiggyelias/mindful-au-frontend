@@ -48,12 +48,12 @@ export const chatAvatarClass = (role?: string | null) => {
 };
 
 export const chatSenderDisplayName = (message: ChatMessage, fallback = "Participant") => {
-  const sender = message.sender as { name?: string } | undefined;
+  // There used to be a third fallback to `message.sender.name`. No message payload carries a
+  // `sender` relation, and a User has `profile.full_name` rather than `name`, so that branch
+  // could never produce a name. The backend fills sender_name_snapshot on save, so these two
+  // fields are the real sources.
   const name = String(
-    message.sender_display_name ||
-      message.sender_name_snapshot ||
-      sender?.name ||
-      fallback
+    message.sender_display_name || message.sender_name_snapshot || fallback
   ).trim();
 
   return name || fallback;

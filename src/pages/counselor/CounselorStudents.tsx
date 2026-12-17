@@ -1,4 +1,4 @@
-import { useState, useEffect, useMemo } from "react";
+import { useState, useEffect, useMemo, useCallback } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import {
   MessageSquare,
@@ -97,6 +97,9 @@ type RawPeerCounselor = {
   is_online?: boolean | null;
   last_seen_at?: string | null;
   profile?: { full_name?: string | null } | null;
+  /** Set by the API from profile.peer_available; drives availability and auto-select. */
+  is_available?: boolean | null;
+  active_cases_count?: number | null;
 };
 
 const getSessionStudentId = (session: RawApiSession) =>
@@ -138,7 +141,10 @@ const CounselorStudents = () => {
     sessionsData: RawApiSession[];
     chatSessionsData: RawApiSession[];
   }): StudentRow[] => {
-    const latestRiskByStudent = new Map<number, { riskLevel: string; timestamp: number }>();
+    const latestRiskByStudent = new Map<
+      number,
+      { riskLevel: StudentRow["riskLevel"]; timestamp: number }
+    >();
     diagnosticsData.forEach((diagnostic: any) => {
       const studentId = Number(diagnostic.student_id);
       if (!studentId) return;
@@ -151,7 +157,8 @@ const CounselorStudents = () => {
         return;
       }
       const riskRaw = String(diagnostic.risk_level || "").toLowerCase();
-      const normalizedRisk = (riskRaw === "critical" || riskRaw === "high" || riskRaw === "medium") ? riskRaw : "low";
+      const normalizedRisk: StudentRow["riskLevel"] =
+        riskRaw === "critical" || riskRaw === "high" || riskRaw === "medium" ? riskRaw : "low";
       latestRiskByStudent.set(studentId, {
         riskLevel: normalizedRisk,
         timestamp: diagnosticTimestamp,
@@ -516,8 +523,28 @@ const CounselorStudents = () => {
     }
   };
 
+  /**
+   * The peer counsellors who may be assigned to this student.
+   *
+   * Shared by the dropdown and by auto-select. It used to be computed inline inside the
+   * list's map callback, so handleAutoSelectPeer referenced a name that was not in its
+   * scope and threw a ReferenceError the moment anyone clicked auto-select.
+   */
+  const peerOptionsFor = useCallback(
+    (studentId: number | string) =>
+      peerCounselors.filter((peer: any) => {
+        const peerId = Number(peer?.id || 0);
+        return (
+          peerId > 0 &&
+          peerId !== Number(studentId) &&
+          peerId !== Number(user?.id || 0)
+        );
+      }),
+    [peerCounselors, user?.id]
+  );
+
   const handleAutoSelectPeer = (studentId: number) => {
-    const availablePeers = peerOptions.filter((p: any) => p?.is_available !== false);
+    const availablePeers = peerOptionsFor(studentId).filter((p: any) => p?.is_available !== false);
     if (availablePeers.length === 0) {
       toast.error("No peer counselors are currently available for assignment.");
       return;
@@ -842,10 +869,7 @@ const CounselorStudents = () => {
                       hasAssignedPeer &&
                       selectedPeerIdForStudent === Number(student.assignedPeerCounselorId);
                     const showPeerSection = student.riskLevel === "low" || hasAssignedPeer;
-                    const peerOptions = peerCounselors.filter((peer: any) => {
-                      const peerId = Number(peer?.id || 0);
-                      return peerId > 0 && peerId !== Number(student.id) && peerId !== Number(user?.id || 0);
-                    });
+                    const peerOptions = peerOptionsFor(student.id);
                     const selectedPeerObj = selectedPeerIdForStudent
                       ? peerCounselors.find((p: any) => Number(p.id) === selectedPeerIdForStudent)
                       : null;
@@ -1135,6 +1159,7 @@ const CounselorStudents = () => {
                     Risk Level
                   </div>
                   <p className={`text-lg font-semibold capitalize ${
+                    selectedStudentForProfile?.riskLevel === "critical" ||
                     selectedStudentForProfile?.riskLevel === "high"
                       ? "text-destructive"
                       : selectedStudentForProfile?.riskLevel === "medium"

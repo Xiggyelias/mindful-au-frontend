@@ -172,7 +172,9 @@ const AdminStudents = () => {
     const total = students.length;
     const active = students.filter((s) => s.accountStatus === "active").length;
     const pending = total - active;
-    const atRisk = students.filter((s) => s.riskLevel === "high" || s.riskLevel === "critical").length;
+    // 'critical' is already folded into 'high' by buildStudentRosterRows, so testing for it
+    // here matched nothing. See the note in studentRoster.ts.
+    const atRisk = students.filter((s) => s.riskLevel === "high").length;
     const peerAssigned = students.filter((s) => Number(s.assignedPeerCounselorId) > 0).length;
     return { total, active, pending, atRisk, peerAssigned };
   }, [students]);
@@ -486,8 +488,46 @@ const AdminStudents = () => {
     }
   };
 
+  /**
+   * The peer counsellors who may be assigned to this student.
+   *
+   * Shared by the dropdown and by auto-select so the two can never offer different lists.
+   * This used to be computed inline inside the table's map callback, which meant
+   * handleAutoSelectPeer referenced a name that did not exist in its scope and threw a
+   * ReferenceError the moment anyone clicked auto-select.
+   */
+  const supervisingCounselorIdFor = useCallback(
+    (studentId: number | string) =>
+      Number(
+        sessions.find(
+          (session: any) =>
+            Number(session.student_id) === Number(studentId) &&
+            session.session_type === "chat" &&
+            session.assigned_role !== "peer_counselor" &&
+            session.status !== "completed" &&
+            session.status !== "cancelled"
+        )?.counselor_id || 0
+      ),
+    [sessions]
+  );
+
+  const peerOptionsFor = useCallback(
+    (studentId: number | string) => {
+      const supervisingCounselorId = supervisingCounselorIdFor(studentId);
+      return peerCounselors.filter((peer: any) => {
+        const peerId = Number(peer?.id || 0);
+        return (
+          peerId > 0 &&
+          peerId !== Number(studentId) &&
+          (!supervisingCounselorId || peerId !== supervisingCounselorId)
+        );
+      });
+    },
+    [peerCounselors, supervisingCounselorIdFor]
+  );
+
   const handleAutoSelectPeer = (studentId: number) => {
-    const availablePeers = peerOptions.filter((p: any) => p?.is_available !== false);
+    const availablePeers = peerOptionsFor(studentId).filter((p: any) => p?.is_available !== false);
     if (availablePeers.length === 0) {
       toast.error("No peer counselors are currently available for assignment.");
       return;
@@ -871,16 +911,7 @@ const AdminStudents = () => {
                         const showPeerControls =
                           student.riskLevel === "low" || hasPeer;
                         const isHighlighted = highlightedStudentId === student.id;
-                        const supervisingCounselorId = Number(
-                          sessions.find(
-                            (session: any) =>
-                              Number(session.student_id) === Number(student.id) &&
-                              session.session_type === "chat" &&
-                              session.assigned_role !== "peer_counselor" &&
-                              session.status !== "completed" &&
-                              session.status !== "cancelled"
-                          )?.counselor_id || 0
-                        );
+                        const supervisingCounselorId = supervisingCounselorIdFor(student.id);
                         const currentCounselorId = Number(student.activeCounselorId || supervisingCounselorId || 0);
                         const selectedCounselorId = Number(
                           selectedCounselorByStudent[student.id] ??
@@ -890,14 +921,7 @@ const AdminStudents = () => {
                           const counselorId = Number(counselor?.id || 0);
                           return counselorId > 0 && counselorId !== Number(student.id);
                         });
-                        const peerOptions = peerCounselors.filter((peer: any) => {
-                          const peerId = Number(peer?.id || 0);
-                          return (
-                            peerId > 0 &&
-                            peerId !== Number(student.id) &&
-                            (!supervisingCounselorId || peerId !== supervisingCounselorId)
-                          );
-                        });
+                        const peerOptions = peerOptionsFor(student.id);
 
                         const initials = student.name
                           ? student.name
@@ -1038,7 +1062,9 @@ const AdminStudents = () => {
                                           `#${student.assignedPeerCounselorId}`}
                                       </span>
                                       {student.riskLevel !== "low" && (
-                                        <AlertTriangle className="h-3 w-3 text-amber-500 shrink-0" title="Risk elevated — review peer assignment" />
+                                        <span title="Risk elevated — review peer assignment" className="inline-flex shrink-0">
+                                        <AlertTriangle className="h-3 w-3 text-amber-500" aria-label="Risk elevated — review peer assignment" />
+                                      </span>
                                       )}
                                     </div>
                                   ) : (
