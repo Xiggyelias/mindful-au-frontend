@@ -1,9 +1,7 @@
 import { Link } from "react-router-dom";
 import { Phone, UserRound } from "lucide-react";
+import { Logo } from "@/components/Logo";
 import { ThemeToggle } from "@/components/ThemeToggle";
-import { resolveInstitutionName } from "@/lib/runtimeConfig";
-
-const INSTITUTION_NAME = resolveInstitutionName();
 
 interface LandingNavProps {
   crisisTel: string;
@@ -36,37 +34,9 @@ export const LandingNav = ({
       >
         <Link
           to="/"
-          className="flex min-w-0 shrink items-center gap-2.5 rounded-lg sm:gap-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/60"
+          className="flex min-w-0 shrink items-center rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/60"
         >
-          <span className="relative flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-[#e04856] to-[#9b1b30] shadow-[0_0_24px_-6px_rgba(232,84,96,0.85)] sm:h-10 sm:w-10">
-            <svg
-              viewBox="0 0 24 24"
-              fill="none"
-              className="h-5 w-5 text-white"
-              stroke="currentColor"
-              strokeWidth="1.65"
-              aria-hidden
-            >
-              <path
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                d="M12 3.5 2.5 8.2 12 13l9.5-4.8L12 3.5Z"
-              />
-              <path
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                d="M5.5 10.4v4.3c0 .6.3 1.1.9 1.4 1.4.8 3.4 1.6 5.6 1.6s4.2-.8 5.6-1.6c.6-.3.9-.8.9-1.4v-4.3"
-              />
-            </svg>
-          </span>
-          <span className="flex min-w-0 flex-col leading-none">
-            <span className="truncate font-display text-sm font-bold tracking-tight text-foreground dark:text-white sm:text-[1.05rem]">
-              AU COUNSELING
-            </span>
-            <span className="mt-1 hidden truncate text-[10px] font-medium uppercase tracking-[0.14em] text-muted-foreground dark:text-white/60 sm:block">
-              {INSTITUTION_NAME}
-            </span>
-          </span>
+          <Logo variant="full" size="md" />
         </Link>
 
         <div className="hidden flex-1 items-center justify-center gap-1 lg:flex">
