@@ -1,5 +1,12 @@
 import React, { useEffect, useRef, useState, useCallback, useMemo } from "react";
 import { AvatarStyle, FloatingReaction, LoungeParticipant } from "@/types/spatialLounge";
+import {
+  MEADOW_SPEAKER_POS,
+  SPATIAL_HEARING_RADIUS,
+  WORLD_HEIGHT,
+  WORLD_WIDTH,
+  clampToWorld,
+} from "@/lib/spatialWorld";
 import { Radio, Volume2, Sparkles, Heart, Footprints, Music, Sun, CloudRain } from "lucide-react";
 
 interface SpatialMeadowProps {
@@ -12,25 +19,27 @@ interface SpatialMeadowProps {
   onToggleSpeaker?: () => void;
   floatingReactions?: FloatingReaction[];
   isFullscreen?: boolean;
+  /**
+   * Live gain the audio graph applies at a given distance (0..1). Supplied by the lounge so
+   * the proximity label reports the real volume instead of a hardcoded "100%".
+   */
+  proximityGain?: (distance: number) => number;
 }
 
 export const SpatialMeadow: React.FC<SpatialMeadowProps> = ({
   participants,
   localParticipant,
   onMove,
-  maxHearableDistance = 160,
-  speakerPos = { x: 340, y: 190 },
+  maxHearableDistance = SPATIAL_HEARING_RADIUS,
+  speakerPos = MEADOW_SPEAKER_POS,
   isSpeakerPlaying = false,
   onToggleSpeaker,
   floatingReactions = [],
   isFullscreen = false,
+  proximityGain,
 }) => {
   const containerRef = useRef<HTMLDivElement>(null);
   const [clickIndicator, setClickIndicator] = useState<{ x: number; y: number } | null>(null);
-
-  // Field dimensions (responsive virtual meadow coordinates)
-  const WORLD_WIDTH = 1000;
-  const WORLD_HEIGHT = 650;
 
   // Handle keyboard movement (WASD or Arrow keys)
   useEffect(() => {
@@ -50,29 +59,30 @@ export const SpatialMeadow: React.FC<SpatialMeadowProps> = ({
       switch (e.key.toLowerCase()) {
         case "arrowup":
         case "w":
-          newY = Math.max(60, newY - step);
+          newY -= step;
           moved = true;
           break;
         case "arrowdown":
         case "s":
-          newY = Math.min(WORLD_HEIGHT - 60, newY + step);
+          newY += step;
           moved = true;
           break;
         case "arrowleft":
         case "a":
-          newX = Math.max(100, newX - step);
+          newX -= step;
           moved = true;
           break;
         case "arrowright":
         case "d":
-          newX = Math.min(WORLD_WIDTH - 100, newX + step);
+          newX += step;
           moved = true;
           break;
       }
 
       if (moved) {
         e.preventDefault();
-        onMove(newX, newY);
+        const clamped = clampToWorld(newX, newY);
+        onMove(clamped.x, clamped.y);
       }
     };
 
@@ -91,13 +101,12 @@ export const SpatialMeadow: React.FC<SpatialMeadowProps> = ({
       const scaleX = WORLD_WIDTH / rect.width;
       const scaleY = WORLD_HEIGHT / rect.height;
 
-      const targetX = Math.max(100, Math.min(WORLD_WIDTH - 100, clickX * scaleX));
-      const targetY = Math.max(60, Math.min(WORLD_HEIGHT - 60, clickY * scaleY));
+      const target = clampToWorld(clickX * scaleX, clickY * scaleY);
 
       setClickIndicator({ x: clickX, y: clickY });
       setTimeout(() => setClickIndicator(null), 800);
 
-      onMove(targetX, targetY);
+      onMove(target.x, target.y);
     },
     [onMove]
   );
@@ -704,6 +713,9 @@ export const SpatialMeadow: React.FC<SpatialMeadowProps> = ({
               if (inRange) {
                 const midX = (localParticipant.x + peer.x) / 2;
                 const midY = (localParticipant.y + peer.y) / 2;
+                const gainPct = proximityGain
+                  ? Math.round(proximityGain(dist) * 100)
+                  : Math.round(Math.max(0, 1 - dist / maxHearableDistance) * 100);
                 return (
                   <g key={`tether-${peer.id}`} className="transition-opacity duration-300">
                     {/* Soft Glow Tether Beam */}
@@ -750,7 +762,7 @@ export const SpatialMeadow: React.FC<SpatialMeadowProps> = ({
                         fontWeight="bold"
                         fontFamily="sans-serif"
                       >
-                        🌿 In Range (100%)
+                        {`\u{1F33F} In range \u00B7 ${gainPct}% volume`}
                       </text>
                     </g>
                   </g>

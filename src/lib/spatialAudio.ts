@@ -4,6 +4,33 @@
  * for proximity voice in the Peer Counselor & Student Spatial Lounge.
  */
 
+export type ChimeType = "mic-on" | "mic-off" | "join" | "leave" | "test";
+
+/**
+ * Proximity attenuation profile, expressed as fractions of the hearing radius.
+ *
+ * `FLOOR_GAIN` is deliberately non-zero: in a counselling meadow a partner must never
+ * become completely inaudible, or someone in distress could be speaking into silence.
+ * It is quiet enough that walking closer is clearly the thing that makes them audible.
+ */
+export const ATTENUATION = {
+  /** Within this fraction of the radius the partner is at full conversational volume. */
+  CLEAR_ZONE: 0.35,
+  /** Gain at exactly the edge of the hearing radius. */
+  EDGE_GAIN: 0.3,
+  /** Gain once beyond FADE_OUT_MULTIPLIER x radius — a faint, always-present presence. */
+  FLOOR_GAIN: 0.07,
+  /** Distance (as a multiple of the radius) at which FLOOR_GAIN is reached. */
+  FADE_OUT_MULTIPLIER: 2.5,
+  /** Horizontal offset (as a multiple of the radius) that maps to full left/right pan. */
+  PAN_SPAN: 1.2,
+} as const;
+
+/** Ambient "Zen Radio" tuning. */
+const AMBIENT_RANGE_MULTIPLIER = 2.2;
+const AMBIENT_MAX_GAIN = 0.32;
+const AMBIENT_ELEMENT_BASE_VOLUME = 0.35;
+
 export interface SpatialAudioTrackNode {
   sourceNode: MediaStreamAudioSourceNode;
   pannerNode: StereoPannerNode;
@@ -119,8 +146,56 @@ export class SpatialAudioManager {
   }
 
   /**
-   * Update relative 2D positions and smoothly recalculate volume & stereo pan
-   * Includes a minimum volume floor so partners never go dead silent across the meadow.
+   * Convert a separation distance (in meadow units) into a playback gain.
+   *
+   * Exposed so the UI can label a partner with the same number the audio graph is using,
+   * instead of asserting a flat "in range (100%)".
+   */
+  public gainForDistance(distance: number): number {
+    const r = this.maxDistance;
+    const clear = r * ATTENUATION.CLEAR_ZONE;
+
+    if (distance <= clear) {
+      return 1;
+    }
+
+    if (distance <= r) {
+      // Cosine ease from full volume at the clear zone to EDGE_GAIN at the radius.
+      const t = (distance - clear) / Math.max(1, r - clear);
+      const eased = (1 + Math.cos(Math.PI * t)) / 2; // 1 -> 0
+      return ATTENUATION.EDGE_GAIN + (1 - ATTENUATION.EDGE_GAIN) * eased;
+    }
+
+    const fadeEnd = r * ATTENUATION.FADE_OUT_MULTIPLIER;
+    if (distance >= fadeEnd) {
+      return ATTENUATION.FLOOR_GAIN;
+    }
+
+    // Beyond the radius: keep tapering towards the audibility floor rather than
+    // snapping to it, so crossing the boundary is never a hard cliff.
+    const t = (distance - r) / Math.max(1, fadeEnd - r);
+    const eased = (1 + Math.cos(Math.PI * t)) / 2; // 1 -> 0
+    return ATTENUATION.FLOOR_GAIN + (ATTENUATION.EDGE_GAIN - ATTENUATION.FLOOR_GAIN) * eased;
+  }
+
+  /** Stereo pan for a horizontal offset, damped at very close range. */
+  public panForOffset(dx: number, distance: number): number {
+    const span = this.maxDistance * ATTENUATION.PAN_SPAN;
+    const raw = Math.max(-1, Math.min(1, dx / span));
+    // Someone standing on top of you should read as centred, not hard-panned.
+    const closeness = Math.min(1, distance / (this.maxDistance * ATTENUATION.CLEAR_ZONE));
+    return raw * closeness;
+  }
+
+  public getMaxDistance(): number {
+    return this.maxDistance;
+  }
+
+  /**
+   * Update relative 2D positions and smoothly recalculate volume & stereo pan.
+   *
+   * Returns the live distance/gain so callers can drive the proximity HUD from the same
+   * numbers the audio graph is using.
    */
   public updateParticipantPosition(
     id: string,
@@ -134,32 +209,16 @@ export class SpatialAudioManager {
     const dy = targetY - myY;
     const distance = Math.hypot(dx, dy);
     const inRange = distance <= this.maxDistance;
+    const targetGain = this.gainForDistance(distance);
 
     if (!node || !this.audioCtx) {
-      return { distance, inRange, volume: 0 };
+      return { distance, inRange, volume: targetGain };
     }
 
     node.x = targetX;
     node.y = targetY;
 
-    // Minimum volume floor (0.22) guarantees you can ALWAYS hear your partner talking,
-    // and as you walk closer, volume increases smoothly up to 1.0 with stereo panning.
-    let targetGain = 0.22;
-    let targetPan = 0;
-
-    if (distance <= this.maxDistance) {
-      const fraction = Math.max(0, 1 - distance / this.maxDistance);
-      // Smooth interpolation: from 0.22 at max distance to 1.0 at distance 0
-      targetGain = 0.22 + 0.78 * Math.pow(fraction, 1.2);
-
-      // Stereo pan: -1 (far left) to +1 (far right) based on horizontal offset
-      const panRatio = Math.max(-1, Math.min(1, dx / (this.maxDistance * 0.7)));
-      targetPan = panRatio;
-    } else {
-      // Gentle distant whisper (0.15) outside hearing radius
-      targetGain = 0.15;
-      targetPan = Math.sign(dx) * 0.9;
-    }
+    const targetPan = this.panForOffset(dx, distance);
 
     const now = this.audioCtx.currentTime;
     node.gainNode.gain.setTargetAtTime(targetGain, now, 0.04);
@@ -171,7 +230,7 @@ export class SpatialAudioManager {
       if (this.audioCtx.state === "running") {
         node.audioElement.volume = 0.0001;
       } else {
-        node.audioElement.volume = Math.max(0.1, Math.min(1.0, targetGain));
+        node.audioElement.volume = Math.max(0.05, Math.min(1, targetGain));
       }
     }
 
@@ -226,7 +285,7 @@ export class SpatialAudioManager {
         loopback = document.createElement("audio");
         loopback.id = "spatial-mic-loopback";
         loopback.autoplay = true;
-        loopback.playsInline = true;
+        (loopback as HTMLAudioElement & { playsInline?: boolean }).playsInline = true;
         document.body.appendChild(loopback);
       }
       loopback.srcObject = stream;
@@ -268,9 +327,9 @@ export class SpatialAudioManager {
   }
 
   /**
-   * Play an audible acoustic confirmation chime (mic on, mic off, test tone)
+   * Play an audible acoustic confirmation chime (mic on/off, partner join/leave, test tone)
    */
-  public playChime(type: "mic-on" | "mic-off" | "test"): void {
+  public playChime(type: ChimeType): void {
     const ctx = this.ensureContext();
     const now = ctx.currentTime;
     const osc = ctx.createOscillator();
@@ -294,6 +353,22 @@ export class SpatialAudioManager {
       gain.gain.exponentialRampToValueAtTime(0.001, now + 0.3);
       osc.start(now);
       osc.stop(now + 0.31);
+    } else if (type === "join") {
+      osc.type = "sine";
+      osc.frequency.setValueAtTime(587.33, now);
+      osc.frequency.setValueAtTime(880, now + 0.1);
+      gain.gain.setValueAtTime(0.18, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.4);
+      osc.start(now);
+      osc.stop(now + 0.41);
+    } else if (type === "leave") {
+      osc.type = "sine";
+      osc.frequency.setValueAtTime(587.33, now);
+      osc.frequency.setValueAtTime(392, now + 0.12);
+      gain.gain.setValueAtTime(0.14, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.38);
+      osc.start(now);
+      osc.stop(now + 0.39);
     } else {
       osc.type = "triangle";
       osc.frequency.setValueAtTime(440, now);
@@ -355,7 +430,7 @@ export class SpatialAudioManager {
       audio.loop = true;
       audio.preload = "auto";
       audio.crossOrigin = "anonymous";
-      audio.volume = 0.35;
+      audio.volume = AMBIENT_ELEMENT_BASE_VOLUME;
 
       audio.onerror = (e) => {
         console.warn("[SpatialAudio] Zen radio beat loading error:", e);
@@ -411,20 +486,34 @@ export class SpatialAudioManager {
     }
   }
 
+  /**
+   * Move the gramophone. The meadow renders it from the same coordinates, so audio and
+   * artwork cannot drift apart.
+   */
+  public setSpeakerPosition(pos: { x: number; y: number }): void {
+    this.speakerPos = { ...pos };
+  }
+
+  public getSpeakerPosition(): { x: number; y: number } {
+    return { ...this.speakerPos };
+  }
+
   public updateAmbientPosition(myX: number, myY: number): void {
     const dx = this.speakerPos.x - myX;
     const dy = this.speakerPos.y - myY;
     const distance = Math.hypot(dx, dy);
 
+    // The radio carries further than a voice does, but still fades out: walking away from
+    // the gramophone is how you turn it down.
+    const audibleRange = this.maxDistance * AMBIENT_RANGE_MULTIPLIER;
+
     let targetGain = 0;
     let targetPan = 0;
 
-    // Smooth spatial attenuation: loudest when close to the gramophone (up to 0.32 max),
-    // smoothly tapering off as you walk around the meadow.
-    if (distance <= this.maxDistance * 1.3) {
-      const fraction = Math.max(0, 1 - distance / (this.maxDistance * 1.3));
-      targetGain = Math.pow(fraction, 1.5) * 0.32; // Gentle, relaxing background level
-      targetPan = Math.max(-1, Math.min(1, dx / (this.maxDistance * 0.8)));
+    if (distance <= audibleRange) {
+      const fraction = Math.max(0, 1 - distance / audibleRange);
+      targetGain = Math.pow(fraction, 1.5) * AMBIENT_MAX_GAIN;
+      targetPan = Math.max(-1, Math.min(1, dx / (audibleRange * 0.7)));
     }
 
     if (this.ambientGain && this.audioCtx && this.audioCtx.state === "running") {
@@ -433,9 +522,14 @@ export class SpatialAudioManager {
       if (this.ambientPanner) {
         this.ambientPanner.pan.setTargetAtTime(targetPan, now, 0.08);
       }
+      // Restore the element's base level — a previous suspended-context fallback may have
+      // written a spatial value onto it, which would then multiply with the graph gain.
+      if (this.ambientAudioElement && this.ambientAudioElement.volume !== AMBIENT_ELEMENT_BASE_VOLUME) {
+        this.ambientAudioElement.volume = AMBIENT_ELEMENT_BASE_VOLUME;
+      }
     } else if (this.ambientAudioElement) {
       // Fallback volume on direct audio element if Web Audio context is suspended
-      this.ambientAudioElement.volume = Math.max(0, Math.min(0.35, targetGain));
+      this.ambientAudioElement.volume = Math.max(0, Math.min(1, targetGain));
     }
   }
 

@@ -33,21 +33,35 @@ import { SpatialAudioControls } from "@/components/peer/SpatialAudioControls";
 import { PeerProfileAliasModal } from "@/components/peer/PeerProfileAliasModal";
 import { PeerStudentLinkerModal, AssignedStudentItem } from "@/components/peer/PeerStudentLinkerModal";
 import { SpatialAudioManager } from "@/lib/spatialAudio";
+import { MEADOW_SPEAKER_POS, SPATIAL_HEARING_RADIUS } from "@/lib/spatialWorld";
 import { AvatarStyle, FloatingReaction, LoungeChatMessage, LoungeParticipant } from "@/types/spatialLounge";
-import { Room, RoomEvent, RemoteTrack, Track } from "livekit-client";
+import { Room, RoomEvent, RemoteTrack, Track, LocalTrackPublication } from "livekit-client";
 import { supabase } from "@/integrations/supabase/client";
 import { getWebRtcIceServers } from "@/lib/videoCall";
 
-// Calibrated natural spatial hearing radius (in virtual meadow coordinates 1000 x 650)
-export const SPATIAL_HEARING_RADIUS = 160;
+// Re-exported for existing import sites; the value itself lives in @/lib/spatialWorld so the
+// renderer and the audio graph cannot drift apart.
+export { SPATIAL_HEARING_RADIUS };
+
+/** Position broadcasts are coalesced to this interval (key-repeat fires far faster). */
+const MOVE_BROADCAST_INTERVAL_MS = 60;
+
+/** Strip the role prefix LiveKit identities carry, so legacy ids still resolve. */
+const canonicalId = (value: string | number | null | undefined): string =>
+  String(value ?? "").replace(/^(peer_counselor|counselor|student|admin)-/, "");
 
 export const PeerSpatialLounge = () => {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const sessionId = searchParams.get("session_id");
-  const { user } = useAuth();
+  // `user` carries a `roles[]` array, never a flat `role` — reading `user.role` here always
+  // produced `undefined`, so every client in the lounge believed it was a student: assigned
+  // students were never fetched, both peers were "polite" in WebRTC negotiation (so offer
+  // glare was never resolved), and the counselor's lounge invitation was never cancelled on
+  // exit. `role` from useAuth() is the resolved, approved role.
+  const { user, role: authRole } = useAuth();
 
-  const isPeerCounselor = user?.role === "peer_counselor";
+  const isPeerCounselor = authRole === "peer_counselor";
 
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [isFullscreen, setIsFullscreen] = useState(false);
@@ -81,6 +95,12 @@ export const PeerSpatialLounge = () => {
   const audioManagerRef = useRef<SpatialAudioManager | null>(null);
   const livekitRoomRef = useRef<Room | null>(null);
   const localStreamRef = useRef<MediaStream | null>(null);
+  /** Audio publication currently on the LiveKit room, so unmuting never double-publishes. */
+  const livekitAudioPubRef = useRef<LocalTrackPublication | null>(null);
+  /** Last time a move was pushed onto the wire, plus any trailing move still owed. */
+  const lastMoveSentAtRef = useRef(0);
+  const pendingMoveRef = useRef<{ x: number; y: number } | null>(null);
+  const moveFlushTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   // Local user state
   const defaultName =
@@ -88,7 +108,8 @@ export const PeerSpatialLounge = () => {
     (user?.email ? user.email.split("@")[0] : isPeerCounselor ? "Peer Counselor" : "Student");
 
   const [localParticipant, setLocalParticipant] = useState<LoungeParticipant>({
-    id: `user-${user?.id ?? "guest"}`,
+    // Replaced by the server's canonical lounge identity as soon as the token arrives.
+    id: canonicalId(user?.id) || "guest",
     name: defaultName,
     role: isPeerCounselor ? "peer_counselor" : "student",
     avatar: isPeerCounselor ? "dino-blue" : "dino-green",
@@ -114,7 +135,8 @@ export const PeerSpatialLounge = () => {
 
   // Assigned Partner State - strictly 1-on-1, NO dummy mock bots
   const [partnerInfo, setPartnerInfo] = useState<{
-    id: number;
+    /** Canonical lounge identity (same id LiveKit and presence use), not the raw user id. */
+    id: string;
     name: string;
     role: string;
     avatar: string;
@@ -133,6 +155,57 @@ export const PeerSpatialLounge = () => {
   const remoteSenderIdRef = useRef<string | null>(null);
   const lastLeaveToastTimeRef = useRef<Record<string, number>>({});
   const lastJoinToastTimeRef = useRef<Record<string, number>>({});
+
+  /**
+   * Merge a remote participant into state under its canonical id.
+   *
+   * Every transport (LiveKit room events, LiveKit data channel, Supabase broadcast and
+   * Supabase presence) funnels through here, so one person can only ever occupy one avatar
+   * and one audio node no matter how many of those transports report them. Undefined fields
+   * never overwrite a value already known — a bare "they joined" event must not reset a
+   * partner who has already walked somewhere.
+   */
+  const upsertRemoteParticipant = useCallback(
+    (rawId: string, patch: Partial<LoungeParticipant> = {}) => {
+      const id = canonicalId(rawId);
+      if (!id || id === localParticipantRef.current.id) return;
+
+      remoteSenderIdRef.current = id;
+
+      setParticipants((prev) => {
+        const idx = prev.findIndex((p) => p.id === id);
+        const defined = Object.fromEntries(
+          Object.entries(patch).filter(([, v]) => v !== undefined)
+        ) as Partial<LoungeParticipant>;
+
+        if (idx >= 0) {
+          const next = [...prev];
+          next[idx] = { ...next[idx], ...defined, id, isLocal: false };
+          return next;
+        }
+
+        const fallbackRole = isPeerCounselor ? "student" : "peer_counselor";
+        return [
+          ...prev,
+          {
+            name: partnerInfoRef.current?.name || (isPeerCounselor ? "Student" : "Peer Counselor"),
+            role: fallbackRole,
+            avatar: (isPeerCounselor ? "dino-green" : "dino-blue") as AvatarStyle,
+            x: isPeerCounselor ? 600 : 400,
+            y: 320,
+            isTalking: false,
+            isMuted: true,
+            ...defined,
+            // `id` is set last: a payload may legitimately carry a raw (un-normalised) id and
+            // must never override the canonical one we keyed everything else under.
+            id,
+            isLocal: false,
+          } as LoungeParticipant,
+        ];
+      });
+    },
+    [isPeerCounselor]
+  );
 
   const [chatMessages, setChatMessages] = useState<LoungeChatMessage[]>([]);
   const conversationMessages = chatMessages.filter((m) => m.senderId !== "system");
@@ -312,6 +385,8 @@ export const PeerSpatialLounge = () => {
   // Initialize Spatial Audio Manager & enumerate devices
   useEffect(() => {
     const manager = new SpatialAudioManager(SPATIAL_HEARING_RADIUS);
+    // Keep the gramophone's audio position identical to where the meadow draws it.
+    manager.setSpeakerPosition(MEADOW_SPEAKER_POS);
     audioManagerRef.current = manager;
 
     // Unlock browser audio context on any user interaction
@@ -391,7 +466,10 @@ export const PeerSpatialLounge = () => {
 
         if (res?.user) {
           const verifiedUser = {
-            id: String(res.user.id),
+            // `identity` is the id the LiveKit room will use. Presence, broadcast moves and
+            // the audio-node keys must all agree with it or spatial attenuation silently
+            // stops working (position updates arrive under an id that has no audio node).
+            id: canonicalId(res.user.identity ?? res.user.id),
             name: res.user.name || localParticipantRef.current.name,
             role: res.user.role || localParticipantRef.current.role,
             avatar: (res.user.avatar as AvatarStyle) || localParticipantRef.current.avatar,
@@ -403,27 +481,28 @@ export const PeerSpatialLounge = () => {
             ...verifiedUser,
           }));
 
-          // Re-track presence on Supabase channel with verified session ID
+          // Re-track presence under the server's canonical identity, so the presence key and
+          // the LiveKit identity line up for both sides.
           if (supabaseChannelRef.current) {
-            void supabaseChannelRef.current.track({
+            const presencePayload = {
               ...verifiedUser,
-              isTalking: isMicActiveRef.current,
+              isTalking: false,
               isMuted: !isMicActiveRef.current,
-            });
-
+            };
+            void supabaseChannelRef.current.track(presencePayload);
             void supabaseChannelRef.current.send({
               type: "broadcast",
               event: "spatial-join",
-              payload: {
-                ...verifiedUser,
-                isTalking: isMicActiveRef.current,
-              },
+              payload: presencePayload,
             });
           }
         }
 
         if (res?.assigned_partner) {
-          setPartnerInfo(res.assigned_partner);
+          setPartnerInfo({
+            ...res.assigned_partner,
+            id: canonicalId(res.assigned_partner.identity ?? res.assigned_partner.id),
+          });
           const partnerAvatar = (res.assigned_partner.avatar || (isPeerCounselor ? "dino-green" : "dino-blue")) as AvatarStyle;
 
           setChatMessages((prev) => [
@@ -458,22 +537,7 @@ export const PeerSpatialLounge = () => {
             // Populate any existing remote participants already in the room
             if (room.remoteParticipants && room.remoteParticipants.size > 0) {
               room.remoteParticipants.forEach((p) => {
-                setParticipants((prev) => {
-                  if (prev.some((part) => part.id === p.identity)) return prev;
-                  return [
-                    ...prev,
-                    {
-                      id: p.identity,
-                      name: p.name || partnerInfoRef.current?.name || "Partner",
-                      role: isPeerCounselor ? "student" : "peer_counselor",
-                      avatar: (isPeerCounselor ? "dino-green" : "dino-blue") as AvatarStyle,
-                      x: isPeerCounselor ? 600 : 400,
-                      y: 320,
-                      isTalking: false,
-                      isMuted: false,
-                    },
-                  ];
-                });
+                upsertRemoteParticipant(canonicalId(p.identity), { name: p.name || undefined });
               });
             }
           });
@@ -483,57 +547,56 @@ export const PeerSpatialLounge = () => {
           });
 
           room.on(RoomEvent.ParticipantConnected, (p) => {
-            setParticipants((prev) => {
-              if (prev.some((part) => part.id === p.identity)) return prev;
-              return [
-                ...prev,
-                {
-                  id: p.identity,
-                  name: p.name || "Partner",
-                  role: isPeerCounselor ? "student" : "peer_counselor",
-                  avatar: (isPeerCounselor ? "dino-blue" : "dino-green") as AvatarStyle,
-                  x: isPeerCounselor ? 600 : 400,
-                  y: 320,
-                  isTalking: false,
-                  isMuted: false,
-                },
-              ];
-            });
-            toast.success(`🌿 ${p.name || "Your partner"} entered the Meadow!`);
+            const pid = canonicalId(p.identity);
+            upsertRemoteParticipant(pid, { name: p.name || undefined });
+            const now = Date.now();
+            if (now - (lastJoinToastTimeRef.current[pid] || 0) > 4000) {
+              lastJoinToastTimeRef.current[pid] = now;
+              toast.success(`🌿 ${p.name || "Your partner"} entered the Meadow!`, {
+                id: `join-${pid}`,
+              });
+            }
           });
 
           room.on(RoomEvent.ParticipantDisconnected, (p) => {
-            setParticipants((prev) => prev.filter((part) => part.id !== p.identity));
-            if (audioManagerRef.current) {
-              audioManagerRef.current.detachTrack(p.identity);
+            const pid = canonicalId(p.identity);
+            setParticipants((prev) => prev.filter((part) => part.id !== pid));
+            audioManagerRef.current?.detachTrack(pid);
+            const now = Date.now();
+            if (now - (lastLeaveToastTimeRef.current[pid] || 0) > 4000) {
+              lastLeaveToastTimeRef.current[pid] = now;
+              toast.info(`${p.name || "Partner"} left the Meadow.`, { id: `leave-${pid}` });
             }
-            toast.info(`${p.name || "Partner"} left the Meadow.`);
           });
 
           // Handle incoming audio tracks
-          room.on(RoomEvent.TrackSubscribed, (track: RemoteTrack, publication, participant) => {
-            if (track.kind === Track.Kind.Audio) {
-              const mediaStreamTrack = track.mediaStreamTrack;
-              if (mediaStreamTrack && audioManagerRef.current) {
-                const found = participants.find((p) => p.id === participant.identity);
-                const targetX = found?.x ?? 550;
-                const targetY = found?.y ?? 320;
+          room.on(RoomEvent.TrackSubscribed, (track: RemoteTrack, _publication, participant) => {
+            if (track.kind !== Track.Kind.Audio) return;
+            const mediaStreamTrack = track.mediaStreamTrack;
+            if (!mediaStreamTrack || !audioManagerRef.current) return;
 
-                audioManagerRef.current.attachTrack(
-                  participant.identity,
-                  mediaStreamTrack,
-                  targetX,
-                  targetY,
-                  localParticipant.x,
-                  localParticipant.y
-                );
-              }
-            }
+            // Read live state from refs: this callback outlives the effect closure, so the
+            // snapshot it captured would pin every partner to their spawn coordinates.
+            const pid = canonicalId(participant.identity);
+            const me = localParticipantRef.current;
+            const found = participantsRef.current.find((p) => p.id === pid);
+            const targetX = found?.x ?? (isPeerCounselor ? 600 : 400);
+            const targetY = found?.y ?? 320;
+
+            audioManagerRef.current.attachTrack(
+              pid,
+              mediaStreamTrack,
+              targetX,
+              targetY,
+              me.x,
+              me.y,
+              track as unknown as { attach?: (el: HTMLMediaElement) => HTMLMediaElement }
+            );
           });
 
-          room.on(RoomEvent.TrackUnsubscribed, (track: RemoteTrack, publication, participant) => {
-            if (track.kind === Track.Kind.Audio && audioManagerRef.current) {
-              audioManagerRef.current.detachTrack(participant.identity);
+          room.on(RoomEvent.TrackUnsubscribed, (track: RemoteTrack, _publication, participant) => {
+            if (track.kind === Track.Kind.Audio) {
+              audioManagerRef.current?.detachTrack(canonicalId(participant.identity));
             }
           });
 
@@ -543,41 +606,26 @@ export const PeerSpatialLounge = () => {
               const text = new TextDecoder().decode(payload);
               const data = JSON.parse(text);
 
+              const pid = canonicalId(participant.identity);
+
               if (data.type === "move") {
-                setParticipants((prev) => {
-                  const idx = prev.findIndex((p) => p.id === participant.identity);
-                  if (idx >= 0) {
-                    const next = [...prev];
-                    next[idx] = { ...next[idx], x: data.x, y: data.y, isTalking: Boolean(data.talking) };
-                    return next;
-                  } else {
-                    return [
-                      ...prev,
-                      {
-                        id: participant.identity,
-                        name: data.name || participant.name || "Partner",
-                        role: data.role || (isPeerCounselor ? "student" : "peer_counselor"),
-                        avatar: data.avatar || (isPeerCounselor ? "dino-green" : "dino-blue"),
-                        x: data.x,
-                        y: data.y,
-                        isTalking: Boolean(data.talking),
-                        isMuted: !data.talking,
-                      },
-                    ];
-                  }
+                if (typeof data.x !== "number" || typeof data.y !== "number") return;
+                upsertRemoteParticipant(pid, {
+                  name: data.name || participant.name || undefined,
+                  role: data.role,
+                  avatar: data.avatar,
+                  x: data.x,
+                  y: data.y,
+                  isTalking: Boolean(data.isTalking ?? data.talking),
+                  isMuted: Boolean(data.isMuted ?? !(data.isTalking ?? data.talking)),
                 });
 
-                audioManagerRef.current?.updateParticipantPosition(
-                  participant.identity,
-                  data.x,
-                  data.y,
-                  localParticipant.x,
-                  localParticipant.y
-                );
+                const me = localParticipantRef.current;
+                audioManagerRef.current?.updateParticipantPosition(pid, data.x, data.y, me.x, me.y);
               } else if (data.type === "chat") {
-                handleReceiveChatMessage(participant.identity, data.name, data.text);
+                handlersRef.current.handleReceiveChatMessage(pid, data.name, data.text);
               } else if (data.type === "reaction") {
-                handleReceiveReaction(participant.identity, data.emoji);
+                handlersRef.current.handleReceiveReaction(pid, data.emoji);
               }
             } catch (err) {
               console.warn("Failed to parse data message:", err);
@@ -840,6 +888,42 @@ export const PeerSpatialLounge = () => {
     });
   }, []);
 
+  /** Canonical ids of everyone currently connected to the LiveKit room. */
+  const livekitIdentities = useCallback((): string[] => {
+    const room = livekitRoomRef.current;
+    if (!room || room.state !== "connected") return [];
+    return Array.from(room.remoteParticipants.values()).map((p) => canonicalId(p.identity));
+  }, []);
+
+  const isIdentityInLivekitRoom = useCallback(
+    (id: string) => livekitIdentities().includes(canonicalId(id)),
+    [livekitIdentities]
+  );
+
+  /**
+   * The wire format for "where I am and whether I'm speaking".
+   *
+   * `isTalking` is voice activity (from the mic analyser), NOT "the mic is unmuted" — the
+   * two were conflated before, so simply walking around with an open mic lit you up as
+   * talking on your partner's screen. `isMuted` carries the mic state separately.
+   */
+  const buildMovePayload = useCallback(
+    (override?: Partial<Pick<LoungeParticipant, "x" | "y" | "isTalking">>) => {
+      const me = localParticipantRef.current;
+      return {
+        id: me.id,
+        x: override?.x ?? me.x,
+        y: override?.y ?? me.y,
+        name: me.name,
+        role: me.role,
+        avatar: me.avatar,
+        isTalking: override?.isTalking ?? me.isTalking,
+        isMuted: !isMicActiveRef.current,
+      };
+    },
+    []
+  );
+
   // Stable handlers ref so the Supabase Realtime channel never re-subscribes or drops
   const handlersRef = useRef({
     handleRemoteOffer,
@@ -904,23 +988,16 @@ export const PeerSpatialLounge = () => {
 
     channel
       .on("broadcast", { event: "spatial-join" }, ({ payload }) => {
-        if (!payload || payload.id === localParticipantRef.current.id) return;
-        remoteSenderIdRef.current = payload.id;
-        setParticipants((prev) => {
-          const idx = prev.findIndex((p) => p.id === payload.id);
-          if (idx >= 0) {
-            const next = [...prev];
-            next[idx] = { ...next[idx], ...payload, isLocal: false };
-            return next;
-          }
-          return [...prev, { ...payload, isLocal: false }];
-        });
+        const pid = canonicalId(payload?.id);
+        if (!pid || pid === localParticipantRef.current.id) return;
+        upsertRemoteParticipant(pid, payload);
 
         const now = Date.now();
-        if (now - (lastJoinToastTimeRef.current[payload.id] || 0) > 4000) {
-          lastJoinToastTimeRef.current[payload.id] = now;
+        if (now - (lastJoinToastTimeRef.current[pid] || 0) > 4000) {
+          lastJoinToastTimeRef.current[pid] = now;
+          audioManagerRef.current?.playChime("join");
           toast.success(`🌿 ${payload.name || "Partner"} entered the Meadow!`, {
-            id: `join-${payload.id}`,
+            id: `join-${pid}`,
           });
         }
 
@@ -928,184 +1005,157 @@ export const PeerSpatialLounge = () => {
         void channel.send({
           type: "broadcast",
           event: "spatial-move",
-          payload: {
-            id: localParticipantRef.current.id,
-            x: localParticipantRef.current.x,
-            y: localParticipantRef.current.y,
-            name: localParticipantRef.current.name,
-            role: localParticipantRef.current.role,
-            avatar: localParticipantRef.current.avatar,
-            isTalking: isMicActiveRef.current,
-          },
+          payload: buildMovePayload(),
         });
       })
       .on("broadcast", { event: "spatial-leave" }, ({ payload }) => {
-        if (!payload || !payload.id || payload.id === localParticipantRef.current.id) return;
-        setParticipants((prev) => prev.filter((p) => p.id !== payload.id));
-        if (audioManagerRef.current) {
-          audioManagerRef.current.detachTrack(payload.id);
-        }
+        const pid = canonicalId(payload?.id);
+        if (!pid || pid === localParticipantRef.current.id) return;
+        setParticipants((prev) => prev.filter((p) => p.id !== pid));
+        audioManagerRef.current?.detachTrack(pid);
         const now = Date.now();
-        if (now - (lastLeaveToastTimeRef.current[payload.id] || 0) > 4000) {
-          lastLeaveToastTimeRef.current[payload.id] = now;
+        if (now - (lastLeaveToastTimeRef.current[pid] || 0) > 4000) {
+          lastLeaveToastTimeRef.current[pid] = now;
+          audioManagerRef.current?.playChime("leave");
           toast.info(`👋 ${payload.name || "Partner"} left the Meadow.`, {
-            id: `leave-${payload.id}`,
+            id: `leave-${pid}`,
           });
         }
       })
       .on("broadcast", { event: "spatial-move" }, ({ payload }) => {
-        if (!payload || payload.id === localParticipantRef.current.id) return;
-        remoteSenderIdRef.current = payload.id;
-        setParticipants((prev) => {
-          const idx = prev.findIndex((p) => p.id === payload.id);
-          if (idx >= 0) {
-            const next = [...prev];
-            next[idx] = { ...next[idx], ...payload, isLocal: false };
-            return next;
-          }
-          return [...prev, { ...payload, isLocal: false }];
-        });
+        const pid = canonicalId(payload?.id);
+        if (!pid || pid === localParticipantRef.current.id) return;
+        upsertRemoteParticipant(pid, payload);
 
-        audioManagerRef.current?.updateParticipantPosition(
-          payload.id,
-          payload.x,
-          payload.y,
-          localParticipantRef.current.x,
-          localParticipantRef.current.y
-        );
+        if (typeof payload.x === "number" && typeof payload.y === "number") {
+          const me = localParticipantRef.current;
+          audioManagerRef.current?.updateParticipantPosition(pid, payload.x, payload.y, me.x, me.y);
+        }
       })
       .on("presence", { event: "join" }, ({ key, newPresences }) => {
         if (!Array.isArray(newPresences)) return;
-        const myId = String(localParticipantRef.current.id);
-        const myName = localParticipantRef.current.name;
 
         newPresences.forEach((p: any) => {
-          const pid = String(p.id || key || p.key);
-          if (!pid || pid === myId) return;
-          if (p.name && p.name === myName && p.role === localParticipantRef.current.role) return;
+          const pid = canonicalId(p.id || key || p.key);
+          if (!pid || pid === localParticipantRef.current.id) return;
 
-          remoteSenderIdRef.current = pid;
-          setParticipants((prev) => {
-            const idx = prev.findIndex((item) => item.id === pid);
-            const participantData: LoungeParticipant = {
-              id: pid,
-              name: p.name || partnerInfoRef.current?.name || (isPeerCounselor ? "Student" : "Peer Counselor"),
-              role: p.role || (isPeerCounselor ? "student" : "peer_counselor"),
-              avatar: (p.avatar || (isPeerCounselor ? "dino-green" : "dino-blue")) as AvatarStyle,
-              x: typeof p.x === "number" ? p.x : (isPeerCounselor ? 600 : 400),
-              y: typeof p.y === "number" ? p.y : 320,
-              isTalking: Boolean(p.isTalking),
-              isMuted: Boolean(p.isMuted),
-              isLocal: false,
-            };
-
-            if (idx >= 0) {
-              const next = [...prev];
-              next[idx] = { ...next[idx], ...participantData };
-              return next;
-            }
-            return [...prev, participantData];
+          upsertRemoteParticipant(pid, {
+            name: p.name,
+            role: p.role,
+            avatar: p.avatar,
+            x: typeof p.x === "number" ? p.x : undefined,
+            y: typeof p.y === "number" ? p.y : undefined,
+            isTalking: typeof p.isTalking === "boolean" ? p.isTalking : undefined,
+            isMuted: typeof p.isMuted === "boolean" ? p.isMuted : undefined,
           });
 
           const now = Date.now();
           if (now - (lastJoinToastTimeRef.current[pid] || 0) > 4000) {
             lastJoinToastTimeRef.current[pid] = now;
-            toast.success(`🌿 ${p.name || partnerInfoRef.current?.name || "Partner"} entered the Meadow!`, {
-              id: `join-${pid}`,
-            });
+            audioManagerRef.current?.playChime("join");
+            toast.success(
+              `🌿 ${p.name || partnerInfoRef.current?.name || "Partner"} entered the Meadow!`,
+              { id: `join-${pid}` }
+            );
           }
 
           // Reply back with our current position immediately so newcomer sees us
           void channel.send({
             type: "broadcast",
             event: "spatial-move",
-            payload: {
-              id: localParticipantRef.current.id,
-              x: localParticipantRef.current.x,
-              y: localParticipantRef.current.y,
-              name: localParticipantRef.current.name,
-              role: localParticipantRef.current.role,
-              avatar: localParticipantRef.current.avatar,
-              isTalking: isMicActiveRef.current,
-            },
+            payload: buildMovePayload(),
           });
         });
       })
       .on("presence", { event: "leave" }, ({ key, leftPresences }) => {
-        const leftId = key || (leftPresences && leftPresences[0]?.id);
-        if (leftId && leftId !== localParticipantRef.current.id) {
-          setParticipants((prev) => prev.filter((p) => p.id !== leftId));
-          if (audioManagerRef.current) {
-            audioManagerRef.current.detachTrack(leftId);
-          }
-          const now = Date.now();
-          if (now - (lastLeaveToastTimeRef.current[leftId] || 0) > 4000) {
-            lastLeaveToastTimeRef.current[leftId] = now;
-            toast.info("Partner is no longer in the Meadow.", {
-              id: `leave-${leftId}`,
-            });
-          }
+        const leftId = canonicalId(key || (leftPresences && leftPresences[0]?.id));
+        if (!leftId || leftId === localParticipantRef.current.id) return;
+
+        // A presence drop is not authoritative while the same person is still in the
+        // LiveKit room — Realtime and LiveKit reconnect independently.
+        if (isIdentityInLivekitRoom(leftId)) return;
+
+        setParticipants((prev) => prev.filter((p) => p.id !== leftId));
+        audioManagerRef.current?.detachTrack(leftId);
+        const now = Date.now();
+        if (now - (lastLeaveToastTimeRef.current[leftId] || 0) > 4000) {
+          lastLeaveToastTimeRef.current[leftId] = now;
+          toast.info("Partner is no longer in the Meadow.", { id: `leave-${leftId}` });
         }
       })
       .on("presence", { event: "sync" }, () => {
-        const state = channel.presenceState();
-        const myId = String(localParticipantRef.current.id);
-        const myName = localParticipantRef.current.name;
-        const activeRemoteMap = new Map<string, any>();
-        const activeRemoteIds = new Set<string>();
+        const state = channel.presenceState<any>();
+        const myId = localParticipantRef.current.id;
+        const presenceById = new Map<string, any>();
 
-        Object.entries(state).forEach(([key, presences]: [string, any]) => {
+        Object.entries(state).forEach(([key, presences]) => {
           if (!Array.isArray(presences)) return;
           presences.forEach((p: any) => {
-            const pid = String(p.id || key);
-            // Ignore own presence
-            if (pid === myId) return;
-            if (p.name && p.name === myName && p.role === localParticipantRef.current.role) return;
-
-            activeRemoteIds.add(pid);
-            if (!activeRemoteMap.has(pid)) {
-              activeRemoteMap.set(pid, p);
+            const pid = canonicalId(p.id || key);
+            if (!pid || pid === myId) return;
+            if (!presenceById.has(pid)) {
+              presenceById.set(pid, p);
             }
           });
         });
 
+        // Presence is only ONE of the two transports. Anyone currently in the LiveKit room
+        // is still present even if Realtime has not seen them, so the union of both decides
+        // who stays — reconciling against presence alone used to drop LiveKit participants
+        // and detach their audio on every sync tick.
+        const liveIds = new Set<string>([
+          ...presenceById.keys(),
+          ...livekitIdentities(),
+        ]);
+
         setParticipants((prev) => {
           const map = new Map<string, LoungeParticipant>();
 
-          // Keep existing remote participants if still active
           prev.forEach((p) => {
-            if (activeRemoteIds.has(p.id)) {
+            if (liveIds.has(p.id)) {
               map.set(p.id, p);
             } else {
               audioManagerRef.current?.detachTrack(p.id);
             }
           });
 
-          // Add newly discovered remote participants from presence state
-          activeRemoteMap.forEach((p, pid) => {
-            if (!map.has(pid)) {
-              remoteSenderIdRef.current = pid;
-              const newParticipant: LoungeParticipant = {
-                id: pid,
-                name: p.name || partnerInfoRef.current?.name || (isPeerCounselor ? "Student" : "Peer Counselor"),
-                role: p.role || (isPeerCounselor ? "student" : "peer_counselor"),
-                avatar: (p.avatar || (isPeerCounselor ? "dino-green" : "dino-blue")) as AvatarStyle,
-                x: typeof p.x === "number" ? p.x : (isPeerCounselor ? 600 : 400),
-                y: typeof p.y === "number" ? p.y : 320,
-                isTalking: Boolean(p.isTalking),
-                isMuted: Boolean(p.isMuted),
-                isLocal: false,
-              };
-              map.set(pid, newParticipant);
+          presenceById.forEach((p, pid) => {
+            const existing = map.get(pid);
+            const merged: LoungeParticipant = {
+              id: pid,
+              name:
+                p.name ||
+                existing?.name ||
+                partnerInfoRef.current?.name ||
+                (isPeerCounselor ? "Student" : "Peer Counselor"),
+              role: p.role || existing?.role || (isPeerCounselor ? "student" : "peer_counselor"),
+              avatar: (p.avatar ||
+                existing?.avatar ||
+                (isPeerCounselor ? "dino-green" : "dino-blue")) as AvatarStyle,
+              x: typeof p.x === "number" ? p.x : existing?.x ?? (isPeerCounselor ? 600 : 400),
+              y: typeof p.y === "number" ? p.y : existing?.y ?? 320,
+              isTalking:
+                typeof p.isTalking === "boolean" ? p.isTalking : Boolean(existing?.isTalking),
+              isMuted: typeof p.isMuted === "boolean" ? p.isMuted : existing?.isMuted ?? true,
+              speechText: existing?.speechText,
+              isLocal: false,
+            };
+            map.set(pid, merged);
 
+            if (!existing) {
+              remoteSenderIdRef.current = pid;
               const now = Date.now();
               if (now - (lastJoinToastTimeRef.current[pid] || 0) > 4000) {
                 lastJoinToastTimeRef.current[pid] = now;
-                toast.success(`🌿 ${newParticipant.name} entered the Meadow!`, {
-                  id: `join-${pid}`,
-                });
+                toast.success(`🌿 ${merged.name} entered the Meadow!`, { id: `join-${pid}` });
               }
             }
+          });
+
+          // Re-seat the audio graph against our own position after reconciling.
+          const me = localParticipantRef.current;
+          map.forEach((p) => {
+            audioManagerRef.current?.updateParticipantPosition(p.id, p.x, p.y, me.x, me.y);
           });
 
           return Array.from(map.values());
@@ -1133,27 +1183,11 @@ export const PeerSpatialLounge = () => {
       })
       .subscribe((status) => {
         if (status === "SUBSCRIBED") {
-          void channel.track({
-            id: localParticipantRef.current.id,
-            name: localParticipantRef.current.name,
-            role: localParticipantRef.current.role,
-            avatar: localParticipantRef.current.avatar,
-            x: localParticipantRef.current.x,
-            y: localParticipantRef.current.y,
-          });
-
+          void channel.track(buildMovePayload());
           void channel.send({
             type: "broadcast",
             event: "spatial-join",
-            payload: {
-              id: localParticipantRef.current.id,
-              name: localParticipantRef.current.name,
-              role: localParticipantRef.current.role,
-              avatar: localParticipantRef.current.avatar,
-              x: localParticipantRef.current.x,
-              y: localParticipantRef.current.y,
-              isTalking: isMicActiveRef.current,
-            },
+            payload: buildMovePayload(),
           });
         }
       });
@@ -1174,60 +1208,93 @@ export const PeerSpatialLounge = () => {
     };
   }, [sessionId]);
 
-  // Broadcast local movements to Supabase and LiveKit
-  const handleLocalMove = useCallback(
-    (newX: number, newY: number) => {
-      setLocalParticipant((prev) => ({ ...prev, x: newX, y: newY }));
-
-      // Update spatial audio nodes for all remote participants
-      if (audioManagerRef.current) {
-        audioManagerRef.current.updateAmbientPosition(newX, newY);
-        participantsRef.current.forEach((peer) => {
-          audioManagerRef.current?.updateParticipantPosition(
-            peer.id,
-            peer.x,
-            peer.y,
-            newX,
-            newY
-          );
-        });
-      }
-
-      const currentLocal = localParticipantRef.current;
-      const currentTalking = isMicActiveRef.current;
-      const movePayload = {
-        id: currentLocal.id,
-        x: newX,
-        y: newY,
-        name: currentLocal.name,
-        role: currentLocal.role,
-        avatar: currentLocal.avatar,
-        isTalking: currentTalking,
-      };
+  /** Push the current position/voice state onto both transports. */
+  const publishPresenceState = useCallback(
+    (override?: Partial<Pick<LoungeParticipant, "x" | "y" | "isTalking">>) => {
+      const payload = buildMovePayload(override);
 
       if (supabaseChannelRef.current) {
         void supabaseChannelRef.current.send({
           type: "broadcast",
           event: "spatial-move",
-          payload: movePayload,
+          payload,
         });
+        // Keep presence state current too, so a partner joining later reads the right
+        // position from presenceState() instead of our spawn point.
+        void supabaseChannelRef.current.track(payload);
       }
 
-      // Publish move data to LiveKit room if active
       if (livekitRoomRef.current?.state === "connected") {
         try {
-          const payload = JSON.stringify({
-            type: "move",
-            ...movePayload,
-            talking: currentTalking,
-          });
           void livekitRoomRef.current.localParticipant.publishData(
-            new TextEncoder().encode(payload),
+            new TextEncoder().encode(JSON.stringify({ type: "move", ...payload })),
             { reliable: true }
           );
         } catch (err) {
           console.warn("Publish move error:", err);
         }
+      }
+    },
+    [buildMovePayload]
+  );
+
+  const publishPresenceStateRef = useRef(publishPresenceState);
+  useEffect(() => {
+    publishPresenceStateRef.current = publishPresenceState;
+  }, [publishPresenceState]);
+
+  // Broadcast local movements to Supabase and LiveKit.
+  //
+  // Local audio and rendering update on every frame, but the wire is coalesced: held
+  // arrow keys fire key-repeat events far faster than 60ms, and an unthrottled
+  // publishData/send per event floods the data channel and the Realtime socket. A trailing
+  // flush guarantees the final resting position is always delivered.
+  const handleLocalMove = useCallback(
+    (newX: number, newY: number) => {
+      setLocalParticipant((prev) => ({ ...prev, x: newX, y: newY }));
+      // Keep the ref hot so audio math and outgoing payloads never lag a frame behind.
+      localParticipantRef.current = { ...localParticipantRef.current, x: newX, y: newY };
+
+      // Update spatial audio nodes for all remote participants
+      if (audioManagerRef.current) {
+        audioManagerRef.current.updateAmbientPosition(newX, newY);
+        participantsRef.current.forEach((peer) => {
+          audioManagerRef.current?.updateParticipantPosition(peer.id, peer.x, peer.y, newX, newY);
+        });
+      }
+
+      const now = Date.now();
+      const elapsed = now - lastMoveSentAtRef.current;
+
+      if (elapsed >= MOVE_BROADCAST_INTERVAL_MS) {
+        lastMoveSentAtRef.current = now;
+        pendingMoveRef.current = null;
+        publishPresenceStateRef.current({ x: newX, y: newY });
+        return;
+      }
+
+      pendingMoveRef.current = { x: newX, y: newY };
+      if (moveFlushTimerRef.current === null) {
+        moveFlushTimerRef.current = setTimeout(() => {
+          moveFlushTimerRef.current = null;
+          const pending = pendingMoveRef.current;
+          pendingMoveRef.current = null;
+          if (pending) {
+            lastMoveSentAtRef.current = Date.now();
+            publishPresenceStateRef.current(pending);
+          }
+        }, MOVE_BROADCAST_INTERVAL_MS - elapsed);
+      }
+    },
+    []
+  );
+
+  // Flush any owed move on unmount so a partner never sees us frozen mid-step.
+  useEffect(
+    () => () => {
+      if (moveFlushTimerRef.current !== null) {
+        clearTimeout(moveFlushTimerRef.current);
+        moveFlushTimerRef.current = null;
       }
     },
     []
@@ -1241,6 +1308,15 @@ export const PeerSpatialLounge = () => {
       if (localStreamRef.current) {
         localStreamRef.current.getAudioTracks().forEach((track) => (track.enabled = false));
       }
+      // Also mute at the LiveKit publication level, so the SFU stops forwarding instead of
+      // relaying a silent stream to every subscriber.
+      if (livekitAudioPubRef.current) {
+        try {
+          void livekitAudioPubRef.current.mute();
+        } catch (err) {
+          console.warn("LiveKit mute error:", err);
+        }
+      }
       if (micAnalyserAnimationRef.current) {
         cancelAnimationFrame(micAnalyserAnimationRef.current);
         micAnalyserAnimationRef.current = null;
@@ -1248,12 +1324,15 @@ export const PeerSpatialLounge = () => {
 
       setMicLevel(0);
       setIsMicActive(false);
+      isMicActiveRef.current = false;
       audioManagerRef.current?.playChime("mic-off");
-      setLocalParticipant((prev) => {
-        const next = { ...prev, isTalking: false, isMuted: true };
-        sendSignal("spatial-move", next);
-        return next;
-      });
+      localParticipantRef.current = {
+        ...localParticipantRef.current,
+        isTalking: false,
+        isMuted: true,
+      };
+      setLocalParticipant((prev) => ({ ...prev, isTalking: false, isMuted: true }));
+      publishPresenceState({ isTalking: false });
       toast.info("Microphone muted.");
     } else {
       try {
@@ -1281,9 +1360,32 @@ export const PeerSpatialLounge = () => {
           pc.addTrack(audioTrack, stream);
         }
 
-        // 2. Hook up to LiveKit if connected
+        // 2. Hook up to LiveKit if connected. Re-publishing on every unmute stacks a new
+        //    audio publication per toggle, so reuse the existing one where possible.
         if (livekitRoomRef.current?.state === "connected" && audioTrack) {
-          await livekitRoomRef.current.localParticipant.publishTrack(audioTrack);
+          const existingPub = livekitAudioPubRef.current;
+          if (existingPub?.track) {
+            try {
+              await (existingPub.track as unknown as {
+                replaceTrack: (t: MediaStreamTrack) => Promise<void>;
+              }).replaceTrack(audioTrack);
+              await existingPub.unmute();
+            } catch (err) {
+              console.warn("LiveKit track replace failed, republishing:", err);
+              try {
+                await livekitRoomRef.current.localParticipant.unpublishTrack(
+                  existingPub.track as never
+                );
+              } catch {
+                // Already gone.
+              }
+              livekitAudioPubRef.current =
+                (await livekitRoomRef.current.localParticipant.publishTrack(audioTrack)) ?? null;
+            }
+          } else {
+            livekitAudioPubRef.current =
+              (await livekitRoomRef.current.localParticipant.publishTrack(audioTrack)) ?? null;
+          }
         }
 
         // 3. Audible confirmation chime
@@ -1317,13 +1419,16 @@ export const PeerSpatialLounge = () => {
 
             if (isSpeaking !== currentSpeakingState) {
               currentSpeakingState = isSpeaking;
-              setLocalParticipant((prev) => {
-                if (prev.isTalking !== isSpeaking) {
-                  sendSignal("spatial-move", { ...prev, isTalking: isSpeaking });
-                  return { ...prev, isTalking: isSpeaking };
-                }
-                return prev;
-              });
+              localParticipantRef.current = {
+                ...localParticipantRef.current,
+                isTalking: isSpeaking,
+              };
+              setLocalParticipant((prev) =>
+                prev.isTalking === isSpeaking ? prev : { ...prev, isTalking: isSpeaking }
+              );
+              // Voice-activity flips go out on both transports, not just the Supabase
+              // signalling channel — a LiveKit-only partner never saw the talking ring.
+              publishPresenceStateRef.current({ isTalking: isSpeaking });
             }
 
             micAnalyserAnimationRef.current = requestAnimationFrame(volumeLoop);
@@ -1332,11 +1437,14 @@ export const PeerSpatialLounge = () => {
         }
 
         setIsMicActive(true);
-        setLocalParticipant((prev) => {
-          const next = { ...prev, isTalking: false, isMuted: false };
-          sendSignal("spatial-move", next);
-          return next;
-        });
+        isMicActiveRef.current = true;
+        localParticipantRef.current = {
+          ...localParticipantRef.current,
+          isTalking: false,
+          isMuted: false,
+        };
+        setLocalParticipant((prev) => ({ ...prev, isTalking: false, isMuted: false }));
+        publishPresenceState({ isTalking: false });
 
         toast.success("Audio active! Walk near your partner in the meadow to hear each other in 3D.");
       } catch (err: unknown) {
@@ -1369,7 +1477,15 @@ export const PeerSpatialLounge = () => {
           }
         }
         if (livekitRoomRef.current?.state === "connected" && newTrack) {
-          await livekitRoomRef.current.localParticipant.publishTrack(newTrack);
+          const existingPub = livekitAudioPubRef.current;
+          if (existingPub?.track) {
+            await (existingPub.track as unknown as {
+              replaceTrack: (t: MediaStreamTrack) => Promise<void>;
+            }).replaceTrack(newTrack);
+          } else {
+            livekitAudioPubRef.current =
+              (await livekitRoomRef.current.localParticipant.publishTrack(newTrack)) ?? null;
+          }
         }
 
         toast.success("Microphone updated!");
@@ -1381,12 +1497,22 @@ export const PeerSpatialLounge = () => {
 
   // Toggle Ambient Radio
   const handleToggleAmbient = () => {
-    if (audioManagerRef.current) {
-      const active = audioManagerRef.current.toggleAmbientSpeaker(localParticipant.x, localParticipant.y);
-      setIsAmbientPlaying(active);
-      toast(active ? "Zen Meadow Radio turned on 🎵" : "Zen Meadow Radio turned off");
-    }
+    const manager = audioManagerRef.current;
+    if (!manager) return;
+    const me = localParticipantRef.current;
+    const active = manager.toggleAmbientSpeaker(me.x, me.y);
+    setIsAmbientPlaying(active);
+    toast(active ? "Zen Meadow Radio turned on 🎵" : "Zen Meadow Radio turned off");
   };
+
+  /**
+   * Volume the audio graph is applying at a given separation, so the meadow's proximity
+   * label reports the real figure rather than asserting a flat 100%.
+   */
+  const proximityGain = useCallback(
+    (distance: number) => audioManagerRef.current?.gainForDistance(distance) ?? 0,
+    []
+  );
 
   // Send Chat message
   const handleSendChatMessage = useCallback((text: string) => {
@@ -1743,6 +1869,8 @@ export const PeerSpatialLounge = () => {
             localParticipant={localParticipant}
             onMove={handleLocalMove}
             maxHearableDistance={SPATIAL_HEARING_RADIUS}
+            speakerPos={MEADOW_SPEAKER_POS}
+            proximityGain={proximityGain}
             isSpeakerPlaying={isAmbientPlaying}
             onToggleSpeaker={handleToggleAmbient}
             floatingReactions={floatingReactions}
@@ -1799,11 +1927,13 @@ export const PeerSpatialLounge = () => {
 
   return (
     <div className={`min-h-screen bg-slate-950 text-slate-100 ${isFullscreen ? "p-0" : ""}`}>
-      {/* Sidebar rendered only for peer counselor when not fullscreen */}
-      {!isFullscreen && isPeerCounselor && (
+      {/* Sidebar, with the navigation that matches the viewer's own portal. Students reach
+          this page too (via the meadow invitation), so they must not be handed the peer
+          counselor's menu. */}
+      {!isFullscreen && (
         <DashboardSidebar
-          items={peerCounselorNavItems}
-          userType="peer"
+          items={isPeerCounselor ? peerCounselorNavItems : studentNavItems}
+          userType={isPeerCounselor ? "peer" : "student"}
           userName={localParticipant.name}
           isOpen={sidebarOpen}
           onClose={() => setSidebarOpen(false)}
@@ -2034,6 +2164,8 @@ export const PeerSpatialLounge = () => {
               localParticipant={localParticipant}
               onMove={handleLocalMove}
               maxHearableDistance={SPATIAL_HEARING_RADIUS}
+              speakerPos={MEADOW_SPEAKER_POS}
+              proximityGain={proximityGain}
               isSpeakerPlaying={isAmbientPlaying}
               onToggleSpeaker={handleToggleAmbient}
               floatingReactions={floatingReactions}
