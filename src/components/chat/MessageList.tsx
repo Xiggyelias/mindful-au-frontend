@@ -146,7 +146,7 @@ const MessageBubble = React.memo(
       if (isDeletedMessage) {
         return (
           <p className="text-xs italic text-muted-foreground/80 flex items-center gap-1.5 select-none py-0.5">
-            <span className="text-[12px] opacity-75">🚫</span> This message was deleted.
+            <span className="text-[12px] opacity-75"></span> This message was deleted.
           </p>
         );
       }
@@ -163,7 +163,7 @@ const MessageBubble = React.memo(
               <div className="pt-1">
                 <a
                   href={loungeUrl}
-                  className="inline-flex items-center gap-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-xs px-3.5 py-1.5 shadow-sm transition-all"
+                  className="inline-flex items-center gap-2 rounded-xl bg-success hover:bg-success text-white font-semibold text-xs px-3.5 py-1.5 shadow-sm transition-all"
                 >
                   <Radio className="w-3.5 h-3.5 animate-pulse" />
                   <span>Join Spatial Lounge</span>
@@ -213,7 +213,7 @@ const MessageBubble = React.memo(
           {/* Show delete for plain text messages on hover.
               Only the SENDER can delete their own messages (isMe guard).
               Attachment messages (voice/file/image) get their own delete button
-              wired through ChatAttachmentView → VoiceMemoPlayer / image overlay. */}
+              wired through ChatAttachmentView VoiceMemoPlayer / image overlay. */}
           {!messageIsAttachmentFirst(msg) && !isDeletedMessage && msg.id > 0 && isMe && (
             <Button
               variant="ghost"
@@ -279,7 +279,7 @@ const MessageBubble = React.memo(
                   msg.delivery_status === "failed"
                     ? "text-destructive"
                     : msg.seen_at || msg.delivery_status === "read"
-                    ? "text-sky-500"
+                    ? "text-info"
                     : "text-muted-foreground/60"
                 )}
                 aria-label={deliveryLabel(msg)}
@@ -514,7 +514,7 @@ export const MessageList: React.FC<MessageListProps> = ({
         <div className="space-y-4 animate-pulse">
           {Array.from({ length: 6 }, (_, idx) => (
             <div key={idx} className={cn("flex", idx % 2 === 0 ? "justify-start" : "justify-end")}>
-              <div className={cn("h-14 rounded-3xl bg-slate-200/80", idx % 2 === 0 ? "w-2/3" : "w-1/2")} />
+              <div className={cn("h-14 rounded-3xl bg-muted/80", idx % 2 === 0 ? "w-2/3" : "w-1/2")} />
             </div>
           ))}
         </div>
@@ -548,15 +548,15 @@ export const MessageList: React.FC<MessageListProps> = ({
   if (messages.length === 0) {
     return (
       <div className="relative flex-1 overflow-hidden p-8">
-        <div className="pointer-events-none absolute -left-16 top-16 h-48 w-48 rounded-full bg-emerald-300/20 blur-3xl" />
-        <div className="pointer-events-none absolute bottom-8 right-10 h-56 w-56 rounded-full bg-sky-300/20 blur-3xl" />
+        <div className="pointer-events-none absolute -left-16 top-16 h-48 w-48 rounded-full bg-success/20 blur-3xl" />
+        <div className="pointer-events-none absolute bottom-8 right-10 h-56 w-56 rounded-full bg-info/20 blur-3xl" />
         <div className="relative mx-auto flex h-full max-w-lg items-center justify-center">
-          <div className="w-full rounded-[2rem] border border-slate-200/70 bg-white/75 p-8 text-center shadow-xl backdrop-blur-sm dark:bg-slate-900/55">
-          <div className="mx-auto mb-4 inline-flex rounded-[1.75rem] border border-emerald-200/70 bg-emerald-100/80 p-5 shadow-sm">
-            <Shield className="h-10 w-10 text-emerald-700 animate-pulse" />
+          <div className="w-full rounded-[2rem] border border-border/70 bg-white/75 p-8 text-center shadow-xl backdrop-blur-sm">
+          <div className="mx-auto mb-4 inline-flex rounded-[1.75rem] border border-success/70 bg-success/80 p-5 shadow-sm">
+            <Shield className="h-10 w-10 text-success animate-pulse" />
           </div>
           <div className="space-y-2">
-            <h3 className="text-2xl font-display font-bold tracking-tight text-slate-900 dark:text-slate-50">Start a Safe Conversation</h3>
+            <h3 className="text-2xl font-display font-bold tracking-tight text-foreground">Start a Safe Conversation</h3>
             <p className="text-sm leading-relaxed text-muted-foreground">
               Select a student conversation to begin. This private channel is designed for calm, supportive, secure communication.
             </p>
@@ -629,8 +629,8 @@ export const MessageList: React.FC<MessageListProps> = ({
           ) : (
             /* Security & privacy assurance badge at conversation start */
             <div className="mx-auto flex max-w-md items-center justify-center my-3 px-2 select-none">
-              <div className="flex items-center gap-2 rounded-xl bg-amber-500/10 border border-amber-500/20 px-3.5 py-2 text-center text-[11px] leading-relaxed text-amber-800 dark:text-amber-300 shadow-xs">
-                <Lock className="h-3.5 w-3.5 shrink-0 text-amber-600 dark:text-amber-400" />
+              <div className="flex items-center gap-2 rounded-xl bg-warning/10 border border-warning/20 px-3.5 py-2 text-center text-[11px] leading-relaxed text-warning shadow-xs">
+                <Lock className="h-3.5 w-3.5 shrink-0 text-warning" />
                 <span>Consultation is protected with encrypted transport & WebRTC DTLS-SRTP. Clinical notes are encrypted at rest.</span>
               </div>
             </div>
@@ -674,9 +674,9 @@ export const MessageList: React.FC<MessageListProps> = ({
           {isPeerTyping && (
             <div className="flex items-center gap-3 pb-4 animate-in fade-in slide-in-from-left-2 duration-500 motion-reduce:animate-none">
               <div className="flex gap-1.5 rounded-2xl rounded-tl-sm border border-border/50 bg-secondary/35 px-4 py-3 shadow-sm flex items-center justify-center">
-                <span className="h-2 w-2 rounded-full bg-rose-600/70 dark:bg-rose-400/80 animate-bounce" style={{ animationDelay: "0ms" }} />
-                <span className="h-2 w-2 rounded-full bg-rose-600/70 dark:bg-rose-400/80 animate-bounce" style={{ animationDelay: "150ms" }} />
-                <span className="h-2 w-2 rounded-full bg-rose-600/70 dark:bg-rose-400/80 animate-bounce" style={{ animationDelay: "300ms" }} />
+                <span className="h-2 w-2 rounded-full bg-destructive/70 animate-bounce" style={{ animationDelay: "0ms" }} />
+                <span className="h-2 w-2 rounded-full bg-destructive/70 animate-bounce" style={{ animationDelay: "150ms" }} />
+                <span className="h-2 w-2 rounded-full bg-destructive/70 animate-bounce" style={{ animationDelay: "300ms" }} />
               </div>
               <span className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground/60">
                 {typingLabel}
@@ -738,8 +738,8 @@ export const MessageList: React.FC<MessageListProps> = ({
               ) : null}
               {/* Security & privacy assurance badge at conversation start */}
               <div className="mx-auto flex max-w-md items-center justify-center my-3 px-2 select-none">
-                <div className="flex items-center gap-2 rounded-xl bg-amber-500/10 border border-amber-500/20 px-3.5 py-2 text-center text-[11px] leading-relaxed text-amber-800 dark:text-amber-300 shadow-xs">
-                  <Lock className="h-3.5 w-3.5 shrink-0 text-amber-600 dark:text-amber-400" />
+                <div className="flex items-center gap-2 rounded-xl bg-warning/10 border border-warning/20 px-3.5 py-2 text-center text-[11px] leading-relaxed text-warning shadow-xs">
+                  <Lock className="h-3.5 w-3.5 shrink-0 text-warning" />
                   <span>Consultation is protected with encrypted transport & WebRTC DTLS-SRTP. Clinical notes are encrypted at rest.</span>
                 </div>
               </div>
@@ -750,9 +750,9 @@ export const MessageList: React.FC<MessageListProps> = ({
               {isPeerTyping && (
                 <div className="flex items-center gap-3 px-4 lg:px-6 animate-in fade-in slide-in-from-left-2 duration-500 motion-reduce:animate-none">
                   <div className="flex gap-1.5 rounded-2xl rounded-tl-sm border border-border/50 bg-secondary/35 px-4 py-3 shadow-sm flex items-center justify-center">
-                    <span className="h-2 w-2 rounded-full bg-rose-600/70 dark:bg-rose-400/80 animate-bounce" style={{ animationDelay: "0ms" }} />
-                    <span className="h-2 w-2 rounded-full bg-rose-600/70 dark:bg-rose-400/80 animate-bounce" style={{ animationDelay: "150ms" }} />
-                    <span className="h-2 w-2 rounded-full bg-rose-600/70 dark:bg-rose-400/80 animate-bounce" style={{ animationDelay: "300ms" }} />
+                    <span className="h-2 w-2 rounded-full bg-destructive/70 animate-bounce" style={{ animationDelay: "0ms" }} />
+                    <span className="h-2 w-2 rounded-full bg-destructive/70 animate-bounce" style={{ animationDelay: "150ms" }} />
+                    <span className="h-2 w-2 rounded-full bg-destructive/70 animate-bounce" style={{ animationDelay: "300ms" }} />
                   </div>
                   <span className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground/60">
                     {typingLabel}

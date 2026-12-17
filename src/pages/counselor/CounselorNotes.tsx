@@ -356,19 +356,19 @@ const CounselorNotes = () => {
             </Card>
             <Card variant="glass" className="border-border/40">
               <CardContent className="pt-5">
-                <p className="text-2xl font-bold text-teal-600 dark:text-teal-400">{noteStats.walkIns}</p>
+                <p className="text-2xl font-bold text-success">{noteStats.walkIns}</p>
                 <p className="text-xs uppercase tracking-wider text-muted-foreground">Walk-in / Physical</p>
               </CardContent>
             </Card>
             <Card variant="glass" className="border-border/40">
               <CardContent className="pt-5">
-                <p className="text-2xl font-bold text-emerald-600">{noteStats.withNotes}</p>
+                <p className="text-2xl font-bold text-success">{noteStats.withNotes}</p>
                 <p className="text-xs uppercase tracking-wider text-muted-foreground">With note</p>
               </CardContent>
             </Card>
             <Card variant="glass" className="border-border/40">
               <CardContent className="pt-5">
-                <p className="text-2xl font-bold text-amber-600">{noteStats.withoutNotes}</p>
+                <p className="text-2xl font-bold text-warning">{noteStats.withoutNotes}</p>
                 <p className="text-xs uppercase tracking-wider text-muted-foreground">Needs note</p>
               </CardContent>
             </Card>
@@ -565,15 +565,15 @@ const CounselorNotes = () => {
                             </div>
                             <div className="flex items-center gap-1 shrink-0">
                               {row.sessionType === "in_person" || row.sessionType === "physical" ? (
-                                <Building className="h-3 w-3 text-teal-600 dark:text-teal-400" />
+                                <Building className="h-3 w-3 text-success" />
                               ) : row.sessionType === "emergency" ? (
                                 <ShieldAlert className="h-3 w-3 text-destructive" />
                               ) : row.sessionType === "video" ? (
-                                <Video className="h-3 w-3 text-purple-500" />
+                                <Video className="h-3 w-3 text-muted-foreground" />
                               ) : row.sessionType === "voice" ? (
-                                <Mic className="h-3 w-3 text-amber-500" />
+                                <Mic className="h-3 w-3 text-warning" />
                               ) : (
-                                <MessageSquare className="h-3 w-3 text-blue-500" />
+                                <MessageSquare className="h-3 w-3 text-info" />
                               )}
                               <span className="capitalize">
                                 {row.sessionType === "in_person" || row.sessionType === "physical"
@@ -589,8 +589,8 @@ const CounselorNotes = () => {
                                 row.riskLevel === "critical"
                                   ? "bg-destructive/20 text-destructive border-destructive/20"
                                   : row.riskLevel === "high"
-                                    ? "bg-orange-500/20 text-orange-500 border-orange-500/20"
-                                    : "bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border-emerald-500/20"
+                                    ? "bg-warning/20 text-warning border-warning/20"
+                                    : "bg-success/15 text-success border-success/20"
                               )}
                             >
                               Risk: {row.riskLevel || "low"}
@@ -598,7 +598,7 @@ const CounselorNotes = () => {
                             {(row.sessionType === "in_person" || row.sessionType === "physical") && (
                               <Badge
                                 variant="outline"
-                                className="text-[9px] px-1.5 py-0 border-teal-500/30 text-teal-700 dark:text-teal-300 bg-teal-500/10 uppercase"
+                                className="text-[9px] px-1.5 py-0 border-success/30 text-success bg-success/10 uppercase"
                               >
                                 In-Person
                               </Badge>
@@ -665,7 +665,7 @@ const CounselorNotes = () => {
                           className={cn(
                             "uppercase text-[10px] flex items-center gap-1",
                             (selectedSession.sessionType === "in_person" || selectedSession.sessionType === "physical") &&
-                              "bg-teal-500/10 text-teal-700 dark:text-teal-300 border-teal-500/30 font-semibold"
+                              "bg-success/10 text-success border-success/30 font-semibold"
                           )}
                         >
                           {(selectedSession.sessionType === "in_person" || selectedSession.sessionType === "physical") && (
@@ -682,8 +682,8 @@ const CounselorNotes = () => {
                             selectedSession.riskLevel === "critical"
                               ? "border-destructive/40 text-destructive"
                               : selectedSession.riskLevel === "high"
-                                ? "border-orange-500/40 text-orange-500"
-                                : "border-emerald-500/40 text-emerald-600 dark:text-emerald-400"
+                                ? "border-warning/40 text-warning"
+                                : "border-success/40 text-success"
                           )}
                         >
                           {selectedSession.riskLevel} risk
@@ -740,7 +740,7 @@ const CounselorNotes = () => {
                           <span className={cn(
                             "font-normal",
                             noteText.length > 5000 ? "text-destructive font-semibold" :
-                            noteText.length > 4500 ? "text-amber-600" :
+                            noteText.length > 4500 ? "text-warning" :
                             "text-muted-foreground"
                           )}>
                             {noteText.length} / 5000

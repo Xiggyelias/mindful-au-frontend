@@ -66,7 +66,7 @@ export function PushNotificationPrompt() {
       const result = await registerPushSubscriptionWithServer();
       if (result.ok) {
         toast.success("Notifications enabled", {
-          className: "border border-red-900/40 bg-zinc-950 text-zinc-50",
+          className: "border border-destructive/40 bg-background text-foreground",
         });
         setOpen(false);
         dismissPushPrompt();
@@ -77,7 +77,7 @@ export function PushNotificationPrompt() {
       } else if (result.reason === "permission_denied") {
         toast.message("Notifications blocked", {
           description: "You can enable them later in your browser settings.",
-          className: "border border-zinc-700 bg-zinc-950 text-zinc-100",
+          className: "border border-border bg-background text-foreground",
         });
         dismissPushPrompt();
         setOpen(false);
@@ -115,18 +115,18 @@ export function PushNotificationPrompt() {
     <AlertDialog open={open} onOpenChange={setOpen}>
       <AlertDialogContent
         className={cn(
-          "max-w-md gap-5 border-red-900/45 bg-zinc-950 p-0 text-zinc-50 shadow-2xl shadow-red-950/25",
+          "max-w-md gap-5 border-destructive/45 bg-background p-0 text-foreground shadow-2xl",
           "data-[state=open]:animate-in data-[state=closed]:animate-out"
         )}
       >
-        <div className="h-1 w-full rounded-t-lg bg-gradient-to-r from-red-700 via-red-600 to-red-700" />
+        <div className="h-1 w-full rounded-t-lg bg-gradient-to-r from-destructive via-destructive to-destructive" />
         <div className="px-6 pb-2 pt-1">
           <AlertDialogHeader className="space-y-3 text-left">
             <div className="flex items-start gap-3">
               <div
                 className={cn(
                   "flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl",
-                  "border border-red-500/35 bg-red-600/15 text-red-400"
+                  "border border-destructive/35 bg-destructive/15 text-destructive"
                 )}
               >
                 <Bell className="h-5 w-5" aria-hidden />
@@ -135,24 +135,24 @@ export function PushNotificationPrompt() {
                 <AlertDialogTitle className="font-display text-lg font-bold tracking-tight text-white">
                   Stay in the loop
                 </AlertDialogTitle>
-                <p className="text-xs font-semibold uppercase tracking-[0.18em] text-red-400/90">
+                <p className="text-xs font-semibold uppercase tracking-[0.18em] text-destructive/90">
                   Secure alerts
                 </p>
               </div>
             </div>
-            <AlertDialogDescription className="text-left text-sm leading-relaxed text-zinc-400">
+            <AlertDialogDescription className="text-left text-sm leading-relaxed text-muted-foreground">
               Enable notifications to receive messages, incoming calls, session reminders, cancellations,
               and emergency alerts instantly — even when this tab is in the background or the app is installed
               as a PWA.
             </AlertDialogDescription>
           </AlertDialogHeader>
         </div>
-        <AlertDialogFooter className="flex-col gap-2 border-t border-zinc-800/80 bg-black/40 px-6 py-4 sm:flex-row sm:justify-end">
+        <AlertDialogFooter className="flex-col gap-2 border-t border-border/80 bg-black/40 px-6 py-4 sm:flex-row sm:justify-end">
           <AlertDialogCancel
             type="button"
             onClick={onNotNow}
             className={cn(
-              "mt-0 gap-2 border-zinc-600 bg-transparent text-zinc-300 hover:bg-zinc-900 hover:text-white"
+              "mt-0 gap-2 border-border bg-transparent text-muted-foreground hover:bg-card hover:text-white"
             )}
           >
             <BellOff className="h-4 w-4" aria-hidden />
@@ -163,8 +163,8 @@ export function PushNotificationPrompt() {
             disabled={busy}
             onClick={() => void onEnable()}
             className={cn(
-              "border-0 bg-red-600 font-semibold text-white shadow-md shadow-red-950/40",
-              "hover:bg-red-500 focus-visible:ring-red-500 disabled:opacity-60"
+              "border-0 bg-destructive font-semibold text-white shadow-md",
+              "hover:bg-destructive focus-visible:ring-destructive disabled:opacity-60"
             )}
           >
             {busy ? "Enabling…" : "Enable notifications"}

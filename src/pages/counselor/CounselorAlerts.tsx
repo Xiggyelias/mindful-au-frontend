@@ -464,10 +464,10 @@ const CounselorAlerts = () => {
               </CardContent>
             </Card>
 
-            <Card variant="glass" className="border-orange-500/30">
+            <Card variant="glass" className="border-warning/30">
               <CardContent className="pt-6 text-center">
-                <TrendingDown className="h-8 w-8 text-orange-500 mx-auto mb-2" />
-                <p className="text-3xl font-bold text-orange-500">
+                <TrendingDown className="h-8 w-8 text-warning mx-auto mb-2" />
+                <p className="text-3xl font-bold text-warning">
                   {isLoading ? "..." : summary.worsening_trend}
                 </p>
                 <p className="text-muted-foreground text-sm">Worsening Trend</p>
@@ -788,7 +788,7 @@ const CounselorAlerts = () => {
                           isPanic
                             ? "border-l-destructive bg-destructive/10"
                             : isWarning
-                            ? "border-l-orange-500 bg-orange-500/10"
+                            ? "border-l-orange-500 bg-warning/10"
                             : "border-l-muted bg-secondary/20"
                         } ${notif.read ? "opacity-70" : ""}`}
                       >
@@ -803,7 +803,7 @@ const CounselorAlerts = () => {
                                     isPanic
                                       ? "bg-destructive/20 text-destructive border-destructive/30 text-xs"
                                       : isWarning
-                                      ? "bg-orange-500/20 text-orange-500 border-orange-500/30 text-xs"
+                                      ? "bg-warning/20 text-warning border-warning/30 text-xs"
                                       : "bg-primary/20 text-primary border-primary/30 text-xs"
                                   }
                                 >

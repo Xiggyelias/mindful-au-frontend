@@ -980,7 +980,7 @@ const StudentChat = () => {
     : "Confidential support conversation";
 
   return (
-    <div className="h-[100dvh] min-h-[100svh] overflow-hidden bg-gradient-to-br from-slate-100/70 via-background to-emerald-100/40">
+    <div className="h-[100dvh] min-h-[100svh] overflow-hidden bg-gradient-to-br from-muted/70 via-background to-success/40">
       <DashboardSidebar
         items={studentNavItems}
         userType="student"
@@ -1008,7 +1008,7 @@ const StudentChat = () => {
         >
           <div className="flex min-h-0 flex-1 overflow-hidden p-0 lg:gap-4 lg:p-4">
             {/* Chat Sidebar */}
-            <div className="hidden w-80 shrink-0 lg:flex lg:rounded-2xl lg:border lg:border-slate-200/80 lg:bg-background/95 lg:shadow-lg lg:shadow-slate-200/40 lg:backdrop-blur">
+            <div className="hidden w-80 shrink-0 lg:flex lg:rounded-2xl lg:border lg:border-border/80 lg:bg-background/95 lg:shadow-lg lg:backdrop-blur">
               <ChatSidebar
                 sessions={sessions}
                 activeSession={activeSession}
@@ -1035,7 +1035,7 @@ const StudentChat = () => {
             </div>
 
             {/* Main Chat Area */}
-            <div className="relative flex min-h-0 flex-1 flex-col bg-gradient-to-b from-background via-background to-slate-50/70 lg:rounded-2xl lg:border lg:border-slate-200/80 lg:shadow-lg lg:shadow-slate-200/35">
+            <div className="relative flex min-h-0 flex-1 flex-col bg-gradient-to-b from-background via-background to-muted/70 lg:rounded-2xl lg:border lg:border-border/80 lg:shadow-lg">
               {sessionExpired ? (
                 <div className="flex h-full flex-col items-center justify-center gap-2 px-4 text-center text-sm text-muted-foreground">
                   <Lock className="h-5 w-5 opacity-50" />
@@ -1061,7 +1061,7 @@ const StudentChat = () => {
                       <Button variant="ghost" size="icon" className="h-8 w-8 shrink-0 xl:hidden" onClick={closeActiveChat} aria-label="Close chat" title="Close chat">
                         <X className="h-4 w-4" />
                       </Button>
-                      <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-emerald-500 to-primary text-xs font-bold text-primary-foreground shadow-md">
+                      <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-success to-primary text-xs font-bold text-primary-foreground shadow-md">
                         {(activeSupportName || "Support")
                           .split(/\s+/)
                           .filter(Boolean)
@@ -1078,23 +1078,23 @@ const StudentChat = () => {
                           {activeSupportSubtitle}
                         </p>
                         <div className="mt-0.5 flex min-w-0 items-center gap-1.5">
-                          <span className={cn("h-2 w-2 shrink-0 rounded-full", chatError ? "bg-destructive" : "bg-emerald-500")} />
+                          <span className={cn("h-2 w-2 shrink-0 rounded-full", chatError ? "bg-destructive" : "bg-success")} />
                           <span className="shrink-0 text-[10px] font-bold uppercase tracking-widest text-muted-foreground">
                             {chatError ? "Chat error" : "Session active"}
                           </span>
                           <span className="hidden truncate text-[10px] font-semibold text-muted-foreground/80 2xl:inline">Secure support channel</span>
                         </div>
                         <div className="mt-1.5 flex max-w-full flex-wrap items-center gap-1.5 max-[380px]:hidden">
-                          <span className="hidden max-w-full truncate rounded-full border border-slate-200 bg-white/80 px-2 py-0.5 text-[10px] font-medium text-slate-700 dark:border-slate-800 dark:bg-slate-900/70 dark:text-slate-200 min-[420px]:inline-flex">
+                          <span className="hidden max-w-full truncate rounded-full border border-border bg-white/80 px-2 py-0.5 text-[10px] font-medium text-foreground min-[420px]:inline-flex">
                             Student: You
                           </span>
                           {activePeerParticipant && (
-                            <span className="max-w-56 truncate rounded-full border border-pink-200 bg-pink-50 px-2 py-0.5 text-[10px] font-semibold text-pink-700 dark:border-pink-900/50 dark:bg-pink-950/30 dark:text-pink-200 md:max-w-80" title={`Peer: ${activePeerParticipant.name}`}>
+                            <span className="max-w-56 truncate rounded-full border border-border bg-muted px-2 py-0.5 text-[10px] font-semibold text-foreground md:max-w-80" title={`Peer: ${activePeerParticipant.name}`}>
                               Peer: {activePeerParticipant.name}
                             </span>
                           )}
                           {Number(activeSession.counselor_id) > 0 && (
-                            <span className="max-w-52 truncate rounded-full border border-blue-200 bg-blue-50 px-2 py-0.5 text-[10px] font-semibold text-blue-700 dark:border-blue-900/50 dark:bg-blue-950/30 dark:text-blue-200 md:max-w-72" title={`Counselor: ${activeSession.counselor?.profile?.full_name || activeSession.counselor?.email || "Counselor"}`}>
+                            <span className="max-w-52 truncate rounded-full border border-info-outline bg-info-surface px-2 py-0.5 text-[10px] font-semibold text-info md:max-w-72" title={`Counselor: ${activeSession.counselor?.profile?.full_name || activeSession.counselor?.email || "Counselor"}`}>
                               Counselor: {activeSession.counselor?.profile?.full_name || activeSession.counselor?.email || "Counselor"}
                             </span>
                           )}
@@ -1109,7 +1109,7 @@ const StudentChat = () => {
                         disabled={activeAnonymousToggleDisabled}
                         className="min-w-0 flex-1 sm:max-w-[11.5rem] sm:flex-none"
                       />
-                      <div className="hidden items-center gap-2 rounded-full border border-emerald-100 bg-emerald-50 px-2.5 py-1 text-[9px] font-bold uppercase tracking-widest text-emerald-600 2xl:flex">
+                      <div className="hidden items-center gap-2 rounded-full border border-success-outline bg-success-surface px-2.5 py-1 text-[9px] font-bold uppercase tracking-widest text-success 2xl:flex">
                         <Shield className="h-3 w-3" />
                         <span>Active</span>
                       </div>
@@ -1117,7 +1117,7 @@ const StudentChat = () => {
                         <Button
                           variant="ghost"
                           size="icon"
-                          className="h-8 w-8 rounded-full bg-emerald-500/10 text-emerald-600 hover:bg-emerald-500/20 hover:text-emerald-700 dark:text-emerald-400 animate-pulse"
+                          className="h-8 w-8 rounded-full bg-success/10 text-success hover:bg-success/20 hover:text-success animate-pulse"
                           onClick={() => navigate(`/student/spatial-lounge?session_id=${sessionId}`)}
                           title="Join Spatial Lounge"
                           aria-label="Join Spatial Lounge"
@@ -1135,9 +1135,9 @@ const StudentChat = () => {
                   </div>
 
                   {showSpatialLoungeBanner && (
-                    <div className="shrink-0 flex items-center justify-between gap-3 border-b border-emerald-500/30 bg-emerald-950/15 dark:bg-emerald-950/30 px-3 sm:px-4 py-2.5 text-xs animate-in slide-in-from-top-1 duration-200">
-                      <div className="flex items-center gap-2.5 text-emerald-800 dark:text-emerald-300 min-w-0">
-                        <Radio className="h-4 w-4 animate-pulse text-emerald-600 dark:text-emerald-400 shrink-0" />
+                    <div className="shrink-0 flex items-center justify-between gap-3 border-b border-success/30 bg-success/15 px-3 sm:px-4 py-2.5 text-xs animate-in slide-in-from-top-1 duration-200">
+                      <div className="flex items-center gap-2.5 text-success min-w-0">
+                        <Radio className="h-4 w-4 animate-pulse text-success shrink-0" />
                         <div className="min-w-0">
                           <p className="font-bold truncate">
                             {activePeerParticipant?.name ? `${activePeerParticipant.name} invited you to the ` : "Your peer counselor invited you to the "}
@@ -1150,7 +1150,7 @@ const StudentChat = () => {
                       </div>
                       <Button
                         size="sm"
-                        className="h-8 shrink-0 text-xs bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl shadow-sm gap-1.5 font-semibold px-3"
+                        className="h-8 shrink-0 text-xs bg-success hover:bg-success text-white rounded-xl shadow-sm gap-1.5 font-semibold px-3"
                         onClick={() => navigate(`/student/spatial-lounge?session_id=${sessionId}`)}
                       >
                         <Radio className="h-3.5 w-3.5" />
@@ -1262,22 +1262,22 @@ const StudentChat = () => {
               
               {!activeSession && (
                  <div className="hidden flex-1 flex-col items-center justify-center px-6 py-8 text-center animate-in fade-in zoom-in duration-700 lg:flex">
-                    <div className="mb-4 rounded-3xl border border-emerald-200/70 bg-emerald-50/90 p-4 shadow-md shadow-emerald-100/50">
-                      <Shield className="h-10 w-10 text-emerald-700" />
+                    <div className="mb-4 rounded-3xl border border-success/70 bg-success/90 p-4 shadow-md">
+                      <Shield className="h-10 w-10 text-success" />
                     </div>
                     <h2 className="mb-2 text-xl font-display font-bold tracking-tight xl:text-2xl">Welcome to Your Counseling Space</h2>
                     <p className="mx-auto mb-4 max-w-sm text-sm leading-relaxed text-muted-foreground">
                       Select a conversation from the left panel to begin your support chat session.
                     </p>
-                    <div className="mb-4 flex items-center gap-2 rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1 text-[11px] font-semibold text-emerald-700">
-                      <span className="h-2 w-2 rounded-full bg-emerald-500 animate-pulse" />
+                    <div className="mb-4 flex items-center gap-2 rounded-full border border-success-outline bg-success-surface px-3 py-1 text-[11px] font-semibold text-success">
+                      <span className="h-2 w-2 rounded-full bg-success animate-pulse" />
                       Private support chat
                     </div>
                     <div className="flex flex-wrap items-center justify-center gap-2">
                       <Button
                         type="button"
                         size="sm"
-                        className="rounded-xl bg-gradient-to-r from-emerald-600 to-primary px-4 text-white shadow-md shadow-emerald-300/30"
+                        className="rounded-xl bg-gradient-to-r from-success to-primary px-4 text-white shadow-md"
                         onClick={() => {
                           const firstCounselor = counselors[0];
                           if (firstCounselor?.id) {
@@ -1293,7 +1293,7 @@ const StudentChat = () => {
                         type="button"
                         variant="outline"
                         size="sm"
-                        className="rounded-xl border-slate-300 bg-white/80"
+                        className="rounded-xl border-border bg-white/80"
                         onClick={() => void refreshSessions(true, { force: true })}
                       >
                         Refresh Conversations
@@ -1309,10 +1309,10 @@ const StudentChat = () => {
       </div>
       {/* Delete Message Dialog */}
       {deleteDialogOpen && messageToDelete && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm animate-in fade-in duration-200">
-          <div className="relative w-full max-w-sm overflow-hidden rounded-[2rem] border border-slate-200 bg-white p-6 shadow-2xl dark:border-slate-800 dark:bg-slate-950 animate-in zoom-in-95 duration-200">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-card/60 backdrop-blur-sm animate-in fade-in duration-200">
+          <div className="relative w-full max-w-sm overflow-hidden rounded-[2rem] border border-border bg-white p-6 shadow-2xl animate-in zoom-in-95 duration-200">
             <div className="space-y-4">
-              <h3 className="text-lg font-bold tracking-tight text-slate-900 dark:text-slate-50">
+              <h3 className="text-lg font-bold tracking-tight text-foreground">
                 Delete message?
               </h3>
               <p className="text-sm text-muted-foreground leading-relaxed">
@@ -1379,7 +1379,7 @@ const StudentChat = () => {
 
               <Button
                 variant="ghost"
-                className="w-full rounded-2xl py-5 font-medium text-sm text-slate-500 hover:text-slate-900 dark:hover:text-slate-100 hover:bg-slate-100/50 dark:hover:bg-slate-900/50 transition-colors"
+                className="w-full rounded-2xl py-5 font-medium text-sm text-muted-foreground hover:text-foreground hover:bg-muted/50 transition-colors"
                 onClick={() => {
                   setDeleteDialogOpen(false);
                   setMessageToDelete(null);

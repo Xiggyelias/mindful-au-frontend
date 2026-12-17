@@ -80,7 +80,7 @@ export const CounselorPreSessionCard = ({
     if (!data?.clinical_summary || !onInsertToNotes) return;
     onInsertToNotes(data.clinical_summary);
     setCopied(true);
-    toast.success("Pre-session pulse inserted into notes! 📋");
+    toast.success("Pre-session pulse inserted into notes!");
     setTimeout(() => setCopied(false), 2000);
   };
 
@@ -141,12 +141,12 @@ export const CounselorPreSessionCard = ({
 
   const getMoodBadge = (moodStr: string) => {
     switch (moodStr) {
-      case "great": return { label: "🌟 Great", variant: "default", cls: "bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border-emerald-500/30" };
-      case "calm": return { label: "😊 Calm", variant: "default", cls: "bg-blue-500/15 text-blue-600 dark:text-blue-400 border-blue-500/30" };
-      case "okay": return { label: "😐 Okay", variant: "outline", cls: "bg-slate-500/15 text-slate-600 dark:text-slate-400" };
-      case "down": return { label: "😔 Down", variant: "default", cls: "bg-amber-500/15 text-amber-600 dark:text-amber-400 border-amber-500/30" };
-      case "anxious": return { label: "😰 Anxious", variant: "default", cls: "bg-orange-500/15 text-orange-600 dark:text-orange-400 border-orange-500/30" };
-      case "crisis": return { label: "🚨 Crisis", variant: "destructive", cls: "bg-destructive text-destructive-foreground" };
+      case "great": return { label: "Great", variant: "default", cls: "bg-success/15 text-success border-success/30" };
+      case "calm": return { label: "Calm", variant: "default", cls: "bg-info/15 text-info border-info/30" };
+      case "okay": return { label: "Okay", variant: "outline", cls: "bg-muted/15 text-muted-foreground" };
+      case "down": return { label: "Down", variant: "default", cls: "bg-warning/15 text-warning border-warning/30" };
+      case "anxious": return { label: "Anxious", variant: "default", cls: "bg-warning/15 text-warning border-warning/30" };
+      case "crisis": return { label: "Crisis", variant: "destructive", cls: "bg-destructive text-destructive-foreground" };
       default: return { label: moodStr, variant: "outline", cls: "" };
     }
   };
@@ -182,14 +182,14 @@ export const CounselorPreSessionCard = ({
         {/* Mood & Stress Meters */}
         <div className="grid grid-cols-2 gap-2 text-xs bg-muted/40 p-2.5 rounded-xl border border-border/60">
           <div className="flex items-center gap-2">
-            <Battery className="h-3.5 w-3.5 text-emerald-500 flex-shrink-0" />
+            <Battery className="h-3.5 w-3.5 text-success flex-shrink-0" />
             <div>
               <span className="text-[10px] uppercase text-muted-foreground block">Energy</span>
               <span className="font-semibold text-foreground">{checkIn.energy_level}/5</span>
             </div>
           </div>
           <div className="flex items-center gap-2">
-            <Zap className="h-3.5 w-3.5 text-amber-500 flex-shrink-0" />
+            <Zap className="h-3.5 w-3.5 text-warning flex-shrink-0" />
             <div>
               <span className="text-[10px] uppercase text-muted-foreground block">Stress</span>
               <span className={`font-semibold ${checkIn.stress_level >= 4 ? "text-destructive" : "text-foreground"}`}>
@@ -247,7 +247,7 @@ export const CounselorPreSessionCard = ({
             onClick={handleInsertNotes}
             className="w-full gap-1.5 text-xs h-8 border border-border hover:bg-primary/10 hover:text-primary transition-all"
           >
-            {copied ? <Check className="h-3.5 w-3.5 text-emerald-500" /> : <Copy className="h-3.5 w-3.5" />}
+            {copied ? <Check className="h-3.5 w-3.5 text-success" /> : <Copy className="h-3.5 w-3.5" />}
             {copied ? "Inserted into Notes" : "Insert Pulse into Session Notes"}
           </Button>
         )}

@@ -21,12 +21,12 @@ import { useConfirm } from "@/hooks/useConfirm";
 
 // Wellness quick-action capsules shown above the chat input.
 const wellnessCapsules = [
-  { icon: Wind, label: "Breathe", prompt: "Guide me through a breathing exercise", color: "from-cyan-500/30 to-blue-600/30", glow: "shadow-cyan-500/20" },
-  { icon: Moon, label: "Sleep", prompt: "Help me relax before sleep", color: "from-violet-500/30 to-indigo-600/30", glow: "shadow-violet-500/20" },
-  { icon: Brain, label: "Focus", prompt: "I'm stressed about studying", color: "from-amber-500/30 to-orange-600/30", glow: "shadow-amber-500/20" },
-  { icon: Flame, label: "Calm", prompt: "I'm feeling anxious", color: "from-rose-500/30 to-red-600/30", glow: "shadow-rose-500/20" },
-  { icon: Waves, label: "Ground", prompt: "I need some self-care tips", color: "from-emerald-500/30 to-teal-600/30", glow: "shadow-emerald-500/20" },
-  { icon: MessageCircle, label: "Talk", prompt: "I just want to talk", color: "from-sky-500/30 to-cyan-600/30", glow: "shadow-sky-500/20" },
+  { icon: Wind, label: "Breathe", prompt: "Guide me through a breathing exercise", color: "from-info/30 to-info/30", glow: "" },
+  { icon: Moon, label: "Sleep", prompt: "Help me relax before sleep", color: "from-muted/30 to-info/30", glow: "" },
+  { icon: Brain, label: "Focus", prompt: "I'm stressed about studying", color: "from-warning/30 to-warning/30", glow: "" },
+  { icon: Flame, label: "Calm", prompt: "I'm feeling anxious", color: "from-destructive/30 to-destructive/30", glow: "" },
+  { icon: Waves, label: "Ground", prompt: "I need some self-care tips", color: "from-success/30 to-success/30", glow: "" },
+  { icon: MessageCircle, label: "Talk", prompt: "I just want to talk", color: "from-info/30 to-info/30", glow: "" },
 ];
 
 // ------------------------------------------------------------
@@ -35,7 +35,7 @@ const wellnessCapsules = [
 const AmbientCanvas = () => (
   <div className="fixed inset-0 pointer-events-none overflow-hidden">
     {/* Deep base layer */}
-    <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-rose-500/10 via-background to-background" />
+    <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-destructive/10 via-background to-background" />
     {/* Floating orbs */}
     <motion.div
       className="absolute top-1/4 left-1/4 w-[600px] h-[600px] rounded-full"
@@ -67,18 +67,18 @@ const AICompanion = ({ isThinking }: { isThinking?: boolean }) => (
   <div className="relative flex flex-col items-center">
     {/* Outer aura rings */}
     <motion.div
-      className="absolute w-32 h-32 rounded-full border border-rose-500/10"
+      className="absolute w-32 h-32 rounded-full border border-destructive/10"
       animate={{ scale: [1, 1.2, 1], opacity: [0.3, 0.1, 0.3] }}
       transition={{ duration: 4, repeat: Infinity, ease: "easeInOut" }}
     />
     <motion.div
-      className="absolute w-24 h-24 rounded-full border border-rose-500/20"
+      className="absolute w-24 h-24 rounded-full border border-destructive/20"
       animate={{ scale: [1, 1.1, 1], opacity: [0.5, 0.2, 0.5] }}
       transition={{ duration: 3, repeat: Infinity, ease: "easeInOut", delay: 0.5 }}
     />
     {/* Core orb */}
     <motion.div
-      className="relative w-16 h-16 rounded-full bg-gradient-to-br from-rose-500 via-red-600 to-rose-700 shadow-2xl flex items-center justify-center"
+      className="relative w-16 h-16 rounded-full bg-gradient-to-br from-destructive via-destructive to-destructive shadow-2xl flex items-center justify-center"
       animate={isThinking ? {
         boxShadow: ["0 0 30px rgba(225,29,72,0.3)", "0 0 60px rgba(225,29,72,0.5)", "0 0 30px rgba(225,29,72,0.3)"],
         scale: [1, 1.05, 1]
@@ -92,8 +92,8 @@ const AICompanion = ({ isThinking }: { isThinking?: boolean }) => (
     {/* Status dot */}
     <div className="absolute -bottom-1 left-1/2 -translate-x-1/2 flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-background/60 border border-border backdrop-blur-md">
       <span className="relative flex h-2 w-2">
-        <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
-        <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500" />
+        <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-success opacity-75" />
+        <span className="relative inline-flex rounded-full h-2 w-2 bg-success" />
       </span>
       <span className="text-[10px] text-muted-foreground font-medium">Here</span>
     </div>
@@ -112,9 +112,9 @@ const UserCard = memo(({ content, time }: { content: string; time: string }) => 
   >
     <div className="max-w-[90%] sm:max-w-[80%] lg:max-w-[70%]">
       <div className="relative group">
-        <div className="absolute -inset-0.5 bg-gradient-to-r from-rose-500/20 to-red-600/20 rounded-2xl blur opacity-0 group-hover:opacity-100 transition duration-500" />
+        <div className="absolute -inset-0.5 bg-gradient-to-r from-destructive/20 to-destructive/20 rounded-2xl blur opacity-0 group-hover:opacity-100 transition duration-500" />
         <div className="relative rounded-2xl bg-primary text-primary-foreground border border-input px-6 py-4 shadow-xl">
-          <div className="absolute top-0 left-4 right-4 h-px bg-gradient-to-r from-transparent via-rose-500/30 to-transparent" />
+          <div className="absolute top-0 left-4 right-4 h-px bg-gradient-to-r from-transparent via-destructive/30 to-transparent" />
           <p className="text-[15px] leading-relaxed whitespace-pre-wrap break-words">{content}</p>
         </div>
       </div>
@@ -139,9 +139,9 @@ const AICard = memo(({ content, time, isThinking }: { content: string; time: str
     </div>
     <div className="min-w-0 flex-1 max-w-[88%] sm:max-w-[82%] lg:max-w-[75%]">
       <div className="relative group">
-        <div className="absolute -inset-0.5 bg-gradient-to-r from-red-900/20 via-rose-800/10 to-transparent rounded-2xl blur opacity-0 group-hover:opacity-100 transition duration-500" />
+        <div className="absolute -inset-0.5 bg-gradient-to-r from-destructive/20 via-destructive/10 to-transparent rounded-2xl blur opacity-0 group-hover:opacity-100 transition duration-500" />
         <div className="relative rounded-2xl bg-muted text-foreground border border-border backdrop-blur-sm px-6 py-5 shadow-xl">
-          <div className="absolute top-0 left-4 right-4 h-px bg-gradient-to-r from-rose-500/20 via-red-400/10 to-transparent" />
+          <div className="absolute top-0 left-4 right-4 h-px bg-gradient-to-r from-destructive/20 via-destructive/10 to-transparent" />
           <p className="text-[15px] font-medium leading-[1.7] whitespace-pre-wrap break-words">{content}</p>
         </div>
       </div>
@@ -196,7 +196,7 @@ const WellnessTyping = ({ isThinking }: { isThinking?: boolean }) => (
         {[0, 1, 2].map((i) => (
           <motion.div
             key={i}
-            className="h-2 w-2 rounded-full bg-rose-500/80 dark:bg-rose-400/80"
+            className="h-2 w-2 rounded-full bg-destructive/80"
             animate={{ y: [-4, 4, -4], opacity: [0.4, 1, 0.4] }}
             transition={{ duration: 1.2, repeat: Infinity, delay: i * 0.18, ease: "easeInOut" }}
           />
@@ -211,10 +211,10 @@ const WellnessTyping = ({ isThinking }: { isThinking?: boolean }) => (
 // ------------------------------------------------------------
 const MoodCheck = ({ onSelect }: { onSelect: (mood: string) => void }) => {
   const moods = [
-    { label: "Good", color: "from-emerald-500/20 to-green-600/20" },
-    { label: "Okay", color: "from-amber-500/20 to-yellow-600/20" },
-    { label: "Low", color: "from-orange-500/20 to-red-600/20" },
-    { label: "Anxious", color: "from-rose-500/20 to-red-700/20" },
+    { label: "Good", color: "from-success/20 to-success/20" },
+    { label: "Okay", color: "from-warning/20 to-warning/20" },
+    { label: "Low", color: "from-warning/20 to-destructive/20" },
+    { label: "Anxious", color: "from-destructive/20 to-destructive/20" },
   ];
 
   return (
@@ -224,7 +224,7 @@ const MoodCheck = ({ onSelect }: { onSelect: (mood: string) => void }) => {
       className="rounded-2xl border border-border bg-muted/50 backdrop-blur-md p-5"
     >
       <p className="text-sm text-muted-foreground mb-3 flex items-center gap-2">
-        <Activity className="h-4 w-4 text-rose-400" />
+        <Activity className="h-4 w-4 text-destructive" />
         How are you feeling right now?
       </p>
       <div className="flex flex-wrap gap-2">
@@ -426,7 +426,7 @@ const StudentAISupport = () => {
         <main className="flex-1 min-h-0 flex flex-col p-2 sm:p-4 lg:p-6">
           <div className="flex-1 min-h-0 flex flex-col rounded-2xl sm:rounded-[2rem] border border-border bg-background/95 backdrop-blur-xl shadow-2xl overflow-hidden">
             {/* AI Header - Compact & Premium */}
-            <div className="flex-shrink-0 border-b border-border bg-gradient-to-r from-rose-500/5 via-transparent to-violet-500/5 px-5 py-3.5">
+            <div className="flex-shrink-0 border-b border-border bg-gradient-to-r from-destructive/5 via-transparent to-muted/5 px-5 py-3.5">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-3">
                   <AICompanion isThinking={isLoading} />
@@ -434,8 +434,8 @@ const StudentAISupport = () => {
                     <h1 className="text-base font-semibold text-foreground tracking-tight">AI Wellness Assistant</h1>
                     <div className="flex items-center gap-2 mt-0.5">
                       <span className="relative flex h-2 w-2">
-                        <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
-                        <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
+                        <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-success opacity-75"></span>
+                        <span className="relative inline-flex rounded-full h-2 w-2 bg-success"></span>
                       </span>
                       <span className="text-[11px] text-muted-foreground">Always here for you</span>
                     </div>
@@ -449,7 +449,7 @@ const StudentAISupport = () => {
                   <Button
                     variant="ghost"
                     size="icon"
-                    className="rounded-full h-8 w-8 hover:bg-rose-500/10 text-rose-400"
+                    className="rounded-full h-8 w-8 hover:bg-destructive/10 text-destructive"
                     onClick={() => { void handleResetChat(); }}
                     title="Reset Conversation"
                   >
@@ -481,7 +481,7 @@ const StudentAISupport = () => {
                     animate={{ opacity: 1, y: 0, scale: 1 }}
                     exit={{ opacity: 0, y: 20, scale: 0.9 }}
                     onClick={handleScrollToBottom}
-                    className="absolute bottom-4 left-1/2 -translate-x-1/2 z-20 flex items-center gap-2 px-4 py-2 rounded-full bg-gradient-to-r from-rose-500 to-red-600 text-white text-sm font-medium shadow-lg shadow-rose-500/30 hover:shadow-xl hover:shadow-rose-500/40 transition-all"
+                    className="absolute bottom-4 left-1/2 -translate-x-1/2 z-20 flex items-center gap-2 px-4 py-2 rounded-full bg-gradient-to-r from-destructive to-destructive text-white text-sm font-medium shadow-lg hover:shadow-xl transition-all"
                   >
                     <ChevronDown className="h-4 w-4" />
                     <span>New messages</span>
@@ -498,8 +498,8 @@ const StudentAISupport = () => {
                       exit={{ opacity: 0, y: -20, transition: { duration: 0.2 } }}
                       className="text-center py-10"
                     >
-                      <div className="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-gradient-to-br from-rose-500/20 to-violet-500/20 mb-5">
-                        <Sparkles className="h-7 w-7 text-rose-400" />
+                      <div className="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-gradient-to-br from-destructive/20 to-muted/20 mb-5">
+                        <Sparkles className="h-7 w-7 text-destructive" />
                       </div>
                       <h2 className="text-lg font-semibold text-foreground mb-2">Welcome to your safe space</h2>
                       <p className="text-muted-foreground text-sm max-w-md mx-auto">
@@ -547,15 +547,15 @@ const StudentAISupport = () => {
                       initial={{ opacity: 0, y: 10, scale: 0.95 }}
                       animate={{ opacity: 1, y: 0, scale: 1 }}
                       exit={{ opacity: 0, y: -10, scale: 0.95 }}
-                      className="rounded-2xl border border-rose-500/20 bg-gradient-to-br from-rose-500/10 to-red-600/5 p-4"
+                      className="rounded-2xl border border-destructive/20 bg-gradient-to-br from-destructive/10 to-destructive/5 p-4"
                     >
                       <div className="flex flex-col sm:flex-row gap-4">
                         <div className="flex items-start gap-3">
-                          <div className="flex-shrink-0 w-9 h-9 rounded-xl bg-rose-500/20 flex items-center justify-center">
-                            <AlertTriangle className="h-4 w-4 text-rose-400" />
+                          <div className="flex-shrink-0 w-9 h-9 rounded-xl bg-destructive/20 flex items-center justify-center">
+                            <AlertTriangle className="h-4 w-4 text-destructive" />
                           </div>
                           <div>
-                            <p className="font-semibold text-rose-400 text-sm">Emergency alert sent automatically</p>
+                            <p className="font-semibold text-destructive text-sm">Emergency alert sent automatically</p>
                             <p className="text-sm text-foreground mt-1">
                               We have automatically notified your counselor of this alert. Please stay safe, and move toward another person or a safer place now.
                             </p>
@@ -572,7 +572,7 @@ const StudentAISupport = () => {
                               size="sm"
                               onClick={() => void handleTriggerEmergency()}
                               disabled={isTriggeringEmergency}
-                              className="gap-2 bg-gradient-to-br from-rose-600 to-red-700 border-none"
+                              className="gap-2 bg-gradient-to-br from-destructive to-destructive border-none"
                             >
                               {isTriggeringEmergency ? <Loader2 className="h-4 w-4 animate-spin" /> : <Zap className="h-4 w-4" />}
                               {isTriggeringEmergency ? "Alerting..." : "Emergency Alert"}
@@ -612,7 +612,7 @@ const StudentAISupport = () => {
                     "relative flex items-center rounded-2xl border transition-all duration-300",
                     "bg-muted backdrop-blur-md",
                     isFocused
-                      ? "border-rose-500/30 shadow-lg shadow-rose-500/10"
+                      ? "border-destructive/30 shadow-lg"
                       : "border-border hover:border-border/80"
                   )}>
                     <input
@@ -632,8 +632,8 @@ const StudentAISupport = () => {
                         disabled={!message.trim() || isLoading}
                         className={cn(
                           "h-9 w-9 rounded-xl transition-all duration-300",
-                          "bg-gradient-to-br from-rose-500 to-red-600",
-                          "hover:shadow-lg hover:shadow-rose-500/30",
+                          "bg-gradient-to-br from-destructive to-destructive",
+                          "hover:shadow-lg",
                           "disabled:opacity-50 disabled:cursor-not-allowed"
                         )}
                       >

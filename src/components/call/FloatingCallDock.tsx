@@ -384,9 +384,9 @@ export function FloatingCallDock() {
           <div className="absolute inset-x-0 top-0 flex items-center justify-between gap-2 bg-gradient-to-b from-black/70 to-transparent px-3 py-2 z-10">
             <span className="inline-flex items-center gap-1.5 text-[11px] font-medium text-white/90">
               {isAudioOnly ? (
-                <Mic className="h-3.5 w-3.5 text-emerald-400" aria-hidden />
+                <Mic className="h-3.5 w-3.5 text-success" aria-hidden />
               ) : (
-                <Video className="h-3.5 w-3.5 text-emerald-400" aria-hidden />
+                <Video className="h-3.5 w-3.5 text-success" aria-hidden />
               )}
               <span className={cn("tabular-nums", isConnecting && "animate-pulse")}>
                 {statusLabel}
@@ -406,7 +406,7 @@ export function FloatingCallDock() {
           className="flex items-center justify-between gap-2 px-3 py-1.5 cursor-pointer bg-white/5 hover:bg-white/10 transition-colors"
         >
           <div className="flex items-center gap-2">
-            <div className="flex h-6 w-6 items-center justify-center rounded-full bg-emerald-500/20 text-emerald-400 text-xs font-semibold">
+            <div className="flex h-6 w-6 items-center justify-center rounded-full bg-success/20 text-success text-xs font-semibold">
               {peerInitial}
             </div>
             <span className="text-[11px] font-medium tabular-nums text-white/90">
@@ -450,7 +450,7 @@ export function FloatingCallDock() {
         <Button
           type="button"
           size="icon"
-          className="h-8 w-8 rounded-full bg-red-600 text-white shadow-[0_0_20px_rgba(239,68,68,0.4)] hover:bg-red-500"
+          className="h-8 w-8 rounded-full bg-destructive text-white shadow-[0_0_20px_rgba(239,68,68,0.4)] hover:bg-destructive"
           onClick={endCall}
           aria-label="End call"
         >

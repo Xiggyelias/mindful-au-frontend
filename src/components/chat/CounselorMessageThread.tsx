@@ -218,7 +218,7 @@ const CounselorMessageRow = React.memo(
                   msg.delivery_status === "failed"
                     ? "text-destructive"
                     : msg.seen_at || msg.delivery_status === "read"
-                    ? "text-sky-500"
+                    ? "text-info"
                     : "text-muted-foreground/50"
                 )}
                 aria-label={deliveryLabel(msg)}
@@ -367,13 +367,13 @@ export const CounselorMessageThread: React.FC<CounselorMessageThreadProps> = ({
     <div ref={containerRef} className="relative min-h-0 flex-1 flex flex-col">
       {messages.length === 0 && !error ? (
         <div className="relative flex min-h-0 flex-1 items-center justify-center overflow-hidden p-8">
-          <div className="pointer-events-none absolute -left-16 top-16 h-48 w-48 rounded-full bg-emerald-300/20 blur-3xl" />
-          <div className="pointer-events-none absolute bottom-8 right-10 h-56 w-56 rounded-full bg-sky-300/20 blur-3xl" />
-          <div className="relative w-full max-w-lg rounded-[2rem] border border-slate-200/70 bg-white/75 p-8 text-center shadow-xl backdrop-blur-sm">
-            <div className="mx-auto mb-4 inline-flex rounded-[1.75rem] border border-emerald-200/70 bg-emerald-100/80 p-5 shadow-sm">
-              <Loader2 className="h-8 w-8 text-emerald-700 animate-spin" />
+          <div className="pointer-events-none absolute -left-16 top-16 h-48 w-48 rounded-full bg-success/20 blur-3xl" />
+          <div className="pointer-events-none absolute bottom-8 right-10 h-56 w-56 rounded-full bg-info/20 blur-3xl" />
+          <div className="relative w-full max-w-lg rounded-[2rem] border border-border/70 bg-white/75 p-8 text-center shadow-xl backdrop-blur-sm">
+            <div className="mx-auto mb-4 inline-flex rounded-[1.75rem] border border-success/70 bg-success/80 p-5 shadow-sm">
+              <Loader2 className="h-8 w-8 text-success animate-spin" />
             </div>
-            <h3 className="text-xl font-display font-bold tracking-tight text-slate-900">Preparing chat thread</h3>
+            <h3 className="text-xl font-display font-bold tracking-tight text-foreground">Preparing chat thread</h3>
             <p className="mt-2 text-sm text-muted-foreground">Conversation context is loading.</p>
           </div>
         </div>
@@ -414,8 +414,8 @@ export const CounselorMessageThread: React.FC<CounselorMessageThreadProps> = ({
               ) : null}
               {/* Security & privacy assurance badge */}
               <div className="mx-auto flex max-w-md items-center justify-center my-3 px-3 select-none">
-                <div className="flex items-center gap-2 rounded-xl bg-amber-500/10 border border-amber-500/20 px-3.5 py-2 text-center text-[11px] leading-relaxed text-amber-800 dark:text-amber-300 shadow-xs">
-                  <Lock className="h-3.5 w-3.5 shrink-0 text-amber-600 dark:text-amber-400" />
+                <div className="flex items-center gap-2 rounded-xl bg-warning/10 border border-warning/20 px-3.5 py-2 text-center text-[11px] leading-relaxed text-warning shadow-xs">
+                  <Lock className="h-3.5 w-3.5 shrink-0 text-warning" />
                   <span>Consultation is protected with encrypted transport & WebRTC DTLS-SRTP. Clinical notes are encrypted at rest.</span>
                 </div>
               </div>
@@ -437,15 +437,15 @@ export const CounselorMessageThread: React.FC<CounselorMessageThreadProps> = ({
                     <p className="text-[11px] font-medium text-muted-foreground">Student is typing…</p>
                     <div className="flex items-center gap-1.5 py-0.5">
                       <span
-                        className="h-2 w-2 rounded-full bg-rose-600/70 dark:bg-rose-400/80 animate-bounce"
+                        className="h-2 w-2 rounded-full bg-destructive/70 animate-bounce"
                         style={{ animationDelay: "0ms" }}
                       />
                       <span
-                        className="h-2 w-2 rounded-full bg-rose-600/70 dark:bg-rose-400/80 animate-bounce"
+                        className="h-2 w-2 rounded-full bg-destructive/70 animate-bounce"
                         style={{ animationDelay: "150ms" }}
                       />
                       <span
-                        className="h-2 w-2 rounded-full bg-rose-600/70 dark:bg-rose-400/80 animate-bounce"
+                        className="h-2 w-2 rounded-full bg-destructive/70 animate-bounce"
                         style={{ animationDelay: "300ms" }}
                       />
                     </div>

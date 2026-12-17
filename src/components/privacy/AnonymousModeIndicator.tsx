@@ -3,7 +3,7 @@ import { cn } from "@/lib/utils";
 
 /** Shared shell: black field, red accent, white type for anonymous/privacy surfaces. */
 export const anonymousPrivacyShell =
-  "border border-red-600/95 bg-black text-white shadow-[0_0_0_1px_rgba(255,255,255,0.06),0_8px_30px_-8px_rgba(220,38,38,0.35)]";
+  "border border-destructive/95 bg-black text-white shadow-[0_0_0_1px_rgba(255,255,255,0.06),0_8px_30px_-8px_rgba(220,38,38,0.35)]";
 
 export type AnonymousModeVariant = "badge" | "banner" | "inline";
 
@@ -31,9 +31,9 @@ export function AnonymousModeIndicator({ variant = "badge", className, audience 
         role="status"
         aria-live="polite"
       >
-        <Shield className="mt-0.5 h-4 w-4 shrink-0 text-red-500" aria-hidden />
+        <Shield className="mt-0.5 h-4 w-4 shrink-0 text-destructive" aria-hidden />
         <span>
-          <span className="font-semibold text-red-500">Anonymous Mode</span>
+          <span className="font-semibold text-destructive">Anonymous Mode</span>
           <span className="text-white/90"> - {detail}</span>
         </span>
       </div>
@@ -44,7 +44,7 @@ export function AnonymousModeIndicator({ variant = "badge", className, audience 
     return (
       <span
         className={cn(
-          "inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.18em] text-red-500",
+          "inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.18em] text-destructive",
           className
         )}
       >
@@ -62,7 +62,7 @@ export function AnonymousModeIndicator({ variant = "badge", className, audience 
         className
       )}
     >
-      <Shield className="h-3 w-3 shrink-0 text-red-500" aria-hidden />
+      <Shield className="h-3 w-3 shrink-0 text-destructive" aria-hidden />
       <span className="min-w-0 truncate text-white">Anonymous Mode</span>
     </span>
   );

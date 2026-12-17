@@ -407,7 +407,7 @@ export function WalkInConsultationModal({
                   )}
                 >
                   <span className="flex items-center gap-1.5 font-bold">
-                    <Clock className="h-3.5 w-3.5 text-amber-500" /> Unscheduled
+                    <Clock className="h-3.5 w-3.5 text-warning" /> Unscheduled
                   </span>
                   <span className="text-[10px] opacity-75 font-normal">Brief check-in</span>
                 </button>
@@ -423,7 +423,7 @@ export function WalkInConsultationModal({
                   )}
                 >
                   <span className="flex items-center gap-1.5 font-bold">
-                    <Check className="h-3.5 w-3.5 text-emerald-500" /> Follow-Up
+                    <Check className="h-3.5 w-3.5 text-success" /> Follow-Up
                   </span>
                   <span className="text-[10px] opacity-75 font-normal">Routine in-person</span>
                 </button>
@@ -446,10 +446,10 @@ export function WalkInConsultationModal({
                         ? lvl === "critical"
                           ? "bg-destructive text-destructive-foreground border-destructive"
                           : lvl === "high"
-                            ? "bg-orange-500 text-white border-orange-500"
+                            ? "bg-warning text-white border-warning-outline"
                             : lvl === "medium"
-                              ? "bg-amber-500 text-white border-amber-500"
-                              : "bg-emerald-600 text-white border-emerald-600"
+                              ? "bg-warning text-white border-warning-outline"
+                              : "bg-success text-white border-success-outline"
                         : "bg-secondary/20 text-muted-foreground border-border/40 hover:bg-secondary/40"
                     )}
                   >

@@ -445,7 +445,7 @@ const CounselorDashboard = () => {
                   className={cn(
                     "flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl shadow-inner",
                     clockedOutToday
-                      ? "bg-emerald-500/15 text-emerald-600 dark:text-emerald-400"
+                      ? "bg-success/15 text-success"
                       : "bg-primary/20 text-primary"
                   )}
                 >
@@ -461,7 +461,7 @@ const CounselorDashboard = () => {
                       className={cn(
                         "text-[10px] font-bold uppercase tracking-wider",
                         clockedOutToday
-                          ? "border-emerald-500/30 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400"
+                          ? "border-success/30 bg-success/10 text-success"
                           : "border-primary/30 bg-primary/10 text-primary"
                       )}
                     >
@@ -610,8 +610,8 @@ const CounselorDashboard = () => {
                     className="h-2"
                     indicatorClassName={
                       typeof counselorWellness?.scores?.stress_level === "number"
-                        ? counselorWellness.scores.stress_level < 40 ? "bg-emerald-500"
-                          : counselorWellness.scores.stress_level < 70 ? "bg-amber-400"
+                        ? counselorWellness.scores.stress_level < 40 ? "bg-success"
+                          : counselorWellness.scores.stress_level < 70 ? "bg-warning"
                           : "bg-destructive"
                         : ""
                     }
@@ -629,8 +629,8 @@ const CounselorDashboard = () => {
                     className="h-2"
                     indicatorClassName={
                       typeof counselorWellness?.scores?.burnout_index === "number"
-                        ? counselorWellness.scores.burnout_index < 30 ? "bg-emerald-500"
-                          : counselorWellness.scores.burnout_index < 60 ? "bg-amber-400"
+                        ? counselorWellness.scores.burnout_index < 30 ? "bg-success"
+                          : counselorWellness.scores.burnout_index < 60 ? "bg-warning"
                           : "bg-destructive"
                         : ""
                     }
@@ -650,8 +650,8 @@ const CounselorDashboard = () => {
                     className="h-2"
                     indicatorClassName={
                       typeof counselorWellness?.metrics?.workload_index === "number"
-                        ? counselorWellness.metrics.workload_index < 40 ? "bg-emerald-500"
-                          : counselorWellness.metrics.workload_index < 70 ? "bg-amber-400"
+                        ? counselorWellness.metrics.workload_index < 40 ? "bg-success"
+                          : counselorWellness.metrics.workload_index < 70 ? "bg-warning"
                           : "bg-destructive"
                         : ""
                     }
@@ -682,7 +682,7 @@ const CounselorDashboard = () => {
                   return [
                     { label: "Low", count: Number(byRisk.low || 0), color: "bg-success/20 text-success" },
                     { label: "Medium", count: Number(byRisk.medium || 0), color: "bg-warning/20 text-warning" },
-                    { label: "High", count: Number(byRisk.high || 0), color: "bg-orange-500/20 text-orange-600 dark:text-orange-400" },
+                    { label: "High", count: Number(byRisk.high || 0), color: "bg-warning/20 text-warning" },
                     { label: "Critical", count: Number(byRisk.critical || 0), color: "bg-destructive/20 text-destructive" },
                   ].map((item) => (
                     <Button

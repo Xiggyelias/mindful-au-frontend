@@ -53,7 +53,7 @@ function CountdownArc({ progress }: { progress: number }) {
         strokeWidth="3"
         strokeLinecap="round"
         strokeDasharray={`${dash} ${circumference}`}
-        className="stroke-emerald-400 transition-none"
+        className="stroke-success transition-none"
       />
     </svg>
   );
@@ -89,10 +89,10 @@ function PulsingAvatar({
           className={cn(
             "absolute inset-0 rounded-full opacity-0",
             isAnonymous
-              ? "bg-violet-500/25"
+              ? "bg-muted/25"
               : isVideo
-              ? "bg-emerald-500/25"
-              : "bg-sky-500/25",
+              ? "bg-success/25"
+              : "bg-info/25",
             "animate-ping"
           )}
           style={{
@@ -108,14 +108,14 @@ function PulsingAvatar({
         className={cn(
           "relative flex h-24 w-24 items-center justify-center overflow-hidden rounded-full text-3xl font-bold text-white shadow-2xl ring-4",
           isAnonymous
-            ? "bg-gradient-to-br from-violet-600 to-violet-800 ring-violet-400/40"
+            ? "bg-gradient-to-br from-muted to-muted ring-border/40"
             : isVideo
-            ? "bg-gradient-to-br from-emerald-500 to-teal-700 ring-emerald-400/40"
-            : "bg-gradient-to-br from-sky-500 to-blue-700 ring-sky-400/40"
+            ? "bg-gradient-to-br from-success to-success ring-success/40"
+            : "bg-gradient-to-br from-info to-info ring-info/40"
         )}
       >
         {isAnonymous ? (
-          <ShieldCheck className="h-10 w-10 text-violet-100" aria-hidden />
+          <ShieldCheck className="h-10 w-10 text-foreground" aria-hidden />
         ) : showPhoto ? (
           <img
             src={avatarUrl as string}
@@ -156,7 +156,7 @@ export function IncomingCallOverlay({
   const callerDisplayName = isAnonymous ? anonymousLabelForCounselor() : (call.callerName || "User");
   const callerInitial = isAnonymous ? "?" : (call.callerName?.[0] ?? "?").toUpperCase();
 
-  // Countdown progress 1 → 0 over AUTO_DISMISS_MS
+  // Countdown progress 1 0 over AUTO_DISMISS_MS
   const startAtRef = useRef(Date.now());
   const [progress, setProgress] = useState(1);
 
@@ -182,10 +182,10 @@ export function IncomingCallOverlay({
   }, []);
 
   const badgeColor = isAnonymous
-    ? "bg-violet-500/20 text-violet-200 border-violet-400/30"
+    ? "bg-muted/20 text-foreground border-border/30"
     : isVideo
-    ? "bg-emerald-500/20 text-emerald-200 border-emerald-400/30"
-    : "bg-sky-500/20 text-sky-200 border-sky-400/30";
+    ? "bg-success/20 text-success border-success/30"
+    : "bg-info/20 text-info border-info/30";
 
   return (
     <div
@@ -212,7 +212,7 @@ export function IncomingCallOverlay({
       <div
         className={cn(
           "pointer-events-none absolute -top-32 left-1/2 h-80 w-80 -translate-x-1/2 rounded-full opacity-20 blur-3xl",
-          isAnonymous ? "bg-violet-600" : isVideo ? "bg-emerald-500" : "bg-sky-500"
+          isAnonymous ? "bg-muted" : isVideo ? "bg-success" : "bg-info"
         )}
         aria-hidden
       />
@@ -286,7 +286,7 @@ export function IncomingCallOverlay({
             onClick={() => onDecline(call)}
             className={cn(
               "h-16 w-16 rounded-full border-0 shadow-[0_0_30px_rgba(239,68,68,0.4)] transition-transform active:scale-95",
-              "bg-red-600 hover:bg-red-500 text-white"
+              "bg-destructive hover:bg-destructive text-white"
             )}
             aria-label="Decline call"
           >
@@ -304,7 +304,7 @@ export function IncomingCallOverlay({
             onClick={() => onAccept(call)}
             className={cn(
               "h-16 w-16 rounded-full border-0 shadow-[0_0_30px_rgba(34,197,94,0.4)] transition-transform active:scale-95",
-              "bg-emerald-500 hover:bg-emerald-400 text-white"
+              "bg-success hover:bg-success text-white"
             )}
             aria-label="Accept call"
           >

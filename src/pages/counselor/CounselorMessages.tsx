@@ -279,9 +279,9 @@ const getInitials = (name: string) => {
 
 const getUserColor = (name: string) => {
   const colors = [
-    "bg-blue-500", "bg-purple-500", "bg-emerald-500", 
-    "bg-orange-500", "bg-pink-500", "bg-indigo-500",
-    "bg-cyan-500", "bg-rose-500"
+    "bg-info", "bg-muted", "bg-success", 
+    "bg-warning", "bg-muted", "bg-info",
+    "bg-info", "bg-destructive"
   ];
   let hash = 0;
   for (let i = 0; i < name.length; i++) {
@@ -383,9 +383,9 @@ const CounselorMessages = () => {
 
     const riskColorMap: Record<string, string> = {
       critical: "text-destructive",
-      high: "text-orange-600",
-      medium: "text-yellow-600",
-      elevated: "text-yellow-600",
+      high: "text-warning",
+      medium: "text-warning",
+      elevated: "text-warning",
       low: "text-success",
       normal: "text-success",
     };
@@ -1453,7 +1453,7 @@ const CounselorMessages = () => {
       setIsRequestingLounge(true);
       await api.requestSessionSpatialLounge(selectedSessionId);
       setSpatialLoungeActive(true);
-      toast.success("🌿 Heart-to-Heart Spatial Lounge opened! Entering meadow...");
+      toast.success("Heart-to-Heart Spatial Lounge opened! Entering meadow...");
       navigate(`/peer/spatial-lounge?session_id=${selectedSessionId}`);
     } catch (err: unknown) {
       toast.error(getApiErrorMessage(err, "Failed to request spatial lounge"));
@@ -1468,7 +1468,7 @@ const CounselorMessages = () => {
       setIsCancellingLounge(true);
       await api.cancelSessionSpatialLounge(selectedSessionId);
       setSpatialLoungeActive(false);
-      toast.success("🌿 Spatial Lounge invitation cancelled. It has been removed from the student's dashboard.");
+      toast.success("Spatial Lounge invitation cancelled. It has been removed from the student's dashboard.");
     } catch (err: unknown) {
       toast.error(getApiErrorMessage(err, "Failed to cancel spatial lounge"));
     } finally {
@@ -1743,10 +1743,10 @@ const CounselorMessages = () => {
             }
           }}
           className={cn(
-            "flex cursor-pointer items-center gap-2.5 border-b border-slate-100 px-3 py-3 transition-colors outline-none dark:border-slate-800/40",
+            "flex cursor-pointer items-center gap-2.5 border-b border-border px-3 py-3 transition-colors outline-none dark:border-border/40",
             isActive
-              ? "bg-slate-100/90 dark:bg-slate-800/60"
-              : "hover:bg-slate-50/70 dark:hover:bg-slate-800/25"
+              ? "bg-muted/90 dark:bg-muted/60"
+              : "hover:bg-muted/70 dark:hover:bg-muted/25"
           )}
           onClick={() => selectConversationById(chat.id)}
           onMouseEnter={() => handleRowMouseEnter(chat.id)}
@@ -1756,7 +1756,7 @@ const CounselorMessages = () => {
             className={cn(
               "flex h-10 w-10 shrink-0 items-center justify-center rounded-full shadow-sm ring-2 ring-background",
               chat.isAnonymous && chat.studentName === anonymousLabelForCounselor()
-                ? "bg-black ring-red-600/70"
+                ? "bg-black ring-destructive/70"
                 : getUserColor(chat.studentName)
             )}
           >
@@ -1780,7 +1780,7 @@ const CounselorMessages = () => {
                 </p>
                 {chat.isAnonymous && <AnonymousModeIndicator variant="inline" />}
                 {chat.isPeerAssigned && (
-                  <span className="shrink-0 rounded-full border border-sky-200 bg-sky-50 px-1.5 py-0.5 text-[8px] font-black uppercase tracking-wide text-sky-700 dark:border-sky-900/50 dark:bg-sky-950/30 dark:text-sky-200">
+                  <span className="shrink-0 rounded-full border border-info-outline bg-info-surface px-1.5 py-0.5 text-[8px] font-black uppercase tracking-wide text-info dark:border-info/50 dark:bg-info/30 dark:text-info">
                     Peer
                   </span>
                 )}
@@ -1795,7 +1795,7 @@ const CounselorMessages = () => {
               <div className="flex shrink-0 items-center gap-1">
                 {chat.unreadCount > 0 && (
                   <span
-                    className="flex h-5 min-w-[1.25rem] shrink-0 items-center justify-center rounded-full bg-emerald-500 px-1 text-[10px] font-bold text-white tabular-nums shadow-sm"
+                    className="flex h-5 min-w-[1.25rem] shrink-0 items-center justify-center rounded-full bg-success px-1 text-[10px] font-bold text-white tabular-nums shadow-sm"
                     aria-label={`${chat.unreadCount} unread message${chat.unreadCount === 1 ? "" : "s"}`}
                   >
                     {chat.unreadCount > 99 ? "99+" : chat.unreadCount}
@@ -1807,7 +1807,7 @@ const CounselorMessages = () => {
                     event.stopPropagation();
                     togglePinnedChat(chat.id);
                   }}
-                  className={cn("rounded-md p-1 text-muted-foreground hover:bg-slate-100", isPinned && "text-emerald-700")}
+                  className={cn("rounded-md p-1 text-muted-foreground hover:bg-muted", isPinned && "text-success")}
                   aria-label={isPinned ? "Unpin conversation" : "Pin conversation"}
                 >
                   <Pin className="h-3.5 w-3.5" />
@@ -1818,7 +1818,7 @@ const CounselorMessages = () => {
                     event.stopPropagation();
                     toggleArchivedChat(chat.id);
                   }}
-                  className={cn("rounded-md p-1 text-muted-foreground hover:bg-slate-100", isArchived && "text-amber-700")}
+                  className={cn("rounded-md p-1 text-muted-foreground hover:bg-muted", isArchived && "text-warning")}
                   aria-label={isArchived ? "Restore conversation" : "Archive conversation"}
                 >
                   {isArchived ? <ArchiveRestore className="h-3.5 w-3.5" /> : <Archive className="h-3.5 w-3.5" />}
@@ -1884,7 +1884,7 @@ const CounselorMessages = () => {
             <Button
               type="button"
               size="sm"
-              className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-xs px-3.5 py-1.5 shadow-sm transition-all"
+              className="inline-flex items-center gap-1.5 rounded-xl bg-success hover:bg-success text-white font-semibold text-xs px-3.5 py-1.5 shadow-sm transition-all"
               onClick={() => navigate(`/peer/spatial-lounge?session_id=${selectedSessionId}`)}
             >
               <Radio className="w-3.5 h-3.5 animate-pulse" />
@@ -1898,7 +1898,7 @@ const CounselorMessages = () => {
   }, [uploadProgress, handleRetryVoiceUpload, handleDeleteOptimistic, handleDeleteMessage, deletingMessageIds, canModerateChat, navigate, selectedSessionId]);
 
   return (
-    <div className="h-[100dvh] min-h-[100svh] overflow-hidden bg-gradient-to-br from-slate-100/60 via-background to-emerald-100/30">
+    <div className="h-[100dvh] min-h-[100svh] overflow-hidden bg-gradient-to-br from-muted/60 via-background to-success/30">
       <DashboardSidebar
         items={navItems}
         userType={isPeerCounselor ? "peer" : "counselor"}
@@ -1920,7 +1920,7 @@ const CounselorMessages = () => {
             <Card
               variant="glass"
               className={cn(
-                "shrink-0 hidden lg:flex lg:flex-col lg:rounded-2xl lg:border lg:border-slate-200/80 lg:bg-background/95 lg:shadow-lg lg:shadow-slate-200/40",
+                "shrink-0 hidden lg:flex lg:flex-col lg:rounded-2xl lg:border lg:border-border/80 lg:bg-background/95 lg:shadow-lg ",
                 "min-h-0 lg:h-full lg:w-96",
                 selectedSessionId ? "hidden lg:flex" : "flex flex-col"
               )}
@@ -1934,12 +1934,12 @@ const CounselorMessages = () => {
                         ? "Search chats..."
                         : "Search conversations..."
                     }
-                    className="pl-9 rounded-xl border-slate-200/80 bg-white/90 shadow-sm"
+                    className="pl-9 rounded-xl border-border/80 bg-white/90 shadow-sm"
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
                   />
                 </div>
-                <div className="mt-3 grid grid-cols-3 gap-1 rounded-xl border border-slate-200/80 bg-white/80 p-1 shadow-sm">
+                <div className="mt-3 grid grid-cols-3 gap-1 rounded-xl border border-border/80 bg-white/80 p-1 shadow-sm">
                   {([
                     ["active", "Active"],
                     ["pinned", "Pinned"],
@@ -1952,8 +1952,8 @@ const CounselorMessages = () => {
                       className={cn(
                         "rounded-lg px-2 py-1.5 text-xs font-semibold transition-all",
                         conversationFilter === id
-                          ? "bg-slate-900 text-white shadow-sm"
-                          : "text-muted-foreground hover:bg-slate-50"
+                          ? "bg-card text-white shadow-sm"
+                          : "text-muted-foreground hover:bg-muted"
                       )}
                     >
                       {label}
@@ -1961,15 +1961,15 @@ const CounselorMessages = () => {
                   ))}
                 </div>
                 {showSupervisionColumn && (
-                  <div className="mt-3 flex items-center gap-2 rounded-xl border border-slate-200/80 bg-white/80 p-1 shadow-sm">
+                  <div className="mt-3 flex items-center gap-2 rounded-xl border border-border/80 bg-white/80 p-1 shadow-sm">
                     <button
                       type="button"
                       onClick={() => setSidebarLane("direct")}
                       className={cn(
                         "flex-1 rounded-lg px-3 py-2 text-left transition-all",
                         sidebarLane === "direct"
-                          ? "bg-emerald-500 text-white shadow"
-                          : "text-muted-foreground hover:bg-slate-50"
+                          ? "bg-success text-white shadow"
+                          : "text-muted-foreground hover:bg-muted"
                       )}
                     >
                       <p className="text-[11px] font-bold">Direct Chats</p>
@@ -1983,8 +1983,8 @@ const CounselorMessages = () => {
                       className={cn(
                         "flex-1 rounded-lg px-3 py-2 text-left transition-all",
                         sidebarLane === "supervision"
-                          ? "bg-blue-600 text-white shadow"
-                          : "text-muted-foreground hover:bg-slate-50"
+                          ? "bg-info text-white shadow"
+                          : "text-muted-foreground hover:bg-muted"
                       )}
                     >
                       <p className="text-[11px] font-bold">Supervision</p>
@@ -2065,7 +2065,7 @@ const CounselorMessages = () => {
                       )
                     ) : !isLoadingChats && filteredChats.length === 0 ? (
                       <div className="p-6 text-center text-sm text-muted-foreground">
-                        <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-2xl bg-emerald-100/80 text-emerald-700">
+                        <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-2xl bg-success-surface text-success">
                           <MessageSquare className="h-6 w-6" />
                         </div>
                         No conversations found
@@ -2080,7 +2080,7 @@ const CounselorMessages = () => {
 
             <Card
               variant="glass"
-              className={`flex min-h-0 flex-1 min-w-0 flex-col overflow-hidden lg:ml-4 lg:rounded-2xl lg:border lg:border-slate-200/80 lg:shadow-lg lg:shadow-slate-200/35 ${!selectedSessionId ? "hidden lg:flex" : "flex"}`}
+              className={`flex min-h-0 flex-1 min-w-0 flex-col overflow-hidden lg:ml-4 lg:rounded-2xl lg:border lg:border-border/80 lg:shadow-lg  ${!selectedSessionId ? "hidden lg:flex" : "flex"}`}
             >
               <CardHeader className="shrink-0 space-y-0 border-b border-border/60 bg-background/80 px-3 py-3 backdrop-blur-xl sm:px-5">
                 <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
@@ -2095,7 +2095,7 @@ const CounselorMessages = () => {
                       className={cn(
                         "flex h-11 w-11 shrink-0 items-center justify-center rounded-full shadow-inner ring-2 ring-background",
                         selectedChat?.isAnonymous && selectedChat?.studentName === anonymousLabelForCounselor()
-                          ? "bg-black ring-red-600/70"
+                          ? "bg-black ring-destructive/70"
                           : getUserColor(selectedChat?.studentName || "Student")
                       )}
                     >
@@ -2112,11 +2112,11 @@ const CounselorMessages = () => {
                           <AnonymousModeIndicator variant="badge" audience="counselor" />
                         )}
                         {selectedChatIsSharedPeerCase && (
-                          <span className="rounded-md border border-sky-200 bg-sky-50 px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-wide text-sky-700 dark:border-sky-900/50 dark:bg-sky-950/30 dark:text-sky-200">
+                          <span className="rounded-md border border-info-outline bg-info-surface px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-wide text-info dark:border-info/50 dark:bg-info/30 dark:text-info">
                             Shared Peer Case
                           </span>
                         )}
-                        <div className="hidden items-center gap-2 rounded-full border border-emerald-100 bg-emerald-50 px-2.5 py-1 text-[9px] font-bold uppercase tracking-widest text-emerald-600 xl:flex">
+                        <div className="hidden items-center gap-2 rounded-full border border-success-outline bg-success-surface px-2.5 py-1 text-[9px] font-bold uppercase tracking-widest text-success xl:flex">
                           <Shield className="h-3 w-3" />
                           <span>Active</span>
                         </div>
@@ -2126,13 +2126,13 @@ const CounselorMessages = () => {
                         <span
                           className={cn(
                             "h-2 w-2 shrink-0 rounded-full",
-                            selectedChatIsOnline ? "animate-pulse bg-emerald-500" : "bg-muted-foreground/40"
+                            selectedChatIsOnline ? "animate-pulse bg-success" : "bg-muted-foreground/40"
                           )}
                         />
                         <p
                           className={cn(
                             "truncate text-[11px] font-medium",
-                            selectedChatIsOnline ? "text-emerald-600 dark:text-emerald-400" : "text-muted-foreground"
+                            selectedChatIsOnline ? "text-success dark:text-success" : "text-muted-foreground"
                           )}
                         >
                           {selectedChat ? (selectedChatIsOnline ? "Online" : "Away") : ""}
@@ -2140,15 +2140,15 @@ const CounselorMessages = () => {
                       </div>
                       {selectedChat && (
                         <div className="flex max-w-full flex-wrap items-center gap-1.5 pt-1 max-[380px]:hidden">
-                          <span className="hidden rounded-full border border-slate-200 bg-white/80 px-2 py-0.5 text-[10px] font-medium text-slate-700 dark:border-slate-800 dark:bg-slate-900/70 dark:text-slate-200 min-[420px]:inline-flex">
+                          <span className="hidden rounded-full border border-border bg-white/80 px-2 py-0.5 text-[10px] font-medium text-foreground dark:border-border dark:bg-card/70 dark:text-foreground min-[420px]:inline-flex">
                             Student: {selectedChat.studentName}
                           </span>
                           {activePeerParticipant && (
-                            <span className="rounded-full border border-sky-200 bg-sky-50 px-2 py-0.5 text-[10px] font-bold text-sky-700 dark:border-sky-900/50 dark:bg-sky-950/30 dark:text-sky-200">
+                            <span className="rounded-full border border-info-outline bg-info-surface px-2 py-0.5 text-[10px] font-bold text-info dark:border-info/50 dark:bg-info/30 dark:text-info">
                               Peer Counselor: {activePeerParticipant.name}
                             </span>
                           )}
-                          <span className="rounded-full border border-blue-200 bg-blue-50 px-2 py-0.5 text-[10px] font-semibold text-blue-700 dark:border-blue-900/50 dark:bg-blue-950/30 dark:text-blue-200">
+                          <span className="rounded-full border border-info-outline bg-info-surface px-2 py-0.5 text-[10px] font-semibold text-info dark:border-info/50 dark:bg-info/30 dark:text-info">
                             Counselor: {selectedChat.counselorName}
                           </span>
                         </div>
@@ -2169,7 +2169,7 @@ const CounselorMessages = () => {
                             {briefOpen ? "Hide Brief" : "Session Brief"}
                           </span>
                           {briefData?.riskLevel && briefData.riskLevel !== "normal" && briefData.riskLevel !== "low" && (
-                            <span className={`h-2 w-2 rounded-full shrink-0 ${briefData.riskLevel === "critical" || briefData.riskLevel === "high" ? "bg-destructive" : "bg-yellow-500"}`} />
+                            <span className={`h-2 w-2 rounded-full shrink-0 ${briefData.riskLevel === "critical" || briefData.riskLevel === "high" ? "bg-destructive" : "bg-warning"}`} />
                           )}
                         </Button>
                       )}
@@ -2180,13 +2180,13 @@ const CounselorMessages = () => {
                           className={cn(
                             "h-9 shrink-0 gap-1.5 rounded-xl px-3 transition-all",
                             spatialLoungeActive
-                              ? "bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm animate-pulse"
-                              : "border-emerald-500/30 bg-emerald-500/10 text-emerald-700 hover:bg-emerald-500/20 dark:text-emerald-300"
+                              ? "bg-success hover:bg-success text-white shadow-sm animate-pulse"
+                              : "border-success/30 bg-success/10 text-success hover:bg-success/20 dark:text-success"
                           )}
                           onClick={handleSpatialLoungeAction}
                           disabled={isRequestingLounge}
                         >
-                          <Radio className="h-3.5 w-3.5 shrink-0 text-emerald-500 dark:text-emerald-400" />
+                          <Radio className="h-3.5 w-3.5 shrink-0 text-success dark:text-success" />
                           <span className="text-xs font-semibold">
                             {isRequestingLounge
                               ? "Opening..."
@@ -2224,12 +2224,12 @@ const CounselorMessages = () => {
                             {isPeerCounselor && (
                               <>
                                 <DropdownMenuItem onClick={() => void handleSpatialLoungeAction()} disabled={isRequestingLounge}>
-                                  <Radio className="mr-2 h-4 w-4 text-emerald-500" />
+                                  <Radio className="mr-2 h-4 w-4 text-success" />
                                   {spatialLoungeActive ? "Enter Spatial Lounge" : "Request Spatial Lounge"}
                                 </DropdownMenuItem>
                                 {spatialLoungeActive && (
                                   <DropdownMenuItem
-                                    className="text-rose-600 focus:text-rose-700 dark:text-rose-400"
+                                    className="text-destructive focus:text-destructive dark:text-destructive"
                                     onClick={() => void handleCancelSpatialLounge()}
                                     disabled={isCancellingLounge}
                                   >
@@ -2242,7 +2242,7 @@ const CounselorMessages = () => {
                                   {isEscalating ? "Escalating..." : "Escalate to counselor"}
                                 </DropdownMenuItem>
                                 <DropdownMenuItem
-                                  className="text-orange-700 focus:text-orange-800 dark:text-orange-300 dark:focus:text-orange-200"
+                                  className="text-warning focus:text-warning dark:text-warning dark:focus:text-warning"
                                   onClick={() => void handleFlagUrgent()}
                                   disabled={isFlaggingUrgent}
                                 >
@@ -2261,14 +2261,14 @@ const CounselorMessages = () => {
 
               {/* Spatial Lounge Active Banner for Peer Counselor */}
               {isPeerCounselor && spatialLoungeActive && (
-                <div className="flex items-center justify-between gap-3 border-b border-emerald-500/30 bg-emerald-950/20 px-4 py-2 text-xs">
-                  <div className="flex items-center gap-2 text-emerald-700 dark:text-emerald-300">
-                    <Radio className="h-4 w-4 animate-pulse text-emerald-500" />
+                <div className="flex items-center justify-between gap-3 border-b border-success/30 bg-success/20 px-4 py-2 text-xs">
+                  <div className="flex items-center gap-2 text-success dark:text-success">
+                    <Radio className="h-4 w-4 animate-pulse text-success" />
                     <span>Heart-to-Heart Spatial Lounge is active for this session.</span>
                   </div>
                   <Button
                     size="sm"
-                    className="h-7 text-xs bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg px-2.5 font-medium shadow-sm"
+                    className="h-7 text-xs bg-success hover:bg-success text-white rounded-lg px-2.5 font-medium shadow-sm"
                     onClick={() => navigate(`/peer/spatial-lounge?session_id=${selectedSessionId}`)}
                   >
                     Enter Meadow
@@ -2278,7 +2278,7 @@ const CounselorMessages = () => {
 
               {/* â”€â”€ Session Prep Briefing Panel â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */}
               {briefOpen && !isPeerCounselor && selectedChat?.studentId && (
-                <div className="shrink-0 border-b border-border/60 bg-gradient-to-r from-sky-50/80 via-background to-emerald-50/50 px-4 py-3 animate-in slide-in-from-top-1 duration-200">
+                <div className="shrink-0 border-b border-border/60 bg-gradient-to-r from-info/80 via-background to-success/50 px-4 py-3 animate-in slide-in-from-top-1 duration-200">
                   {briefLoading && !briefData ? (
                     <div className="flex items-center gap-2 text-xs text-muted-foreground">
                       <Loader2 className="h-3.5 w-3.5 animate-spin" />
@@ -2311,7 +2311,7 @@ const CounselorMessages = () => {
                           {briefData.moodScore !== null && (
                             <div className="flex items-center gap-1.5 text-xs">
                               <span className="font-medium text-muted-foreground">Wellness</span>
-                              <span className={`font-bold ${briefData.moodScore >= 60 ? "text-success" : briefData.moodScore >= 40 ? "text-yellow-600" : "text-destructive"}`}>
+                              <span className={`font-bold ${briefData.moodScore >= 60 ? "text-success" : briefData.moodScore >= 40 ? "text-warning" : "text-destructive"}`}>
                                 {briefData.moodScore}%
                               </span>
                             </div>
@@ -2319,7 +2319,7 @@ const CounselorMessages = () => {
                           {briefData.stressLevel !== null && (
                             <div className="flex items-center gap-1.5 text-xs">
                               <span className="font-medium text-muted-foreground">Stress</span>
-                              <span className={`font-bold ${briefData.stressLevel <= 40 ? "text-success" : briefData.stressLevel <= 70 ? "text-yellow-600" : "text-destructive"}`}>
+                              <span className={`font-bold ${briefData.stressLevel <= 40 ? "text-success" : briefData.stressLevel <= 70 ? "text-warning" : "text-destructive"}`}>
                                 {briefData.stressLevel}%
                               </span>
                             </div>
@@ -2327,7 +2327,7 @@ const CounselorMessages = () => {
                           {briefData.burnoutIndex !== null && (
                             <div className="flex items-center gap-1.5 text-xs">
                               <span className="font-medium text-muted-foreground">Burnout</span>
-                              <span className={`font-bold ${briefData.burnoutIndex <= 30 ? "text-success" : briefData.burnoutIndex <= 60 ? "text-yellow-600" : "text-destructive"}`}>
+                              <span className={`font-bold ${briefData.burnoutIndex <= 30 ? "text-success" : briefData.burnoutIndex <= 60 ? "text-warning" : "text-destructive"}`}>
                                 {briefData.burnoutIndex}%
                               </span>
                             </div>
@@ -2362,7 +2362,7 @@ const CounselorMessages = () => {
                 </div>
               )}
 
-              <CardContent className="flex min-h-0 flex-1 flex-col bg-gradient-to-b from-background to-slate-50/70 p-0 pt-0">
+              <CardContent className="flex min-h-0 flex-1 flex-col bg-gradient-to-b from-background to-muted/70 p-0 pt-0">
                 <>
                 {selectedSessionId && chatError && (
                   <div className="shrink-0 lg:hidden bg-destructive/10 border-b border-destructive/20 px-4 py-2 flex items-center justify-center gap-2">
@@ -2373,8 +2373,8 @@ const CounselorMessages = () => {
                 <div className="min-h-0 flex-1 flex flex-col">
                   {!selectedSessionId ? (
                     <div className="h-full flex flex-col items-center justify-center text-sm text-muted-foreground p-8 text-center space-y-4">
-                      <div className="mb-4 flex h-24 w-24 items-center justify-center rounded-[2rem] border border-emerald-200/70 bg-gradient-to-br from-emerald-100 via-white to-sky-100 shadow-lg shadow-emerald-100/60">
-                        <MessageSquare className="h-12 w-12 text-emerald-700/70" />
+                      <div className="mb-4 flex h-24 w-24 items-center justify-center rounded-[2rem] border border-success/70 bg-gradient-to-br from-success via-white to-info shadow-lg ">
+                        <MessageSquare className="h-12 w-12 text-success/70" />
                       </div>
                       <h3 className="text-2xl font-bold text-foreground">Student Conversations</h3>
                       <p className="max-w-xs">
@@ -2382,7 +2382,7 @@ const CounselorMessages = () => {
                           ? `Last activity ${formatChatListTime(selectedChat.lastActivity)}`
                           : "Select a student conversation to start chatting"}
                       </p>
-                      <div className="flex items-center gap-2 rounded-full border border-emerald-200 bg-emerald-50 px-4 py-2 text-xs text-emerald-700">
+                      <div className="flex items-center gap-2 rounded-full border border-success-outline bg-success-surface px-4 py-2 text-xs text-success">
                         <Shield className="h-3 w-3 text-success" />
                         <span>Session active</span>
                       </div>
@@ -2426,14 +2426,14 @@ const CounselorMessages = () => {
                 </div>
 
                 {role === "counselor" && selectedChatIsSharedPeerCase && (
-                  <div className="border-t border-slate-200/80 bg-slate-50/50 p-3 sm:p-4 dark:border-slate-800/40 dark:bg-slate-900/30">
-                    <div className="mx-auto flex max-w-3xl flex-col items-start justify-between gap-3 rounded-xl border border-blue-100 bg-blue-50/80 p-3 shadow-sm sm:flex-row sm:items-center dark:border-blue-900/30 dark:bg-blue-950/20">
+                  <div className="border-t border-border/80 bg-muted/50 p-3 sm:p-4 dark:border-border/40 dark:bg-card/30">
+                    <div className="mx-auto flex max-w-3xl flex-col items-start justify-between gap-3 rounded-xl border border-info-outline bg-info/80 p-3 shadow-sm sm:flex-row sm:items-center dark:border-info/30 dark:bg-info/20">
                       <div className="flex items-start gap-3">
-                        <div className="mt-0.5 rounded-lg bg-blue-500/10 p-2 text-blue-600 dark:bg-blue-500/20 dark:text-blue-400">
+                        <div className="mt-0.5 rounded-lg bg-info/10 p-2 text-info dark:bg-info/20 dark:text-info">
                           <Shield className="h-4 w-4" />
                         </div>
                         <div>
-                          <h4 className="text-sm font-semibold text-slate-900 dark:text-slate-50">
+                          <h4 className="text-sm font-semibold text-foreground dark:text-foreground">
                             Joined shared case room
                           </h4>
                           <p className="mt-0.5 text-xs leading-relaxed text-muted-foreground">
@@ -2497,10 +2497,10 @@ const CounselorMessages = () => {
       </div>
       {/* Delete Message Dialog */}
       {deleteDialogOpen && messageToDelete && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm animate-in fade-in duration-200">
-          <div className="relative w-full max-w-sm overflow-hidden rounded-[2rem] border border-slate-200 bg-white p-6 shadow-2xl dark:border-slate-800 dark:bg-slate-950 animate-in zoom-in-95 duration-200">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-card/60 backdrop-blur-sm animate-in fade-in duration-200">
+          <div className="relative w-full max-w-sm overflow-hidden rounded-[2rem] border border-border bg-white p-6 shadow-2xl dark:border-border dark:bg-background animate-in zoom-in-95 duration-200">
             <div className="space-y-4">
-              <h3 className="text-lg font-bold tracking-tight text-slate-900 dark:text-slate-50">
+              <h3 className="text-lg font-bold tracking-tight text-foreground dark:text-foreground">
                 Delete message?
               </h3>
               <p className="text-sm text-muted-foreground leading-relaxed">
@@ -2571,7 +2571,7 @@ const CounselorMessages = () => {
 
               <Button
                 variant="ghost"
-                className="w-full rounded-2xl py-5 font-medium text-sm text-slate-500 hover:text-slate-900 dark:hover:text-slate-100 hover:bg-slate-100/50 dark:hover:bg-slate-900/50 transition-colors"
+                className="w-full rounded-2xl py-5 font-medium text-sm text-muted-foreground hover:text-foreground dark:hover:text-foreground hover:bg-muted/50 dark:hover:bg-card/50 transition-colors"
                 onClick={() => {
                   setDeleteDialogOpen(false);
                   setMessageToDelete(null);

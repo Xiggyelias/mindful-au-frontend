@@ -25,7 +25,7 @@ type EscalationRow = {
 const severityClass: Record<string, string> = {
   low: "bg-success/15 text-success",
   medium: "bg-warning/15 text-warning",
-  high: "bg-orange-500/15 text-orange-600",
+  high: "bg-warning/15 text-warning",
   critical: "bg-destructive/15 text-destructive",
 };
 

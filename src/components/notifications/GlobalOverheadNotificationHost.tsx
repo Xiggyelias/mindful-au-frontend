@@ -413,14 +413,20 @@ export function GlobalOverheadNotificationHost() {
       role="region"
       aria-label="Overhead notifications"
       className={cn(
-        "fixed top-0 inset-x-0 z-[120] w-full text-white shadow-2xl transition-all duration-300 animate-in slide-in-from-top-4",
+        "fixed top-0 inset-x-0 z-[120] w-full shadow-2xl transition-all duration-300 animate-in slide-in-from-top-4",
+        // Colour is reserved for things that are actually urgent. An everyday notice —
+        // a wellness tip, a new message — used to arrive as a blue gradient bar with
+        // hardcoded white text, which made it the loudest element on every page (and
+        // unreadable in light mode), and put a third colour system above a red-branded
+        // app. Routine notices are now a neutral surface; only an emergency, a call
+        // invite or a completed appointment earn a colour, and then they get a solid one.
         cat.isEmergency
-          ? "bg-gradient-to-r from-red-600 via-rose-600 to-red-700 border-b-2 border-red-800"
+          ? "bg-destructive text-destructive-foreground border-b-2 border-destructive/60"
           : cat.isCallInvite
-          ? "bg-gradient-to-r from-amber-600 via-orange-600 to-amber-700 border-b border-amber-800"
+          ? "bg-warning text-warning-foreground border-b border-warning/60"
           : cat.isAppointmentCompleted
-          ? "bg-gradient-to-r from-slate-900 via-emerald-950 to-slate-900 border-b border-emerald-900/50"
-          : "bg-gradient-to-r from-slate-900 via-indigo-950 to-slate-900 border-b border-indigo-900/50"
+          ? "bg-success text-success-foreground border-b border-success/60"
+          : "bg-card text-foreground border-b border-border"
       )}
     >
       <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-3 py-2 sm:px-6 sm:py-2.5">
@@ -430,46 +436,46 @@ export function GlobalOverheadNotificationHost() {
           <span className="relative flex h-2.5 w-2.5 shrink-0">
             {cat.isEmergency ? (
               <>
-                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-white opacity-90" />
-                <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-white" />
+                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-current opacity-60" />
+                <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-current" />
               </>
             ) : cat.isCallInvite ? (
               <>
-                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-amber-300 opacity-90" />
-                <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-amber-300" />
+                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-warning opacity-90" />
+                <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-warning" />
               </>
             ) : (
-              <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-indigo-300" />
+              <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-primary" />
             )}
           </span>
 
           {/* Icon + Badge */}
           <div className="flex shrink-0 items-center gap-1.5">
             {cat.isEmergency ? (
-              <ShieldAlert className="h-4 w-4 shrink-0 text-white animate-pulse" />
+              <ShieldAlert className="h-4 w-4 shrink-0 animate-pulse" />
             ) : cat.isCallInvite ? (
-              <Video className="h-4 w-4 shrink-0 text-white animate-bounce" />
+              <Video className="h-4 w-4 shrink-0 animate-bounce" />
             ) : cat.isAppointmentCompleted || cat.isAppointment ? (
-              <Calendar className="h-4 w-4 shrink-0 text-white" />
+              <Calendar className="h-4 w-4 shrink-0" />
             ) : cat.isMessage ? (
-              <MessageSquare className="h-4 w-4 shrink-0 text-indigo-200" />
+              <MessageSquare className="h-4 w-4 shrink-0 text-primary" />
             ) : (
-              <Bell className="h-4 w-4 shrink-0 text-indigo-200" />
+              <Bell className="h-4 w-4 shrink-0 text-primary" />
             )}
 
             <Badge
               variant="outline"
               className={cn(
-                "border-white/30 text-[10px] font-bold uppercase tracking-wider px-1.5 py-0.5",
+                "border-current/30 text-[10px] font-bold uppercase tracking-wider px-1.5 py-0.5",
                 cat.isEmergency
-                  ? "bg-white/20 text-white"
+                  ? "bg-current/15"
                   : cat.isCallInvite
-                  ? "bg-amber-950/40 text-amber-100"
+                  ? "bg-warning-surface text-warning"
                   : cat.isAppointmentCompleted
-                  ? "bg-emerald-900/40 text-emerald-100 border-emerald-500/30"
+                  ? "bg-success-surface text-success border-success/30"
                   : cat.isAppointment
-                  ? "bg-sky-900/40 text-sky-100 border-sky-500/30"
-                  : "bg-indigo-900/40 text-indigo-100"
+                  ? "bg-info-surface text-info border-info/30"
+                  : "bg-info-surface text-info"
               )}
             >
               {cat.isEmergency
@@ -500,7 +506,7 @@ export function GlobalOverheadNotificationHost() {
               </span>
               <button
                 type="button"
-                className="hover:text-white/80 p-0.5"
+                className="hover:opacity-80 p-0.5"
                 onClick={() =>
                   setActiveIndex((prev) =>
                     prev > 0 ? prev - 1 : sortedAlerts.length - 1
@@ -513,7 +519,7 @@ export function GlobalOverheadNotificationHost() {
               </button>
               <button
                 type="button"
-                className="hover:text-white/80 p-0.5"
+                className="hover:opacity-80 p-0.5"
                 onClick={() =>
                   setActiveIndex((prev) =>
                     prev < sortedAlerts.length - 1 ? prev + 1 : 0
@@ -537,12 +543,12 @@ export function GlobalOverheadNotificationHost() {
               className={cn(
                 "h-7 px-3 text-xs font-bold shadow-md transition-all rounded-full",
                 cat.isEmergency
-                  ? "bg-white text-red-600 hover:bg-white/90 hover:text-red-700"
+                  ? "bg-destructive-foreground text-destructive hover:bg-destructive-foreground/90"
                   : cat.isCallInvite
-                  ? "bg-white text-amber-800 hover:bg-white/90 hover:text-amber-900"
+                  ? "bg-warning-foreground text-warning hover:bg-warning-foreground/90"
                   : cat.isAppointmentCompleted
-                  ? "bg-emerald-500 text-white hover:bg-emerald-400"
-                  : "bg-indigo-500 text-white hover:bg-indigo-400"
+                  ? "bg-success-foreground text-success hover:bg-success-foreground/90"
+                  : "bg-primary text-primary-foreground hover:bg-primary/90"
               )}
               onClick={() => handleActionClick(currentAlert)}
             >
@@ -563,7 +569,7 @@ export function GlobalOverheadNotificationHost() {
               type="button"
               variant="ghost"
               size="sm"
-              className="h-7 px-2 text-[11px] text-white/80 hover:bg-white/15 hover:text-white rounded-full hidden md:inline-flex"
+              className="h-7 px-2 text-[11px] opacity-80 hover:bg-current/10 hover:opacity-100 rounded-full hidden md:inline-flex"
               onClick={handleDismissAll}
             >
               <CheckCheck className="mr-1 h-3 w-3" />
@@ -575,7 +581,7 @@ export function GlobalOverheadNotificationHost() {
             type="button"
             variant="ghost"
             size="icon"
-            className="h-7 w-7 text-white/90 hover:bg-white/20 hover:text-white rounded-full"
+            className="h-7 w-7 opacity-90 hover:bg-current/15 hover:opacity-100 rounded-full"
             onClick={() => handleDismiss(currentAlert.id)}
             title="Dismiss alert"
             aria-label="Dismiss alert"

@@ -292,7 +292,7 @@ const StudentHistory = () => {
                                   : session.status === "cancelled" || session.status === "inactive"
                                   ? "border-destructive/40 bg-destructive/10 text-destructive"
                                   : session.status === "active"
-                                  ? "border-emerald-500/40 bg-emerald-500/10 text-emerald-600"
+                                  ? "border-success/40 bg-success/10 text-success"
                                   : "border-warning/40 bg-warning/10 text-warning"
                               }`}
                             >

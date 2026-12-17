@@ -242,7 +242,7 @@ const CounselorLogin = () => {
                   Are you an admin?{" "}
                   <Link
                     to="/admin/login"
-                    className="inline-block -my-2 py-2 text-purple-400 hover:underline font-medium"
+                    className="inline-block -my-2 py-2 text-muted-foreground hover:underline font-medium"
                   >
                     Admin Login
                   </Link>

@@ -142,9 +142,9 @@ const AdminAnalytics = () => {
 
   const riskBarColor = (level: string): string => {
     switch (level.toLowerCase()) {
-      case "low": return "bg-emerald-500";
-      case "medium": return "bg-amber-400";
-      case "high": return "bg-orange-500";
+      case "low": return "bg-success";
+      case "medium": return "bg-warning";
+      case "high": return "bg-warning";
       case "critical": return "bg-destructive";
       default: return "";
     }

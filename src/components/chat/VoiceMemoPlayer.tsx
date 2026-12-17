@@ -101,7 +101,7 @@ export function VoiceMemoPlayer({
   const analyserRef = useRef<AnalyserNode | null>(null);
   const sourceNodeRef = useRef<MediaElementAudioSourceNode | null>(null);
   const animFrameRef = useRef<number | null>(null);
-  // Live bar heights while playing (null → show static waveform)
+  // Live bar heights while playing (null show static waveform)
   const [liveBarHeights, setLiveBarHeights] = useState<number[] | null>(null);
 
   // Low-bandwidth detection
@@ -147,7 +147,7 @@ export function VoiceMemoPlayer({
         const hi = Math.max(lo + 1, Math.floor((i + 1) * step));
         let sum = 0;
         for (let j = lo; j < hi; j++) sum += dataArray[j] ?? 0;
-        // Normalise 0-255 range → 0-1, keep a visible minimum
+        // Normalise 0-255 range 0-1, keep a visible minimum
         levels.push(Math.max(0.06, Math.min(1, sum / ((hi - lo) * 220))));
       }
       setLiveBarHeights(levels);

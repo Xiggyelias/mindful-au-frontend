@@ -37,23 +37,23 @@ export const DailyTipCard = ({
 }: DailyTipCardProps) => {
   return (
     <Card
-      className={`overflow-hidden border border-sky-200/60 bg-[linear-gradient(145deg,rgba(240,249,255,0.96),rgba(236,253,245,0.96))] shadow-[0_18px_50px_-28px_rgba(14,116,144,0.4)] dark:border-sky-900/60 dark:bg-[linear-gradient(145deg,rgba(8,47,73,0.72),rgba(6,78,59,0.68))] ${className ?? ""}`}
+      className={`overflow-hidden border border-border bg-card shadow-lg ${className ?? ""}`}
     >
-      <CardHeader className="space-y-4 border-b border-sky-200/50 bg-white/35 backdrop-blur-sm dark:border-sky-900/50 dark:bg-slate-950/10">
+      <CardHeader className="space-y-4 border-b border-border bg-muted/30 backdrop-blur-sm">
         <div className="flex items-start justify-between gap-3">
           <div className="space-y-2">
-            <CardTitle className="flex items-center gap-2 text-lg text-slate-900 dark:text-slate-50">
-              <span className="flex h-10 w-10 items-center justify-center rounded-2xl bg-emerald-500/15 text-emerald-700 dark:text-emerald-200">
+            <CardTitle className="flex items-center gap-2 text-lg text-foreground">
+              <span className="flex h-10 w-10 items-center justify-center rounded-2xl tile-brand">
                 <Leaf className="h-5 w-5" />
               </span>
               {title}
             </CardTitle>
-            <p className="max-w-xl text-sm leading-6 text-slate-600 dark:text-slate-300">
+            <p className="max-w-xl text-sm leading-6 text-muted-foreground">
               Small, supportive guidance for today. Wellness tips are short by design so they stay easy to use even on busy or low-bandwidth days.
             </p>
           </div>
           {tip?.category ? (
-            <Badge className="whitespace-nowrap border border-emerald-300/60 bg-emerald-500/10 text-emerald-800 dark:border-emerald-800/60 dark:bg-emerald-500/20 dark:text-emerald-100">
+            <Badge className="whitespace-nowrap pill-neutral">
               {tip.category}
             </Badge>
           ) : null}
@@ -61,24 +61,24 @@ export const DailyTipCard = ({
       </CardHeader>
       <CardContent className="space-y-4 p-5">
         {isLoading ? (
-          <div className="rounded-3xl border border-dashed border-sky-200/70 bg-white/50 px-4 py-8 text-center text-sm text-slate-600 dark:border-sky-900/60 dark:bg-slate-950/10 dark:text-slate-300">
+          <div className="rounded-3xl border border-dashed border-border bg-muted/20 px-4 py-8 text-center text-sm text-muted-foreground">
             <Loader2 className="mx-auto mb-2 h-4 w-4 animate-spin" />
             Loading today&apos;s wellness tip...
           </div>
         ) : tip ? (
           <>
-            <div className="rounded-[1.75rem] border border-sky-200/70 bg-white/70 p-5 shadow-sm dark:border-sky-900/60 dark:bg-slate-950/15">
+            <div className="rounded-[1.75rem] border border-border bg-background/60 p-5 shadow-sm">
               <div className="flex items-start justify-between gap-3">
                 <div>
-                  <p className="text-base font-semibold text-slate-900 dark:text-slate-50">
+                  <p className="text-base font-semibold text-foreground">
                     {tip.title}
                   </p>
-                  <p className="mt-3 text-sm leading-7 text-slate-700 dark:text-slate-200">
+                  <p className="mt-3 text-sm leading-7 text-foreground">
                     {tip.content}
                   </p>
                 </div>
                 {tip.is_favorite ? (
-                  <span className="flex h-10 w-10 items-center justify-center rounded-2xl bg-rose-500/10 text-rose-600 dark:text-rose-200">
+                  <span className="flex h-10 w-10 items-center justify-center rounded-2xl bg-destructive/10 text-destructive">
                     <Heart className="h-4 w-4 fill-current" />
                   </span>
                 ) : null}
@@ -86,25 +86,25 @@ export const DailyTipCard = ({
             </div>
             <div className="flex flex-wrap items-center gap-2">
               {tip.personalized ? (
-                <Badge variant="outline" className="gap-1 border-sky-300/70 bg-sky-500/10 text-sky-700 dark:border-sky-800/70 dark:bg-sky-500/20 dark:text-sky-100">
+                <Badge variant="outline" className="gap-1 pill-neutral">
                   <Sparkles className="h-3 w-3" />
                   Personalized for today
                 </Badge>
               ) : null}
               {tip.mood ? (
-                <Badge variant="outline" className="capitalize border-emerald-300/70 bg-emerald-500/10 text-emerald-700 dark:border-emerald-800/70 dark:bg-emerald-500/20 dark:text-emerald-100">
+                <Badge variant="outline" className="capitalize pill-neutral">
                   Mood: {tip.mood}
                 </Badge>
               ) : null}
               {tip.served_for_date ? (
-                <Badge variant="outline" className="border-slate-300/70 bg-white/60 text-slate-600 dark:border-slate-700/70 dark:bg-slate-950/10 dark:text-slate-300">
+                <Badge variant="outline" className="border-border/70 bg-white/60 text-muted-foreground">
                   {tip.served_for_date}
                 </Badge>
               ) : null}
             </div>
           </>
         ) : (
-          <div className="rounded-3xl border border-dashed border-sky-200/70 bg-white/50 px-4 py-8 text-sm text-slate-600 dark:border-sky-900/60 dark:bg-slate-950/10 dark:text-slate-300">
+          <div className="rounded-3xl border border-dashed border-border bg-muted/20 px-4 py-8 text-sm text-muted-foreground">
             {error || "No active wellness tip is available right now."}
           </div>
         )}

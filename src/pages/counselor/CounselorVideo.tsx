@@ -179,9 +179,9 @@ const CounselorVideo = () => {
   // Single owner of the call ringtone on this page. Two separate effects both calling the
   // shared start/stopCallRingtone() would fight — the ringback effect's stop() would silence
   // the incoming ring the moment isIncomingCall flipped true. Precedence, highest first:
-  //   1. Incoming call ringing IN (receiver) — this must win.
-  //   2. Ringing OUT / ringback (caller): still connecting, no media yet, nobody answered.
-  //   3. Otherwise silent (idle or connected).
+  // 1. Incoming call ringing IN (receiver) — this must win.
+  // 2. Ringing OUT / ringback (caller): still connecting, no media yet, nobody answered.
+  // 3. Otherwise silent (idle or connected).
   useEffect(() => {
     if (isIncomingCall) {
       startCallRingtone(incomingAudioOnly ? "audio" : "video", "call-page");
@@ -1245,7 +1245,7 @@ const CounselorVideo = () => {
                   <Alert className={cn(
                     isRelayError 
                       ? "border-destructive/50 bg-destructive/5 text-destructive-foreground" 
-                      : "border-amber-500/40 bg-amber-500/5 text-foreground"
+                      : "border-warning/40 bg-warning/5 text-foreground"
                   )}>
                     <AlertTriangle className={cn("h-4 w-4", isRelayError && "text-destructive")} />
                     <AlertTitle className="font-bold">
@@ -1271,8 +1271,8 @@ const CounselorVideo = () => {
                 )}
 
                 {isDisconnected && !isConnected && !isConnecting && !localStream && !isStartingActiveSession && (
-                  <Alert className="border-amber-500/40 bg-amber-500/5 text-foreground">
-                    <WifiOff className="h-4 w-4 text-amber-500" />
+                  <Alert className="border-warning/40 bg-warning/5 text-foreground">
+                    <WifiOff className="h-4 w-4 text-warning" />
                     <AlertTitle>Connection lost</AlertTitle>
                     <AlertDescription className="mt-2 flex flex-wrap items-center gap-3">
                       <span className="text-sm">
@@ -1358,9 +1358,9 @@ const CounselorVideo = () => {
                             className={cn(
                               "rounded-full px-3 py-1",
                               isConnected
-                                ? "border-emerald-500/30 bg-emerald-500/10 text-emerald-700"
+                                ? "border-success/30 bg-success/10 text-success"
                                 : isConnecting || isStartingActiveSession
-                                ? "border-amber-500/30 bg-amber-500/10 text-amber-700"
+                                ? "border-warning/30 bg-warning/10 text-warning"
                                 : "border-border/70 bg-background/70 text-muted-foreground"
                             )}
                           >
@@ -1449,7 +1449,7 @@ const CounselorVideo = () => {
                           )}
                         </div>
 
-                        <div className="absolute bottom-4 right-4 w-24 overflow-hidden rounded-[20px] border border-white/25 bg-slate-950/80 shadow-2xl shadow-slate-950/40 sm:w-32 md:w-40 lg:w-48">
+                        <div className="absolute bottom-4 right-4 w-24 overflow-hidden rounded-[20px] border border-white/25 bg-background/80 shadow-2xl sm:w-32 md:w-40 lg:w-48">
                           <div className="pointer-events-none absolute left-2 top-2 z-10">
                             <Badge
                               variant="secondary"
@@ -1471,7 +1471,7 @@ const CounselorVideo = () => {
                                 style={{ transform: "scaleX(-1)" }}
                               />
                             ) : (
-                              <div className="flex h-full flex-col items-center justify-center gap-2 bg-slate-950/80 px-3 text-center text-white/75">
+                              <div className="flex h-full flex-col items-center justify-center gap-2 bg-background/80 px-3 text-center text-white/75">
                                 {isVideoOff ? (
                                   <VideoOff className="h-6 w-6" />
                                 ) : isAudioOnly ? (
@@ -1608,17 +1608,17 @@ const CounselorVideo = () => {
                               {noteSaveError}
                             </span>
                           ) : noteText !== lastSavedText && noteText !== "" ? (
-                            <span className="text-amber-500 font-medium flex items-center gap-1">
-                              <span className="h-1.5 w-1.5 rounded-full bg-amber-500 animate-pulse" />
+                            <span className="text-warning font-medium flex items-center gap-1">
+                              <span className="h-1.5 w-1.5 rounded-full bg-warning animate-pulse" />
                               Draft unsaved...
                             </span>
                           ) : lastSavedAt ? (
-                            <span className="text-emerald-500 font-semibold flex items-center gap-1">
+                            <span className="text-success font-semibold flex items-center gap-1">
                               <Check className="h-3 w-3" />
                               Saved {lastSavedAt}
                             </span>
                           ) : noteText !== "" ? (
-                            <span className="text-emerald-500 font-semibold flex items-center gap-1">
+                            <span className="text-success font-semibold flex items-center gap-1">
                               <Check className="h-3 w-3" />
                               Saved
                             </span>
@@ -1674,7 +1674,7 @@ const CounselorVideo = () => {
                     />
                     <div className="flex items-center justify-between text-[10px] text-muted-foreground/60 px-0.5">
                       <span>Encrypted & auto-saved to session record</span>
-                      <span className={`tabular-nums ${noteText.length > 4500 ? (noteText.length >= 5000 ? "text-destructive font-bold" : "text-amber-500 font-semibold") : ""}`}>
+                      <span className={`tabular-nums ${noteText.length > 4500 ? (noteText.length >= 5000 ? "text-destructive font-bold" : "text-warning font-semibold") : ""}`}>
                         {noteText.length}/5000
                       </span>
                     </div>
@@ -1804,12 +1804,12 @@ const CounselorVideo = () => {
                                 </>
                               ) : isActive && isConnected ? (
                                 <>
-                                  <Video className="h-3.5 w-3.5 text-emerald-400" />
+                                  <Video className="h-3.5 w-3.5 text-success" />
                                   Live in Call
                                 </>
                               ) : isHostingThisSession ? (
                                 <>
-                                  <Loader2 className="h-3.5 w-3.5 animate-spin text-amber-400" />
+                                  <Loader2 className="h-3.5 w-3.5 animate-spin text-warning" />
                                   In Room (Waiting for Student)
                                 </>
                               ) : (

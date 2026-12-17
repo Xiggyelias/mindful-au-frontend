@@ -222,7 +222,7 @@ export function StudentIncomingCallBanner({
               className={cn(
                 "flex flex-col gap-3 rounded-2xl border px-4 py-3 backdrop-blur-md sm:flex-row sm:items-center sm:justify-between",
                 callAnonymous
-                  ? "border-red-600/90 bg-black text-white shadow-[0_0_0_1px_rgba(255,255,255,0.08)]"
+                  ? "border-destructive/90 bg-black text-white shadow-[0_0_0_1px_rgba(255,255,255,0.08)]"
                   : "border-white/15 bg-black/20 text-primary-foreground"
               )}
             >
@@ -230,7 +230,7 @@ export function StudentIncomingCallBanner({
                 <div
                   className={cn(
                     "flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl ring-2 animate-pulse",
-                    callAnonymous ? "bg-red-600/30 ring-red-500/50" : "bg-white/15 ring-white/25"
+                    callAnonymous ? "bg-destructive/30 ring-destructive/50" : "bg-white/15 ring-white/25"
                   )}
                 >
                   {isVideo ? <Video className="h-6 w-6" aria-hidden /> : <Mic className="h-6 w-6" aria-hidden />}
@@ -239,7 +239,7 @@ export function StudentIncomingCallBanner({
                   <p
                     className={cn(
                       "text-[11px] font-bold uppercase tracking-widest",
-                      callAnonymous ? "text-red-400" : "text-primary-foreground/80"
+                      callAnonymous ? "text-destructive" : "text-primary-foreground/80"
                     )}
                   >
                     Incoming session call
@@ -262,7 +262,7 @@ export function StudentIncomingCallBanner({
                 <Button
                   type="button"
                   size="sm"
-                  className="gap-1.5 rounded-full bg-emerald-500 font-semibold text-white hover:bg-emerald-600"
+                  className="gap-1.5 rounded-full bg-success font-semibold text-white hover:bg-success"
                   disabled={busyId === call.id}
                   onClick={() => void handleAccept(call)}
                 >

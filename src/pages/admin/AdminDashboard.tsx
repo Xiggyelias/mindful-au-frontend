@@ -246,7 +246,7 @@ const AdminDashboard = () => {
         />
 
         <main className="p-4 lg:p-6 space-y-6">
-          <div className="glass-card bg-gradient-to-br from-purple-500/20 to-purple-500/5 border-purple-500/20">
+          <div className="glass-card bg-gradient-to-br from-muted/20 to-muted/5 border-border/20">
             <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
               <div className="flex items-center gap-4">
                 <div className="p-3 rounded-xl bg-success/20">
@@ -332,7 +332,7 @@ const AdminDashboard = () => {
                         <span className="text-foreground font-medium">{studentActivity}%</span>
                       </div>
                       <Progress value={studentActivity} className="h-2"
-                        indicatorClassName={studentActivity >= 60 ? "bg-emerald-500" : studentActivity >= 30 ? "bg-amber-400" : ""}
+                        indicatorClassName={studentActivity >= 60 ? "bg-success" : studentActivity >= 30 ? "bg-warning" : ""}
                       />
                     </div>
                     <div>
@@ -341,7 +341,7 @@ const AdminDashboard = () => {
                         <span className="text-foreground font-medium">{counselorAvailability}%</span>
                       </div>
                       <Progress value={counselorAvailability} className="h-2"
-                        indicatorClassName={counselorAvailability >= 60 ? "bg-emerald-500" : counselorAvailability >= 30 ? "bg-amber-400" : "bg-destructive"}
+                        indicatorClassName={counselorAvailability >= 60 ? "bg-success" : counselorAvailability >= 30 ? "bg-warning" : "bg-destructive"}
                       />
                     </div>
                     <div>
@@ -350,7 +350,7 @@ const AdminDashboard = () => {
                         <span className="text-foreground font-medium">{sessionCompletion}%</span>
                       </div>
                       <Progress value={sessionCompletion} className="h-2"
-                        indicatorClassName={sessionCompletion >= 60 ? "bg-emerald-500" : sessionCompletion >= 30 ? "bg-amber-400" : ""}
+                        indicatorClassName={sessionCompletion >= 60 ? "bg-success" : sessionCompletion >= 30 ? "bg-warning" : ""}
                       />
                     </div>
                   </div>
@@ -361,7 +361,7 @@ const AdminDashboard = () => {
                         <span className="text-foreground font-medium">{diagnosticsCoverage}%</span>
                       </div>
                       <Progress value={diagnosticsCoverage} className="h-2"
-                        indicatorClassName={diagnosticsCoverage >= 60 ? "bg-emerald-500" : diagnosticsCoverage >= 30 ? "bg-amber-400" : ""}
+                        indicatorClassName={diagnosticsCoverage >= 60 ? "bg-success" : diagnosticsCoverage >= 30 ? "bg-warning" : ""}
                       />
                     </div>
                     <div>
@@ -370,7 +370,7 @@ const AdminDashboard = () => {
                         <span className="text-foreground font-medium">{pendingAppointmentsPercent}%</span>
                       </div>
                       <Progress value={pendingAppointmentsPercent} className="h-2"
-                        indicatorClassName={pendingAppointmentsPercent >= 30 ? "bg-destructive" : pendingAppointmentsPercent >= 10 ? "bg-amber-400" : "bg-emerald-500"}
+                        indicatorClassName={pendingAppointmentsPercent >= 30 ? "bg-destructive" : pendingAppointmentsPercent >= 10 ? "bg-warning" : "bg-success"}
                       />
                     </div>
                     <div>
@@ -379,7 +379,7 @@ const AdminDashboard = () => {
                         <span className="text-foreground font-medium">{analytics?.overview?.active_sessions ?? 0}</span>
                       </div>
                       <Progress value={activeSessionsPercent} className="h-2"
-                        indicatorClassName={activeSessionsPercent >= 60 ? "bg-emerald-500" : activeSessionsPercent >= 20 ? "bg-amber-400" : ""}
+                        indicatorClassName={activeSessionsPercent >= 60 ? "bg-success" : activeSessionsPercent >= 20 ? "bg-warning" : ""}
                       />
                     </div>
                   </div>
@@ -387,10 +387,10 @@ const AdminDashboard = () => {
               </CardContent>
             </Card>
 
-            <Card variant="glass" className="border-purple-500/20">
+            <Card variant="glass" className="border-border/20">
               <CardHeader>
                 <CardTitle className="text-lg flex items-center gap-2">
-                  <Brain className="h-5 w-5 text-purple-400" />
+                  <Brain className="h-5 w-5 text-muted-foreground" />
                   AI Daily Summary
                 </CardTitle>
               </CardHeader>
@@ -501,8 +501,8 @@ const AdminDashboard = () => {
                             {counselor.role && (
                               <span className={`text-[10px] px-1.5 py-0.5 rounded-full font-medium ${
                                 counselor.role === "Peer Counselor"
-                                  ? "bg-purple-100 text-purple-700 dark:bg-purple-900/30 dark:text-purple-300"
-                                  : "bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-300"
+                                  ? "bg-muted text-foreground dark:bg-card/30 dark:text-muted-foreground"
+                                  : "bg-info-surface text-info dark:bg-info/30 dark:text-info"
                               }`}>
                                 {counselor.role}
                               </span>

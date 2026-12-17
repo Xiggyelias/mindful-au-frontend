@@ -28,30 +28,30 @@ export interface PreSessionPulseModalProps {
 }
 
 const MOODS = [
-  { id: "great", label: "Great / Hopeful", emoji: "🌟", score: 5, color: "hover:border-emerald-500/50 hover:bg-emerald-500/10" },
-  { id: "calm", label: "Calm / Balanced", emoji: "😊", score: 4, color: "hover:border-blue-500/50 hover:bg-blue-500/10" },
-  { id: "okay", label: "Okay / Neutral", emoji: "😐", score: 3, color: "hover:border-slate-500/50 hover:bg-slate-500/10" },
-  { id: "down", label: "Down / Drained", emoji: "😔", score: 2, color: "hover:border-amber-500/50 hover:bg-amber-500/10" },
-  { id: "anxious", label: "Anxious / Overwhelmed", emoji: "😰", score: 2, color: "hover:border-orange-500/50 hover:bg-orange-500/10" },
-  { id: "crisis", label: "In Crisis / Struggling", emoji: "🚨", score: 1, color: "hover:border-rose-500/50 hover:bg-rose-500/10 text-destructive" },
+  { id: "great", label: "Great / Hopeful", emoji: "", score: 5, color: "hover:border-success/50 hover:bg-success/10" },
+  { id: "calm", label: "Calm / Balanced", emoji: "", score: 4, color: "hover:border-info/50 hover:bg-info/10" },
+  { id: "okay", label: "Okay / Neutral", emoji: "", score: 3, color: "hover:border-border/50 hover:bg-muted/10" },
+  { id: "down", label: "Down / Drained", emoji: "", score: 2, color: "hover:border-warning/50 hover:bg-warning/10" },
+  { id: "anxious", label: "Anxious / Overwhelmed", emoji: "", score: 2, color: "hover:border-warning/50 hover:bg-warning/10" },
+  { id: "crisis", label: "In Crisis / Struggling", emoji: "", score: 1, color: "hover:border-destructive/50 hover:bg-destructive/10 text-destructive" },
 ];
 
 const CONCERN_TAGS = [
-  "📚 Academics & Deadlines",
-  "😴 Sleep & Exhaustion",
-  "👥 Relationships / Family",
-  "🌊 Anxiety / Panic",
-  "🔋 Motivation & Burnout",
-  "🌧️ Low Mood / Sadness",
-  "🏠 Home / Living Situation",
-  "💭 Just Need to Vent",
+  "Academics & Deadlines",
+  "Sleep & Exhaustion",
+  "Relationships / Family",
+  "Anxiety / Panic",
+  "Motivation & Burnout",
+  "Low Mood / Sadness",
+  "Home / Living Situation",
+  "Just Need to Vent",
 ];
 
 const SESSION_GOALS = [
-  { id: "coping_tools", label: "Practical coping tools & strategies", icon: "🛠️" },
-  { id: "venting", label: "A safe space to talk & be heard", icon: "👂" },
-  { id: "action_plan", label: "Guidance & problem-solving", icon: "🧭" },
-  { id: "grounding", label: "Grounding and emotional relief", icon: "🧘" },
+  { id: "coping_tools", label: "Practical coping tools & strategies", icon: "" },
+  { id: "venting", label: "A safe space to talk & be heard", icon: "" },
+  { id: "action_plan", label: "Guidance & problem-solving", icon: "" },
+  { id: "grounding", label: "Grounding and emotional relief", icon: "" },
 ];
 
 export const PreSessionPulseModal = ({
@@ -138,8 +138,8 @@ export const PreSessionPulseModal = ({
 
       toast.success(
         isExistingCheckIn
-          ? "Pre-session check-in updated! ✨"
-          : "Pre-session check-in sent to your counselor! ✨"
+          ? "Pre-session check-in updated!"
+          : "Pre-session check-in sent to your counselor!"
       );
       onSuccess?.(res);
       onClose();
@@ -154,7 +154,7 @@ export const PreSessionPulseModal = ({
     <Dialog open={isOpen} onOpenChange={(open) => { if (!open && !isSubmitting) onClose(); }}>
       <DialogContent className="max-w-lg p-0 overflow-hidden border-border bg-background shadow-2xl rounded-2xl">
         {/* Header Banner */}
-        <div className="bg-gradient-to-r from-rose-500/15 via-primary/10 to-violet-500/15 p-5 border-b border-border/60">
+        <div className="bg-gradient-to-r from-destructive/15 via-primary/10 to-muted/15 p-5 border-b border-border/60">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2">
               <div className="h-8 w-8 rounded-xl bg-primary/20 flex items-center justify-center text-primary">
@@ -200,7 +200,7 @@ export const PreSessionPulseModal = ({
               >
                 <div>
                   <h3 className="font-medium text-foreground text-sm flex items-center gap-1.5">
-                    <Heart className="h-4 w-4 text-rose-500" />
+                    <Heart className="h-4 w-4 text-destructive" />
                     How are you feeling right now today?
                   </h3>
                   <p className="text-xs text-muted-foreground mt-0.5">
@@ -246,7 +246,7 @@ export const PreSessionPulseModal = ({
                 <div className="space-y-2.5">
                   <div className="flex items-center justify-between text-xs">
                     <span className="font-medium text-foreground flex items-center gap-1.5">
-                      <Battery className="h-4 w-4 text-emerald-500" />
+                      <Battery className="h-4 w-4 text-success" />
                       Current Energy Level
                     </span>
                     <span className="text-muted-foreground font-semibold">
@@ -280,7 +280,7 @@ export const PreSessionPulseModal = ({
                 <div className="space-y-2.5">
                   <div className="flex items-center justify-between text-xs">
                     <span className="font-medium text-foreground flex items-center gap-1.5">
-                      <Zap className="h-4 w-4 text-amber-500" />
+                      <Zap className="h-4 w-4 text-warning" />
                       Stress & Pressure Level
                     </span>
                     <span className="text-muted-foreground font-semibold">

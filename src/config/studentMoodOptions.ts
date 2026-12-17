@@ -44,16 +44,16 @@ export const studentMoodOptions: StudentMoodOption[] = [
     label: "Stressed",
     display: "\u{1F62B} Stressed",
     icon: Meh,
-    iconClass: "text-orange-600",
-    bgClass: "bg-orange-500/10",
+    iconClass: "text-warning",
+    bgClass: "bg-warning/10",
   },
   {
     value: "tired",
     label: "Tired",
     display: "\u{1F634} Tired",
     icon: Frown,
-    iconClass: "text-slate-600",
-    bgClass: "bg-slate-500/10",
+    iconClass: "text-muted-foreground",
+    bgClass: "bg-muted/10",
   },
 ];
 

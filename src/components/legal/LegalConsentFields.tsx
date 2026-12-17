@@ -115,8 +115,8 @@ export const LegalConsentFields = ({ role, onChange }: LegalConsentFieldsProps) 
 
   if (loadFailed) {
     return (
-      <div className="flex items-start gap-2.5 rounded-xl border border-amber-500/40 bg-amber-500/10 p-3.5 text-sm">
-        <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-600 dark:text-amber-400" />
+      <div className="flex items-start gap-2.5 rounded-xl border border-warning/40 bg-warning/10 p-3.5 text-sm">
+        <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-warning" />
         <p className="text-foreground/90">
           The agreements could not be loaded. You can continue, and you will be asked to read
           and accept them when you first sign in.

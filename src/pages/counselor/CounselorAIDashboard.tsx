@@ -208,7 +208,7 @@ const CounselorAIDashboard = () => {
       {
         low: "text-success",
         medium: "text-warning",
-        high: "text-orange-600 dark:text-orange-400",
+        high: "text-warning",
         critical: "text-destructive",
       } as Record<string, string>
     )[riskLevel] ?? "text-muted-foreground";
@@ -219,7 +219,7 @@ const CounselorAIDashboard = () => {
       {
         low: "bg-success/15",
         medium: "bg-warning/15",
-        high: "bg-orange-500/15",
+        high: "bg-warning/15",
         critical: "bg-destructive/15",
       } as Record<string, string>
     )[riskLevel] ?? "bg-muted/40";
@@ -230,7 +230,7 @@ const CounselorAIDashboard = () => {
       {
         low: "bg-success",
         medium: "bg-warning",
-        high: "bg-orange-500",
+        high: "bg-warning",
         critical: "bg-destructive",
       } as Record<string, string>
     )[riskLevel] ?? "";
@@ -296,7 +296,7 @@ const CounselorAIDashboard = () => {
                 <Card variant="glass">
                   <CardContent className="pt-6">
                     <div className="text-center">
-                      <p className="text-4xl font-bold text-orange-600">{riskDistribution.high || 0}</p>
+                      <p className="text-4xl font-bold text-warning">{riskDistribution.high || 0}</p>
                       <p className="text-sm text-muted-foreground mt-1">High Risk</p>
                     </div>
                   </CardContent>

@@ -317,7 +317,7 @@ export const ChatInput: React.FC<ChatInputProps> = React.memo(
                         onClick={() => triggerPickerWithAccept("image/*,video/*")}
                         className="flex items-center gap-3 w-full px-2.5 py-2 rounded-xl text-left transition-colors hover:bg-muted/80 group"
                       >
-                        <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-gradient-to-tr from-purple-500 to-pink-500 text-white shadow-sm transition-transform group-hover:scale-105">
+                        <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-gradient-to-tr from-muted to-muted text-white shadow-sm transition-transform group-hover:scale-105">
                           <ImageIcon className="h-4 w-4" />
                         </div>
                         <div className="flex flex-col min-w-0">
@@ -331,7 +331,7 @@ export const ChatInput: React.FC<ChatInputProps> = React.memo(
                         onClick={() => triggerPickerWithAccept(CHAT_ATTACHMENT_ACCEPT)}
                         className="flex items-center gap-3 w-full px-2.5 py-2 rounded-xl text-left transition-colors hover:bg-muted/80 group"
                       >
-                        <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-gradient-to-tr from-blue-500 to-indigo-600 text-white shadow-sm transition-transform group-hover:scale-105">
+                        <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-gradient-to-tr from-info to-info text-white shadow-sm transition-transform group-hover:scale-105">
                           <FileText className="h-4 w-4" />
                         </div>
                         <div className="flex flex-col min-w-0">
@@ -354,7 +354,7 @@ export const ChatInput: React.FC<ChatInputProps> = React.memo(
                         }}
                         className="flex items-center gap-3 w-full px-2.5 py-2 rounded-xl text-left transition-colors hover:bg-muted/80 group"
                       >
-                        <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-gradient-to-tr from-amber-500 to-orange-500 text-white shadow-sm transition-transform group-hover:scale-105">
+                        <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-gradient-to-tr from-warning to-warning text-white shadow-sm transition-transform group-hover:scale-105">
                           <Mic className="h-4 w-4" />
                         </div>
                         <div className="flex flex-col min-w-0">
@@ -401,7 +401,7 @@ export const ChatInput: React.FC<ChatInputProps> = React.memo(
                       "h-2.5 w-2.5 shrink-0 rounded-full",
                       isCancelling
                         ? "bg-destructive/50"
-                        : "bg-red-500 animate-pulse"
+                        : "bg-destructive animate-pulse"
                     )}
                   />
 
@@ -539,7 +539,7 @@ export const ChatInput: React.FC<ChatInputProps> = React.memo(
                 {/* Lock gesture hint — appears above mic while swiping up */}
                 {isRecordingHold && (
                   <div className="pointer-events-none absolute -top-16 left-1/2 -translate-x-1/2 flex flex-col items-center gap-1 animate-in fade-in zoom-in-95 duration-200">
-                    <div className="flex items-center gap-1 rounded-full bg-slate-900/80 px-2.5 py-1 text-[10px] font-semibold text-white shadow-lg backdrop-blur-sm">
+                    <div className="flex items-center gap-1 rounded-full bg-card/80 px-2.5 py-1 text-[10px] font-semibold text-white shadow-lg backdrop-blur-sm">
                       <Lock className="h-2.5 w-2.5" />
                       <span>Lock</span>
                     </div>
@@ -553,9 +553,9 @@ export const ChatInput: React.FC<ChatInputProps> = React.memo(
                   className={cn(
                     "h-10 w-10 shrink-0 select-none rounded-full transition-all duration-150 motion-reduce:transition-none sm:h-11 sm:w-11",
                     isRecordingHold
-                      ? "scale-110 bg-red-500 text-white shadow-lg shadow-red-500/35 hover:bg-red-500"
+                      ? "scale-110 bg-destructive text-white shadow-lg hover:bg-destructive"
                       : isCancelling
-                      ? "scale-95 bg-red-500/70 text-white hover:bg-red-500/70"
+                      ? "scale-95 bg-destructive/70 text-white hover:bg-destructive/70"
                       : "bg-primary text-primary-foreground shadow-md shadow-primary/25 hover:bg-primary/90"
                   )}
                   onPointerDown={(e) => void handleMicPointerDown(e)}
@@ -570,7 +570,7 @@ export const ChatInput: React.FC<ChatInputProps> = React.memo(
                   disabled={isSending}
                   aria-label={
                     isRecordingHold
-                      ? "Recording — release to send, slide ↑ to lock, ← to cancel"
+                      ? "Recording — release to send, slide to lock, to cancel"
                       : "Hold to record a voice note"
                   }
                 >
@@ -582,7 +582,7 @@ export const ChatInput: React.FC<ChatInputProps> = React.memo(
                 {/* Expanding pulse ring while recording */}
                 {isRecordingHold && (
                   <span
-                    className="pointer-events-none absolute inset-0 rounded-full animate-mic-ring bg-red-500/25"
+                    className="pointer-events-none absolute inset-0 rounded-full animate-mic-ring bg-destructive/25"
                     aria-hidden
                   />
                 )}

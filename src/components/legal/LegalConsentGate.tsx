@@ -207,7 +207,7 @@ export const LegalConsentGate = () => {
                   Version {activeDoc.version}
                 </span>
                 {activeDoc.reason === "version_changed" && (
-                  <span className="rounded-full border border-amber-500/40 bg-amber-500/10 px-2.5 py-1 text-amber-600 dark:text-amber-400">
+                  <span className="rounded-full border border-warning/40 bg-warning/10 px-2.5 py-1 text-warning">
                     Updated since you last agreed
                     {activeDoc.previously_accepted_version
                       ? ` (you accepted ${activeDoc.previously_accepted_version})`
@@ -325,7 +325,7 @@ export const LegalConsentGate = () => {
                               v{doc.version}
                             </span>
                             {doc.reason === "version_changed" && (
-                              <span className="rounded-full border border-amber-500/40 bg-amber-500/10 px-2 py-0.5 text-[10px] text-amber-600 dark:text-amber-400">
+                              <span className="rounded-full border border-warning/40 bg-warning/10 px-2 py-0.5 text-[10px] text-warning">
                                 Updated
                               </span>
                             )}

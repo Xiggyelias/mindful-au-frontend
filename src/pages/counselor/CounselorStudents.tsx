@@ -915,24 +915,24 @@ const CounselorStudents = () => {
                           <div className="flex items-center gap-2 shrink-0 flex-wrap sm:justify-end">
                             <span className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-medium ${
                               student.isOnline
-                                ? "bg-emerald-100 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-400"
+                                ? "bg-success-surface text-success dark:bg-success/30 dark:text-success"
                                 : "bg-muted text-muted-foreground"
                             }`}>
-                              <span className={`h-1.5 w-1.5 rounded-full ${student.isOnline ? "bg-emerald-500" : "bg-muted-foreground/40"}`} />
+                              <span className={`h-1.5 w-1.5 rounded-full ${student.isOnline ? "bg-success" : "bg-muted-foreground/40"}`} />
                               {student.isOnline ? "Online" : "Offline"}
                             </span>
                             <span className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-medium capitalize ${
                               student.riskLevel === "low"
-                                ? "bg-emerald-100 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-400"
+                                ? "bg-success-surface text-success dark:bg-success/30 dark:text-success"
                                 : student.riskLevel === "medium"
-                                ? "bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-400"
-                                : "bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-400"
+                                ? "bg-warning-surface text-warning dark:bg-warning/30 dark:text-warning"
+                                : "bg-destructive-surface text-destructive dark:bg-destructive/30 dark:text-destructive"
                             }`}>
                               {(student.riskLevel === "high" || student.riskLevel === "critical") && <AlertTriangle className="h-3 w-3" />}
                               {student.riskLevel} Risk
                             </span>
                             {hasAssignedPeer && (
-                              <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-400">
+                              <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-info-surface text-info dark:bg-info/30 dark:text-info">
                                 <UserIcon className="h-3 w-3" />
                                 Peer Assigned
                               </span>
@@ -972,7 +972,7 @@ const CounselorStudents = () => {
                           <Button
                             size="sm"
                             variant="outline"
-                            className="gap-1.5 text-xs border-emerald-200 text-emerald-700 hover:bg-emerald-50 dark:border-emerald-900/45 dark:text-emerald-400 dark:hover:bg-emerald-950/30"
+                            className="gap-1.5 text-xs border-success-outline text-success hover:bg-success-surface dark:border-success/45 dark:text-success dark:hover:bg-success/30"
                             onClick={() => void handleAssignAsCounselor(student.id)}
                             disabled={messagingStudentId === student.id}
                           >
@@ -1011,7 +1011,7 @@ const CounselorStudents = () => {
                                   const cases = Number(peer?.active_cases_count || 0);
                                   return (
                                     <option key={peer.id} value={String(peer.id)} disabled={!available}>
-                                      {available ? (online ? "● " : "○ ") : "⚠ "}
+                                      {available? (online?"":""):""}
                                       {label} {available ? `(${online ? "Online" : "Offline"} · ${cases} ${cases === 1 ? "case" : "cases"})` : "(Unavailable)"}
                                     </option>
                                   );
@@ -1067,13 +1067,13 @@ const CounselorStudents = () => {
                             </div>
 
                             {student.riskLevel !== "low" && hasAssignedPeer && (
-                              <p className="text-[11px] text-amber-600 dark:text-amber-400 mt-1.5 flex items-center gap-1">
+                              <p className="text-[11px] text-warning dark:text-warning mt-1.5 flex items-center gap-1">
                                 <AlertTriangle className="h-3 w-3" />
                                 Student risk level changed since peer assignment. Consider reassigning to a professional counselor.
                               </p>
                             )}
                             {selectedPeerUnavailable && (
-                              <p className="text-[11px] text-orange-600 dark:text-orange-400 mt-1.5 flex items-center gap-1">
+                              <p className="text-[11px] text-warning dark:text-warning mt-1.5 flex items-center gap-1">
                                 <AlertTriangle className="h-3 w-3" />
                                 This peer counselor has set themselves as unavailable. Assigning will be blocked by the server.
                               </p>
@@ -1233,7 +1233,7 @@ const CounselorStudents = () => {
               ) : profileWellnessSummary ? (
                 (() => {
                   // API shape: { scores: { wellness_score }, insights, recommendations,
-                  //              labels: { wellness }, ml_insights: { risk_indicators } }
+                  // labels: { wellness }, ml_insights: { risk_indicators } }
                   const wellnessScore = profileWellnessSummary.scores?.wellness_score ?? null;
                   const wellnessLabel = profileWellnessSummary.labels?.wellness ?? null;
                   const insightsText = typeof profileWellnessSummary.insights === "string" && profileWellnessSummary.insights.trim()

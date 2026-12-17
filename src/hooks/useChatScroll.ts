@@ -29,7 +29,7 @@ export function useChatScroll(
   const prevSessionIdRef = useRef<string | null>(null);
   const userHasScrolledUpRef = useRef(false);
 
-  /** Map of sessionId → saved scrollTop. Module-scope so it persists across re-renders. */
+  /** Map of sessionId saved scrollTop. Module-scope so it persists across re-renders. */
   const scrollPositions = useRef<Map<string, number>>(new Map());
 
   // ── Session switch: save old position, restore new one ───────────────────

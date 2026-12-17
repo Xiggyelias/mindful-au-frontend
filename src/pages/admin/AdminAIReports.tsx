@@ -343,9 +343,9 @@ const AdminAIReports = () => {
                         value={item.percentage}
                         className="h-2"
                         indicatorClassName={
-                          item.level === "low" ? "bg-emerald-500" :
-                          item.level === "medium" ? "bg-amber-400" :
-                          item.level === "high" ? "bg-orange-500" :
+                          item.level === "low" ? "bg-success" :
+                          item.level === "medium" ? "bg-warning" :
+                          item.level === "high" ? "bg-warning" :
                           "bg-destructive"
                         }
                       />

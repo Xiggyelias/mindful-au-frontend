@@ -45,10 +45,10 @@ export function ChatPerfDevBadge() {
   }, [metrics.recentTrend.status]);
 
   const trendClassName = useMemo(() => {
-    if (metrics.recentTrend.status === "improving") return "text-emerald-300";
-    if (metrics.recentTrend.status === "regressing") return "text-rose-300";
-    if (metrics.recentTrend.status === "stable") return "text-amber-200";
-    return "text-cyan-200/90";
+    if (metrics.recentTrend.status === "improving") return "text-success";
+    if (metrics.recentTrend.status === "regressing") return "text-destructive";
+    if (metrics.recentTrend.status === "stable") return "text-warning";
+    return "text-info/90";
   }, [metrics.recentTrend.status]);
 
   const latencySparkline = useMemo(() => {
@@ -112,26 +112,26 @@ export function ChatPerfDevBadge() {
   }, [baseline]);
 
   return (
-    <div className="fixed bottom-3 right-3 z-[1000] rounded-md border border-cyan-300 bg-cyan-950/90 px-3 py-2 text-[11px] text-cyan-100 shadow-lg backdrop-blur">
-      <div className="mb-1 font-semibold tracking-wide text-cyan-200">Chat Perf (DEV)</div>
+    <div className="fixed bottom-3 right-3 z-[1000] rounded-md border border-info-outline bg-info-surface px-3 py-2 text-[11px] text-info shadow-lg backdrop-blur">
+      <div className="mb-1 font-semibold tracking-wide text-info">Chat Perf (DEV)</div>
       <div>Avg open (recent): {metrics.recentAvgOpenLatencyMs}ms</div>
-      <div className="text-[10px] text-cyan-200/90">Lifetime avg: {metrics.avgOpenLatencyMs}ms</div>
+      <div className="text-[10px] text-info/90">Lifetime avg: {metrics.avgOpenLatencyMs}ms</div>
       <div className={`text-[10px] ${trendClassName}`}>
         Trend: {trendLabel}
         {metrics.recentTrend.status !== "insufficient_data" && (
           <> ({metrics.recentTrend.deltaMs > 0 ? "+" : ""}{metrics.recentTrend.deltaMs}ms)</>
         )}
       </div>
-      <div className="text-[10px] text-cyan-200/90">Recent: {latencySparkline}</div>
+      <div className="text-[10px] text-info/90">Recent: {latencySparkline}</div>
       <div>Warm hit: {warmHitRate}%</div>
       <div>Prefetch ok: {prefetchSuccessRate}%</div>
-      <div className="mt-1 text-[10px] text-cyan-200/90">
+      <div className="mt-1 text-[10px] text-info/90">
         Buckets: &lt;500 {metrics.latencyBuckets.lt500} | 500-1k {metrics.latencyBuckets.ms500to1000} | 1k-2k{" "}
         {metrics.latencyBuckets.ms1000to2000} | 2k+ {metrics.latencyBuckets.gte2000}
       </div>
       {metrics.topSlowSessions.length > 0 && (
-        <div className="mt-1 text-[10px] text-cyan-100/95">
-          <div className="font-semibold text-cyan-200">Slow sessions</div>
+        <div className="mt-1 text-[10px] text-info/95">
+          <div className="font-semibold text-info">Slow sessions</div>
           {metrics.topSlowSessions.map((item) => (
             <div key={item.sessionId}>
               {item.sessionId}: {item.recentAvgMs || item.avgMs}ms ({item.samples}x)
@@ -140,25 +140,25 @@ export function ChatPerfDevBadge() {
         </div>
       )}
       {baseline?.metrics && (
-        <div className="mt-1 text-[10px] text-cyan-100/95">
-          <div className="font-semibold text-cyan-200">Compare vs imported</div>
+        <div className="mt-1 text-[10px] text-info/95">
+          <div className="font-semibold text-info">Compare vs imported</div>
           <div>
             Recent avg: {metrics.recentAvgOpenLatencyMs - Number(baseline.metrics.recentAvgOpenLatencyMs || 0)}ms
           </div>
           <div>Warm hit: {warmHitRate - baselineWarmHitRate}%</div>
           <div>Prefetch ok: {prefetchSuccessRate - baselinePrefetchRate}%</div>
-          <div className="text-cyan-200/80">Baseline: {baseline.exportedAt || "unknown time"}</div>
+          <div className="text-info/80">Baseline: {baseline.exportedAt || "unknown time"}</div>
         </div>
       )}
       <div className="mt-2 flex items-center gap-1.5">
         <button
           type="button"
-          className="rounded border border-cyan-400 px-2 py-0.5 text-[10px] font-semibold text-cyan-100 hover:bg-cyan-800/60"
+          className="rounded border border-info-outline px-2 py-0.5 text-[10px] font-semibold text-info hover:bg-info/60"
           onClick={handleExport}
         >
           Export
         </button>
-        <label className="cursor-pointer rounded border border-cyan-400 px-2 py-0.5 text-[10px] font-semibold text-cyan-100 hover:bg-cyan-800/60">
+        <label className="cursor-pointer rounded border border-info-outline px-2 py-0.5 text-[10px] font-semibold text-info hover:bg-info/60">
           Import
           <input
             type="file"
@@ -173,7 +173,7 @@ export function ChatPerfDevBadge() {
         </label>
         <button
           type="button"
-          className="rounded border border-cyan-400 px-2 py-0.5 text-[10px] font-semibold text-cyan-100 hover:bg-cyan-800/60"
+          className="rounded border border-info-outline px-2 py-0.5 text-[10px] font-semibold text-info hover:bg-info/60"
           onClick={() => {
             resetChatPerfMetrics();
             setMetrics(getChatPerfMetrics());

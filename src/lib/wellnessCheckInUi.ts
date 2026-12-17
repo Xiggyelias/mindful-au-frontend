@@ -13,50 +13,19 @@ import {
   Waves,
 } from "lucide-react";
 
-/** Friendly emoji for scale / frequency labels (emotional, non-clinical). */
-const OPTION_EMOJI: Record<string, string> = {
-  Never: "😌",
-  Rarely: "🙂",
-  Sometimes: "😐",
-  Often: "😔",
-  "Almost always": "😟",
-  "Strongly disagree": "👎",
-  Disagree: "😕",
-  Neutral: "😐",
-  Agree: "🙂",
-  "Strongly agree": "👍",
-  "Very poor": "😞",
-  Poor: "😕",
-  Fair: "😐",
-  Good: "🙂",
-  Excellent: "😊",
-  yes: "✅",
-  no: "🙅",
-};
-
-export function optionEmoji(label: string, value?: string): string {
-  if (label in OPTION_EMOJI) {
-    return OPTION_EMOJI[label];
-  }
-  if (value === "yes" || value === "no") {
-    return OPTION_EMOJI[value] ?? "💬";
-  }
-  return "💬";
-}
-
-const CATEGORY_META: Record<string, { emoji: string; icon: LucideIcon; tint: string }> = {
-  school: { emoji: "🎓", icon: BookOpen, tint: "from-accent/80 to-accent/40" },
-  academic: { emoji: "📚", icon: BookOpen, tint: "from-accent/80 to-accent/40" },
-  mood: { emoji: "💭", icon: Cloud, tint: "from-accent/80 to-accent/40" },
-  anxiety: { emoji: "🌊", icon: Waves, tint: "from-accent/80 to-accent/40" },
-  sleep: { emoji: "😴", icon: Moon, tint: "from-accent/80 to-accent/40" },
-  social: { emoji: "🤝", icon: Users, tint: "from-accent/80 to-accent/40" },
-  campus_life: { emoji: "🏠", icon: Home, tint: "from-accent/80 to-accent/40" },
-  identity: { emoji: "✨", icon: Sparkles, tint: "from-accent/80 to-accent/40" },
-  coping: { emoji: "🛡️", icon: Shield, tint: "from-accent/80 to-accent/40" },
-  physical: { emoji: "💪", icon: Sun, tint: "from-accent/80 to-accent/40" },
-  safety: { emoji: "💙", icon: Heart, tint: "from-destructive/15 to-accent/40" },
-  general: { emoji: "🌿", icon: Brain, tint: "from-accent/80 to-accent/40" },
+const CATEGORY_META: Record<string, { icon: LucideIcon; tint: string }> = {
+  school: { icon: BookOpen, tint: "from-accent/80 to-accent/40" },
+  academic: { icon: BookOpen, tint: "from-accent/80 to-accent/40" },
+  mood: { icon: Cloud, tint: "from-accent/80 to-accent/40" },
+  anxiety: { icon: Waves, tint: "from-accent/80 to-accent/40" },
+  sleep: { icon: Moon, tint: "from-accent/80 to-accent/40" },
+  social: { icon: Users, tint: "from-accent/80 to-accent/40" },
+  campus_life: { icon: Home, tint: "from-accent/80 to-accent/40" },
+  identity: { icon: Sparkles, tint: "from-accent/80 to-accent/40" },
+  coping: { icon: Shield, tint: "from-accent/80 to-accent/40" },
+  physical: { icon: Sun, tint: "from-accent/80 to-accent/40" },
+  safety: { icon: Heart, tint: "from-destructive/15 to-accent/40" },
+  general: { icon: Brain, tint: "from-accent/80 to-accent/40" },
 };
 
 export function categoryMeta(category: string) {

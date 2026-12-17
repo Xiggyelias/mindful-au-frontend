@@ -258,7 +258,7 @@ const AdminAlerts = () => {
       const mappedEscalations: EscalationAlert[] = (Array.isArray(escalationResponse) ? escalationResponse : []).map((row: any) => ({
         id: Number(row.id),
         type: "escalation",
-        title: row.escalation_type === "urgent_flag" ? "🚨 Urgent Concern Flagged" : "Case Escalated by Peer",
+        title: row.escalation_type === "urgent_flag" ? "Urgent Concern Flagged" : "Case Escalated by Peer",
         message: `Peer (${row.escalated_by_name || "Peer Counselor"}) escalated case for ${row.student_name || "Student"} (Session #${row.session_id})${row.reason ? `: ${row.reason}` : ""}`,
         created_at: String(row.created_at || ""),
         resolved_at: row.resolved_at || null,
@@ -364,7 +364,7 @@ const AdminAlerts = () => {
       return <AlertTriangle className="h-5 w-5 text-destructive" />;
     }
     if (type === "escalation") {
-      return <AlertTriangle className="h-5 w-5 text-orange-500" />;
+      return <AlertTriangle className="h-5 w-5 text-warning" />;
     }
     return <Brain className="h-5 w-5 text-warning" />;
   };
@@ -544,7 +544,7 @@ const AdminAlerts = () => {
                                 <div className="mt-1 flex flex-wrap gap-2 text-xs text-muted-foreground">
                                   <span className="font-medium text-foreground">Peer: {alert.escalated_by_name}</span>
                                   {alert.severity && (
-                                    <span className="capitalize px-1.5 py-0.5 rounded bg-orange-500/20 text-orange-400 font-semibold">
+                                    <span className="capitalize px-1.5 py-0.5 rounded bg-warning/20 text-warning font-semibold">
                                       {alert.severity} priority
                                     </span>
                                   )}

@@ -157,12 +157,12 @@ export function PostSessionDebriefModal({
                       key={star}
                       type="button"
                       onClick={() => setAllianceRating(star)}
-                      className="p-1 text-muted-foreground hover:text-amber-400 transition-colors"
+                      className="p-1 text-muted-foreground hover:text-warning transition-colors"
                     >
                       <Star
                         className={`h-5 w-5 ${
                           star <= allianceRating
-                            ? "fill-amber-400 text-amber-400"
+                            ? "fill-warning text-warning"
                             : "text-muted-foreground/40"
                         }`}
                       />
@@ -183,7 +183,7 @@ export function PostSessionDebriefModal({
                   onClick={() => setDrainLevel("energized")}
                   className={`flex flex-col items-center gap-1.5 p-3 rounded-2xl border text-xs font-medium transition-all ${
                     drainLevel === "energized"
-                      ? "border-emerald-500 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 font-semibold shadow-sm"
+                      ? "border-success-outline bg-success/10 text-success dark:text-success font-semibold shadow-sm"
                       : "border-border/60 hover:bg-secondary/40 text-muted-foreground"
                   }`}
                 >
@@ -207,7 +207,7 @@ export function PostSessionDebriefModal({
                   onClick={() => setDrainLevel("depleted")}
                   className={`flex flex-col items-center gap-1.5 p-3 rounded-2xl border text-xs font-medium transition-all ${
                     drainLevel === "depleted"
-                      ? "border-amber-500 bg-amber-500/10 text-amber-600 dark:text-amber-400 font-semibold shadow-sm"
+                      ? "border-warning-outline bg-warning/10 text-warning dark:text-warning font-semibold shadow-sm"
                       : "border-border/60 hover:bg-secondary/40 text-muted-foreground"
                   }`}
                 >
@@ -312,7 +312,7 @@ export function PostSessionDebriefModal({
 
         {step === "complete" && (
           <div className="p-8 flex flex-col items-center justify-center text-center space-y-5">
-            <div className="h-14 w-14 rounded-2xl bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 flex items-center justify-center animate-in zoom-in-75 duration-300">
+            <div className="h-14 w-14 rounded-2xl bg-success/15 text-success dark:text-success flex items-center justify-center animate-in zoom-in-75 duration-300">
               <CheckCircle2 className="h-8 w-8" />
             </div>
             <div>

@@ -429,27 +429,27 @@ export function ChatIncomingNotificationHost() {
           }}
           className={cn(
             "pointer-events-auto w-full max-w-md animate-in slide-in-from-top-3 fade-in duration-300",
-            "rounded-2xl border border-indigo-500/30 border-l-4 border-l-indigo-500 bg-zinc-950/95 text-left",
-            "shadow-2xl shadow-indigo-950/40 backdrop-blur-md transition-all hover:bg-zinc-900 hover:border-indigo-500/50"
+            "rounded-2xl border border-info/30 border-l-4 border-l-indigo-500 bg-background/95 text-left",
+            "shadow-2xl backdrop-blur-md transition-all hover:bg-card hover:border-info/50"
           )}
         >
           <div className="flex items-center gap-3 p-3.5">
-            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-indigo-500/15 text-indigo-400 border border-indigo-500/25">
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-info/15 text-info border border-info/25">
               <MessageSquare className="h-5 w-5" />
             </div>
             <div className="min-w-0 flex-1">
               <div className="flex items-center justify-between gap-2">
                 <p className="text-sm font-semibold text-white truncate">{item.headline}</p>
                 {item.timeLabel ? (
-                  <span className="shrink-0 text-[11px] text-zinc-400 tabular-nums">{item.timeLabel}</span>
+                  <span className="shrink-0 text-[11px] text-muted-foreground tabular-nums">{item.timeLabel}</span>
                 ) : null}
               </div>
-              <p className="mt-0.5 text-xs leading-snug text-zinc-300 line-clamp-1">{item.previewLine}</p>
+              <p className="mt-0.5 text-xs leading-snug text-muted-foreground line-clamp-1">{item.previewLine}</p>
             </div>
             <span
               role="button"
               tabIndex={0}
-              className="shrink-0 rounded-full p-1 text-zinc-500 hover:text-white hover:bg-white/10 transition"
+              className="shrink-0 rounded-full p-1 text-muted-foreground hover:text-white hover:bg-white/10 transition"
               onClick={(e) => {
                 e.preventDefault();
                 e.stopPropagation();

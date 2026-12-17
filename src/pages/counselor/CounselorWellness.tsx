@@ -334,8 +334,8 @@ const CounselorWellness = () => {
                   className="h-2 mt-3"
                   indicatorClassName={
                     typeof moodScore !== "number" ? "" :
-                    moodScore >= 70 ? "bg-emerald-500" :
-                    moodScore >= 50 ? "bg-amber-400" : "bg-destructive"
+                    moodScore >= 70 ? "bg-success" :
+                    moodScore >= 50 ? "bg-warning" : "bg-destructive"
                   }
                 />
               </CardContent>
@@ -356,8 +356,8 @@ const CounselorWellness = () => {
                   className="h-2 mt-3"
                   indicatorClassName={
                     typeof stressLevel !== "number" ? "" :
-                    stressLevel < 40 ? "bg-emerald-500" :
-                    stressLevel < 70 ? "bg-amber-400" : "bg-destructive"
+                    stressLevel < 40 ? "bg-success" :
+                    stressLevel < 70 ? "bg-warning" : "bg-destructive"
                   }
                 />
               </CardContent>
@@ -378,8 +378,8 @@ const CounselorWellness = () => {
                   className="h-2 mt-3"
                   indicatorClassName={
                     typeof burnoutIndex !== "number" ? "" :
-                    burnoutIndex < 30 ? "bg-emerald-500" :
-                    burnoutIndex < 60 ? "bg-amber-400" : "bg-destructive"
+                    burnoutIndex < 30 ? "bg-success" :
+                    burnoutIndex < 60 ? "bg-warning" : "bg-destructive"
                   }
                 />
               </CardContent>
@@ -458,7 +458,7 @@ const CounselorWellness = () => {
               <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
                 <div className="space-y-1">
                   <div className="flex items-center gap-2">
-                    <ShieldCheck className="h-5 w-5 text-emerald-500" />
+                    <ShieldCheck className="h-5 w-5 text-success" />
                     <CardTitle className="text-lg">Validated Self-Care Assessment</CardTitle>
                   </div>
                   <p className="text-xs text-muted-foreground">
@@ -466,7 +466,7 @@ const CounselorWellness = () => {
                   </p>
                 </div>
                 {hasCheckedInToday && (
-                  <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-medium bg-emerald-50 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-800/40">
+                  <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-medium bg-success-surface text-success border border-success-outline">
                     <CheckCircle2 className="h-3 w-3" /> Validated Today
                   </span>
                 )}
@@ -474,9 +474,9 @@ const CounselorWellness = () => {
               <CardContent className="space-y-4 pt-2">
               {hasCheckedInToday && !showOverrideCheckIn ? (
                 <div className="space-y-5 flex flex-col items-center justify-center py-4 text-center">
-                  <div className="relative flex items-center justify-center h-16 w-16 rounded-full bg-emerald-50 dark:bg-emerald-950/30 border border-emerald-100 dark:border-emerald-900/30 text-emerald-600 dark:text-emerald-400">
-                    <ShieldCheck className="h-9 w-9 text-emerald-600 dark:text-emerald-400" />
-                    <span className="absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-20 animate-ping" />
+                  <div className="relative flex items-center justify-center h-16 w-16 rounded-full bg-success-surface border border-success-outline text-success">
+                    <ShieldCheck className="h-9 w-9 text-success" />
+                    <span className="absolute inline-flex h-full w-full rounded-full bg-success opacity-20 animate-ping" />
                   </div>
 
                   <div className="space-y-1">
@@ -520,10 +520,10 @@ const CounselorWellness = () => {
                     </div>
 
                     {(todayCheckInLog?.recommendations || (wellnessSummary?.recommendations && wellnessSummary.recommendations.length > 0)) && (
-                      <div className="p-3 rounded-lg bg-emerald-500/10 border border-emerald-500/20 text-xs text-foreground flex items-start gap-2">
-                        <Sparkles className="h-4 w-4 text-emerald-600 dark:text-emerald-400 mt-0.5 shrink-0" />
+                      <div className="p-3 rounded-lg bg-success/10 border border-success/20 text-xs text-foreground flex items-start gap-2">
+                        <Sparkles className="h-4 w-4 text-success mt-0.5 shrink-0" />
                         <div className="space-y-1">
-                          <span className="font-semibold text-emerald-700 dark:text-emerald-300">Clinical Recommendation:</span>
+                          <span className="font-semibold text-success">Clinical Recommendation:</span>
                           <p className="text-muted-foreground">
                             {todayCheckInLog?.recommendations || wellnessSummary?.recommendations?.[0] || "Maintain regular hydration and scheduled inter-session pacing."}
                           </p>

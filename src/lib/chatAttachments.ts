@@ -60,7 +60,7 @@ const ALLOWED_MIME_TYPES = new Set([
   'video/webm',
 ]);
 
-/** Strip codec parameters — e.g. "audio/webm;codecs=opus" → "audio/webm". */
+/** Strip codec parameters — e.g."audio/webm;codecs=opus""audio/webm". */
 const baseMime = (raw: string) => raw.split(';')[0].trim().toLowerCase();
 
 export const CHAT_ATTACHMENT_MAX_BYTES = 5 * 1024 * 1024;

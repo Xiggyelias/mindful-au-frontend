@@ -92,7 +92,7 @@ export const ScreenshotShield = () => {
         />
       </div>
       {policyNoticeOpen && (
-        <div className="fixed bottom-[calc(env(safe-area-inset-bottom)+5.5rem)] left-1/2 z-[9992] w-[min(94vw,720px)] -translate-x-1/2 rounded-lg border border-amber-300 bg-amber-50/95 px-4 py-3 text-sm text-amber-950 shadow-xl backdrop-blur-md sm:bottom-6">
+        <div className="fixed bottom-[calc(env(safe-area-inset-bottom)+5.5rem)] left-1/2 z-[9992] w-[min(94vw,720px)] -translate-x-1/2 rounded-lg border border-warning-outline bg-warning-surface px-4 py-3 text-sm text-warning shadow-xl backdrop-blur-md sm:bottom-6">
           <div className="flex items-start justify-between gap-3">
             <p>
               Privacy notice: Capturing or sharing counseling content is restricted.
@@ -100,7 +100,7 @@ export const ScreenshotShield = () => {
             </p>
             <button
               type="button"
-              className="shrink-0 rounded border border-amber-300 bg-white/70 px-2 py-0.5 text-xs font-semibold text-amber-950 hover:bg-white"
+              className="shrink-0 rounded border border-warning-outline bg-white/70 px-2 py-0.5 text-xs font-semibold text-warning hover:bg-white"
               onClick={() => setPolicyNoticeOpen(false)}
             >
               Dismiss
@@ -109,7 +109,7 @@ export const ScreenshotShield = () => {
         </div>
       )}
       {showShield && (
-        <div className="fixed bottom-24 right-4 z-[9999] w-[min(92vw,360px)] rounded-2xl border border-amber-300/35 bg-slate-950/90 px-4 py-3 text-white shadow-2xl backdrop-blur-xl">
+        <div className="fixed bottom-24 right-4 z-[9999] w-[min(92vw,360px)] rounded-2xl border border-warning/35 bg-background/90 px-4 py-3 text-white shadow-2xl backdrop-blur-xl">
           <div>
             <p className="text-sm font-semibold">Privacy reminder</p>
             <p className="mt-1 text-xs text-white/75">

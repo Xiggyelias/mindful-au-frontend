@@ -1341,7 +1341,7 @@ const StudentAppointments = () => {
                                       className={`rounded-xl border px-3 py-2 text-left text-xs transition-colors ${
                                         isSelected
                                           ? "border-primary bg-primary text-primary-foreground"
-                                          : "border-emerald-200 bg-emerald-50 text-emerald-800 hover:border-emerald-400 dark:border-emerald-800/40 dark:bg-emerald-950/30 dark:text-emerald-300"
+                                          : "border-success-outline bg-success-surface text-success hover:border-success-outline dark:border-success/40 dark:bg-success/30 dark:text-success"
                                       }`}
                                     >
                                       <span className="block whitespace-nowrap text-[11px] font-semibold tabular-nums sm:text-xs">
@@ -1572,13 +1572,13 @@ const StudentAppointments = () => {
                   <div
                     className={`flex items-center justify-between rounded-2xl border p-3 transition-colors ${
                       form.is_anonymous
-                        ? "border-red-600 bg-black text-white shadow-[0_0_0_1px_rgba(255,255,255,0.06)]"
+                        ? "border-destructive-outline bg-black text-white shadow-[0_0_0_1px_rgba(255,255,255,0.06)]"
                         : "border-primary/10 bg-primary/5"
                     }`}
                   >
                     <div className="flex items-center gap-2">
                       <Shield
-                        className={`h-4 w-4 shrink-0 ${form.is_anonymous ? "text-red-500" : "text-primary"}`}
+                        className={`h-4 w-4 shrink-0 ${form.is_anonymous ? "text-destructive" : "text-primary"}`}
                       />
                       <div>
                         <Label
@@ -1651,7 +1651,7 @@ const StudentAppointments = () => {
                                       isSelected
                                         ? "border-primary bg-primary text-primary-foreground"
                                         : isAvailable
-                                          ? "border-emerald-200 bg-emerald-50 text-emerald-800 hover:border-emerald-400"
+                                          ? "border-success-outline bg-success-surface text-success hover:border-success-outline"
                                           : "border-border bg-muted text-muted-foreground opacity-70"
                                     }`}
                                   >
@@ -2087,7 +2087,7 @@ const StudentAppointments = () => {
                               <AnonymousModeIndicator variant="badge" />
                               <Badge
                                 variant="outline"
-                                className="border-red-600/80 bg-black text-[11px] font-medium text-white"
+                                className="border-destructive/80 bg-black text-[11px] font-medium text-white"
                               >
                                 Audio only
                               </Badge>
@@ -2128,14 +2128,14 @@ const StudentAppointments = () => {
                                 <Button
                                   size="sm"
                                   variant="outline"
-                                  className="gap-1 border-emerald-500/40 bg-emerald-500/10 text-emerald-600 hover:bg-emerald-500/20 dark:text-emerald-400 dark:border-emerald-500/30 dark:bg-emerald-500/15 text-xs font-medium transition-colors"
+                                  className="gap-1 border-success/40 bg-success/10 text-success hover:bg-success/20 dark:text-success dark:border-success/30 dark:bg-success/15 text-xs font-medium transition-colors"
                                   onClick={() => {
                                     setSelectedCheckInAppointment(apt);
                                     setShowPreSessionModal(true);
                                   }}
                                   title="Check-in completed. Click to review or update your pulse."
                                 >
-                                  <Check className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400" />
+                                  <Check className="h-3.5 w-3.5 text-success dark:text-success" />
                                   Checked In
                                 </Button>
                               ) : (

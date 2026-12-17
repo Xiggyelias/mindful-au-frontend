@@ -51,9 +51,9 @@ export function CounselorClockOutModal({
   } | null>(null);
 
   const getVitalityLabel = (score: number) => {
-    if (score >= 80) return { label: "High Vitality", color: "text-emerald-500", bg: "bg-emerald-500/10" };
+    if (score >= 80) return { label: "High Vitality", color: "text-success", bg: "bg-success/10" };
     if (score >= 55) return { label: "Balanced / Steady", color: "text-primary", bg: "bg-primary/10" };
-    if (score >= 35) return { label: "Moderate Fatigue", color: "text-amber-500", bg: "bg-amber-500/10" };
+    if (score >= 35) return { label: "Moderate Fatigue", color: "text-warning", bg: "bg-warning/10" };
     return { label: "Severe Depletion", color: "text-destructive", bg: "bg-destructive/10" };
   };
 
@@ -142,7 +142,7 @@ export function CounselorClockOutModal({
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-lg p-0 overflow-hidden rounded-3xl border-border bg-background shadow-2xl">
-        <DialogHeader className="p-6 bg-gradient-to-br from-indigo-500/10 via-primary/5 to-transparent border-b border-border/50">
+        <DialogHeader className="p-6 bg-gradient-to-br from-info/10 via-primary/5 to-transparent border-b border-border/50">
           <div className="flex items-center gap-3">
             <span className="flex h-10 w-10 items-center justify-center rounded-2xl bg-primary/15 text-primary shadow-inner">
               <Moon className="h-5 w-5" />
@@ -331,12 +331,12 @@ export function CounselorClockOutModal({
 
         {stage === "completed" && (
           <div className="p-8 text-center space-y-6">
-            <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-3xl bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30 animate-in zoom-in-75 duration-300">
+            <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-3xl bg-success/15 text-success border border-success/30 animate-in zoom-in-75 duration-300">
               <CheckCircle2 className="h-9 w-9" />
             </div>
 
             <div className="space-y-2">
-              <Badge variant="outline" className="border-emerald-500/30 bg-emerald-500/10 text-emerald-600 font-bold">
+              <Badge variant="outline" className="border-success/30 bg-success/10 text-success font-bold">
                 Shift Successfully Completed
               </Badge>
               <h3 className="text-xl font-bold text-foreground">
@@ -355,7 +355,7 @@ export function CounselorClockOutModal({
               <div className="h-8 w-px bg-border/60" />
               <div>
                 <p className="text-muted-foreground">Shift Status</p>
-                <p className="font-bold text-emerald-600 dark:text-emerald-400 text-sm mt-0.5">Off Duty</p>
+                <p className="font-bold text-success text-sm mt-0.5">Off Duty</p>
               </div>
             </div>
 

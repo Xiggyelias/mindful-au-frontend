@@ -6,7 +6,6 @@ import { cn } from "@/lib/utils";
 import {
   categoryMeta,
   friendlySectionTitle,
-  optionEmoji,
 } from "@/lib/wellnessCheckInUi";
 import { CheckInProgressDots } from "@/components/assessment/CheckInProgressDots";
 
@@ -83,7 +82,6 @@ export function WellnessCheckInQuestion({
         <div className="mt-6 flex flex-col gap-3">
           {question.options.map((option) => {
             const selected = String(response) === String(option.value);
-            const emoji = optionEmoji(option.label, option.value);
             return (
               <button
                 key={option.value}
@@ -99,12 +97,14 @@ export function WellnessCheckInQuestion({
               >
                 <span
                   className={cn(
-                    "flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl text-2xl transition-transform duration-150",
-                    selected ? "scale-105 bg-background shadow-sm" : "bg-muted group-hover:scale-105"
+                    "flex h-6 w-6 shrink-0 items-center justify-center rounded-full border-2 transition-colors duration-150",
+                    selected
+                      ? "border-primary bg-primary"
+                      : "border-border bg-background group-hover:border-primary/50"
                   )}
                   aria-hidden
                 >
-                  {emoji}
+                  {selected && <span className="h-2 w-2 rounded-full bg-primary-foreground" />}
                 </span>
                 <span className="text-base font-medium text-foreground">{option.label}</span>
               </button>
@@ -153,9 +153,6 @@ export function WellnessCheckInQuestion({
                 )}
               >
                 <Checkbox checked={selected} onCheckedChange={() => onToggleMulti(option.value)} />
-                <span className="text-2xl" aria-hidden>
-                  {optionEmoji(option.label)}
-                </span>
                 <span className="text-sm font-medium text-foreground">{option.label}</span>
               </label>
             );
@@ -182,7 +179,6 @@ export function WellnessCheckInQuestion({
                     : "border-border bg-card hover:border-primary/40"
                 )}
               >
-                <span className="text-3xl">{optionEmoji(label, value)}</span>
                 <span className="text-sm font-semibold text-foreground">{label}</span>
               </button>
             );
@@ -232,9 +228,6 @@ export function WellnessCheckInQuestion({
               meta.tint
             )}
           >
-            <span className="text-2xl" aria-hidden>
-              {meta.emoji}
-            </span>
             <div className="min-w-0">
               <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Up next</p>
               <p className="flex items-center gap-2 font-semibold text-foreground">

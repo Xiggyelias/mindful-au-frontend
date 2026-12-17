@@ -635,61 +635,61 @@ const AdminStudents = () => {
 
           <div className="grid gap-4 grid-cols-1 sm:grid-cols-2 lg:grid-cols-5">
             {/* Card 1: Total Students */}
-            <div className="h-full rounded-2xl border border-border bg-card p-5 shadow-sm hover:shadow-md transition-all duration-300 flex flex-col justify-between relative overflow-hidden bg-gradient-to-br from-red-50/20 to-transparent dark:from-red-950/5">
+            <div className="h-full rounded-2xl border border-border bg-card p-5 shadow-sm hover:shadow-md transition-all duration-300 flex flex-col justify-between relative overflow-hidden bg-gradient-to-br from-destructive/20 to-transparent">
               <div className="flex items-start justify-between">
                 <div>
                   <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">Total Students</p>
-                  <p className="text-3xl font-bold mt-2 text-red-600 dark:text-red-400 font-display">{stats.total}</p>
+                  <p className="text-3xl font-bold mt-2 text-destructive font-display">{stats.total}</p>
                 </div>
-                <div className="p-3 rounded-xl bg-red-100/50 dark:bg-red-950/30 text-red-600 dark:text-red-400 shrink-0">
+                <div className="p-3 rounded-xl bg-destructive-surface text-destructive shrink-0">
                   <Users className="h-5 w-5" />
                 </div>
               </div>
             </div>
             {/* Card 2: Active */}
-            <div className="h-full rounded-2xl border border-border bg-card p-5 shadow-sm hover:shadow-md transition-all duration-300 flex flex-col justify-between relative overflow-hidden bg-gradient-to-br from-green-50/20 to-transparent dark:from-green-950/5">
+            <div className="h-full rounded-2xl border border-border bg-card p-5 shadow-sm hover:shadow-md transition-all duration-300 flex flex-col justify-between relative overflow-hidden bg-gradient-to-br from-success/20 to-transparent">
               <div className="flex items-start justify-between">
                 <div>
                   <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">Active</p>
-                  <p className="text-3xl font-bold mt-2 text-green-600 dark:text-green-400 font-display">{stats.active}</p>
+                  <p className="text-3xl font-bold mt-2 text-success font-display">{stats.active}</p>
                 </div>
-                <div className="p-3 rounded-xl bg-green-100/50 dark:bg-green-950/30 text-green-600 dark:text-green-400 shrink-0">
+                <div className="p-3 rounded-xl bg-success-surface text-success shrink-0">
                   <UserCheck className="h-5 w-5" />
                 </div>
               </div>
             </div>
             {/* Card 3: High Risk */}
-            <div className="h-full rounded-2xl border border-border bg-card p-5 shadow-sm hover:shadow-md transition-all duration-300 flex flex-col justify-between relative overflow-hidden bg-gradient-to-br from-orange-50/20 to-transparent dark:from-orange-950/5">
+            <div className="h-full rounded-2xl border border-border bg-card p-5 shadow-sm hover:shadow-md transition-all duration-300 flex flex-col justify-between relative overflow-hidden bg-gradient-to-br from-warning/20 to-transparent">
               <div className="flex items-start justify-between">
                 <div>
                   <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">High Risk</p>
-                  <p className="text-3xl font-bold mt-2 text-orange-600 dark:text-orange-400 font-display">{stats.atRisk}</p>
+                  <p className="text-3xl font-bold mt-2 text-warning font-display">{stats.atRisk}</p>
                 </div>
-                <div className="p-3 rounded-xl bg-orange-100/50 dark:bg-orange-950/30 text-orange-600 dark:text-orange-400 shrink-0">
+                <div className="p-3 rounded-xl bg-warning-surface text-warning shrink-0">
                   <AlertTriangle className="h-5 w-5" />
                 </div>
               </div>
             </div>
             {/* Card 4: Peer Supervised */}
-            <div className="h-full rounded-2xl border border-border bg-card p-5 shadow-sm hover:shadow-md transition-all duration-300 flex flex-col justify-between relative overflow-hidden bg-gradient-to-br from-blue-50/20 to-transparent dark:from-blue-950/5">
+            <div className="h-full rounded-2xl border border-border bg-card p-5 shadow-sm hover:shadow-md transition-all duration-300 flex flex-col justify-between relative overflow-hidden bg-gradient-to-br from-info/20 to-transparent">
               <div className="flex items-start justify-between">
                 <div>
                   <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">Peer Supervised</p>
-                  <p className="text-3xl font-bold mt-2 text-blue-600 dark:text-blue-400 font-display">{stats.peerAssigned}</p>
+                  <p className="text-3xl font-bold mt-2 text-info font-display">{stats.peerAssigned}</p>
                 </div>
-                <div className="p-3 rounded-xl bg-blue-100/50 dark:bg-blue-950/30 text-blue-600 dark:text-blue-400 shrink-0">
+                <div className="p-3 rounded-xl bg-info-surface text-info shrink-0">
                   <HeartHandshake className="h-5 w-5" />
                 </div>
               </div>
             </div>
             {/* Card 5: Pending Approval */}
-            <div className="h-full rounded-2xl border border-border bg-card p-5 shadow-sm hover:shadow-md transition-all duration-300 flex flex-col justify-between relative overflow-hidden bg-gradient-to-br from-gray-50/20 to-transparent dark:from-gray-950/5">
+            <div className="h-full rounded-2xl border border-border bg-card p-5 shadow-sm hover:shadow-md transition-all duration-300 flex flex-col justify-between relative overflow-hidden bg-gradient-to-br from-muted/20 to-transparent">
               <div className="flex items-start justify-between">
                 <div>
                   <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">Pending Approval</p>
                   <p className="text-3xl font-bold mt-2 text-muted-foreground font-display">{stats.pending}</p>
                 </div>
-                <div className="p-3 rounded-xl bg-gray-100/50 dark:bg-gray-950/30 text-muted-foreground shrink-0">
+                <div className="p-3 rounded-xl bg-muted/50 text-muted-foreground shrink-0">
                   <Clock className="h-5 w-5" />
                 </div>
               </div>
@@ -953,7 +953,7 @@ const AdminStudents = () => {
                                       <AnonymousModeIndicator variant="inline" audience="counselor" />
                                     )}
                                     {student.needsAssessment && (
-                                      <Badge variant="outline" className="text-[10px] py-0 px-1.5 h-4 font-normal bg-amber-50 text-amber-700 border-amber-200 dark:bg-amber-950/20 dark:text-amber-400 dark:border-amber-900/30">
+                                      <Badge variant="outline" className="text-[10px] py-0 px-1.5 h-4 font-normal bg-warning-surface text-warning border-warning-outline">
                                         Check-in due
                                       </Badge>
                                     )}
@@ -978,9 +978,13 @@ const AdminStudents = () => {
                                 </Badge>
                                 <span className={cn(
                                   "text-[10px] pl-1 font-medium",
-                                  student.isOnline ? "text-green-600 dark:text-green-400" : "text-muted-foreground"
+                                  student.isOnline ? "text-success" : "text-muted-foreground"
                                 )}>
-                                  ● {student.isOnline ? "Online" : "Offline"}
+  <span className={cn(
+                                    "inline-block h-1.5 w-1.5 rounded-full mr-1 align-middle",
+                                    student.isOnline ? "bg-success" : "bg-muted-foreground/40"
+                                  )} />
+                                  {student.isOnline ? "Online" : "Offline"}
                                 </span>
                               </div>
                             </TableCell>
@@ -1001,7 +1005,7 @@ const AdminStudents = () => {
                             <TableCell className="py-3">
                               <div className="flex flex-col gap-1.5 max-w-[260px]">
                                 {currentCounselorId > 0 ? (
-                                  <span className="inline-flex items-center text-xs font-semibold bg-emerald-50 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-400 px-2 py-0.5 rounded-md border border-emerald-100 dark:border-emerald-900/30 truncate max-w-[220px]">
+                                  <span className="inline-flex items-center text-xs font-semibold bg-success-surface text-success px-2 py-0.5 rounded-md border border-success-outline truncate max-w-[220px]">
                                     {counselorNameById.get(currentCounselorId) || `Counselor #${currentCounselorId}`}
                                   </span>
                                 ) : (
@@ -1046,7 +1050,7 @@ const AdminStudents = () => {
                                   </Button>
                                 </div>
                                 {Number(student.assignedPeerCounselorId) > 0 && (
-                                  <p className="text-[9px] font-semibold text-amber-600 dark:text-amber-400 leading-none">
+                                  <p className="text-[9px] font-semibold text-warning leading-none">
                                     Remove peer support before changing counselor.
                                   </p>
                                 )}
@@ -1057,13 +1061,13 @@ const AdminStudents = () => {
                                 <div className="flex flex-col gap-1.5 max-w-[240px]">
                                   {hasPeer ? (
                                     <div className="flex items-center gap-1.5">
-                                      <span className="inline-flex items-center text-xs font-semibold bg-blue-50 text-blue-700 dark:bg-blue-950/40 dark:text-blue-400 px-2 py-0.5 rounded-md border border-blue-100 dark:border-blue-900/30 truncate max-w-[180px]">
+                                      <span className="inline-flex items-center text-xs font-semibold bg-info-surface text-info px-2 py-0.5 rounded-md border border-info-outline truncate max-w-[180px]">
                                         {peerCounselorNameById.get(Number(student.assignedPeerCounselorId)) ||
                                           `#${student.assignedPeerCounselorId}`}
                                       </span>
                                       {student.riskLevel !== "low" && (
                                         <span title="Risk elevated — review peer assignment" className="inline-flex shrink-0">
-                                        <AlertTriangle className="h-3 w-3 text-amber-500" aria-label="Risk elevated — review peer assignment" />
+                                        <AlertTriangle className="h-3 w-3 text-warning" aria-label="Risk elevated — review peer assignment" />
                                       </span>
                                       )}
                                     </div>
@@ -1090,7 +1094,7 @@ const AdminStudents = () => {
                                         const cases = Number(peer?.active_cases_count || 0);
                                         return (
                                           <option key={peer.id} value={String(peer.id)} disabled={!available}>
-                                            {available ? (online ? "● " : "○ ") : "⚠ "}
+                                            {available ? (online ? " " : " ") : " "}
                                             {label} {available ? `(${online ? "Online" : "Offline"} · ${cases} ${cases === 1 ? "case" : "cases"})` : "(Unavailable)"}
                                           </option>
                                         );
@@ -1142,7 +1146,7 @@ const AdminStudents = () => {
                                     )}
                                   </div>
                                   {student.riskLevel !== "low" && hasPeer && (
-                                    <p className="text-[9px] font-semibold text-amber-600 dark:text-amber-400 leading-none">
+                                    <p className="text-[9px] font-semibold text-warning leading-none">
                                       Risk elevated — professional follow-up advised
                                     </p>
                                   )}

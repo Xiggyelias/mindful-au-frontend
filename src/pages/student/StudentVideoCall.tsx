@@ -522,9 +522,9 @@ const StudentVideoCall = () => {
   const connectionPillClassName = cn(
     "rounded-full border px-3 py-1.5 text-[11px] font-medium backdrop-blur-md",
     isConnected
-      ? "border-emerald-400/30 bg-emerald-500/15 text-emerald-50"
+      ? "border-success/30 bg-success/15 text-success"
       : notice || isConnecting || isStartingMode
-      ? "border-amber-300/20 bg-amber-500/12 text-amber-50"
+      ? "border-warning/20 bg-warning/12 text-warning"
       : "border-white/10 bg-white/10 text-white/80"
   );
   const localPreviewLabel = localStream
@@ -1193,7 +1193,7 @@ const StudentVideoCall = () => {
                   <Alert className={cn(
                     isRelayError 
                       ? "border-destructive/50 bg-destructive/5 text-destructive-foreground" 
-                      : "border-amber-500/40 bg-amber-500/5 text-foreground"
+                      : "border-warning/40 bg-warning/5 text-foreground"
                   )}>
                     <AlertTriangle className={cn("h-4 w-4", isRelayError && "text-destructive")} />
                     <AlertTitle className="font-bold">
@@ -1219,8 +1219,8 @@ const StudentVideoCall = () => {
                 )}
 
                 {isDisconnected && !isConnected && !isConnecting && !localStream && !isStartingMode && (
-                  <Alert className="border-amber-500/40 bg-amber-500/5 text-foreground">
-                    <WifiOff className="h-4 w-4 text-amber-500" />
+                  <Alert className="border-warning/40 bg-warning/5 text-foreground">
+                    <WifiOff className="h-4 w-4 text-warning" />
                     <AlertTitle>Connection lost</AlertTitle>
                     <AlertDescription className="mt-2 flex flex-wrap items-center gap-3">
                       <span className="text-sm">
@@ -1343,18 +1343,18 @@ const StudentVideoCall = () => {
                                 className={cn(
                                   "inline-flex h-8 w-fit items-center gap-1.5 rounded-full px-3 text-xs font-medium backdrop-blur-md shadow-md transition-all",
                                   isCheckedIn
-                                    ? "border border-emerald-400/40 bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-200"
-                                    : "border border-amber-400/40 bg-amber-500/20 hover:bg-amber-500/30 text-amber-200"
+                                    ? "border border-success/40 bg-success/20 hover:bg-success/30 text-success"
+                                    : "border border-warning/40 bg-warning/20 hover:bg-warning/30 text-warning"
                                 )}
                               >
                                 {isCheckedIn ? (
                                   <>
-                                    <Check className="h-3.5 w-3.5 text-emerald-300" />
+                                    <Check className="h-3.5 w-3.5 text-success" />
                                     Checked In
                                   </>
                                 ) : (
                                   <>
-                                    <Sparkles className="h-3.5 w-3.5 text-amber-300" />
+                                    <Sparkles className="h-3.5 w-3.5 text-warning" />
                                     30s Check-In
                                   </>
                                 )}
@@ -1418,9 +1418,9 @@ const StudentVideoCall = () => {
                           <div className="relative z-10 flex h-full min-h-[520px] flex-col items-center justify-center px-6 pb-32 pt-28 text-center">
                             <div className="relative mb-8">
                               {(isConnecting || isStartingMode || notice) && (
-                                <div className="absolute inset-[-18px] rounded-full border border-emerald-400/30 animate-ping" />
+                                <div className="absolute inset-[-18px] rounded-full border border-success/30 animate-ping" />
                               )}
-                              <div className="absolute inset-[-26px] rounded-full bg-emerald-500/18 blur-3xl" />
+                              <div className="absolute inset-[-26px] rounded-full bg-success/18 blur-3xl" />
                               <div className="relative flex h-28 w-28 items-center justify-center rounded-full border border-white/10 bg-white/10 text-4xl font-semibold tracking-tight text-white shadow-[0_24px_80px_-30px_rgba(16,185,129,0.45)]">
                                 {activeAppointment ? getInitials(remoteParticipantName) : "--"}
                               </div>
@@ -1440,7 +1440,7 @@ const StudentVideoCall = () => {
                                   Connecting
                                 </div>
                               ) : activeWindowStatus?.canStart && !localStream ? (
-                                <p className="text-xs font-medium uppercase tracking-[0.24em] text-emerald-200/80">
+                                <p className="text-xs font-medium uppercase tracking-[0.24em] text-success/80">
                                   Tap start video below when you are ready
                                 </p>
                               ) : null}
@@ -1531,7 +1531,7 @@ const StudentVideoCall = () => {
                               <Button
                                 variant="default"
                                 size="lg"
-                                className="h-14 rounded-full bg-emerald-500 px-8 text-white shadow-[0_18px_45px_-18px_rgba(16,185,129,0.75)] hover:bg-emerald-400 font-semibold"
+                                className="h-14 rounded-full bg-success px-8 text-white shadow-[0_18px_45px_-18px_rgba(16,185,129,0.75)] hover:bg-success font-semibold"
                                 onClick={handleStartCall}
                                 disabled={!canStartSelectedCall || isConnecting}
                               >

@@ -24,26 +24,26 @@ export const chatRoleLabel = (role?: string | null) => {
 export const chatRoleBadgeClass = (role?: string | null) => {
   switch (normalizeChatRole(role)) {
     case "peer_counselor":
-      return "border-sky-200 bg-sky-50 text-sky-700 dark:border-sky-900/60 dark:bg-sky-950/40 dark:text-sky-200";
+      return "border-info-outline bg-info-surface text-info";
     case "counselor":
-      return "border-emerald-200 bg-emerald-50 text-emerald-700 dark:border-emerald-900/60 dark:bg-emerald-950/40 dark:text-emerald-200";
+      return "border-success-outline bg-success-surface text-success";
     case "admin":
-      return "border-violet-200 bg-violet-50 text-violet-700 dark:border-violet-900/60 dark:bg-violet-950/40 dark:text-violet-200";
+      return "border-border bg-muted text-foreground";
     default:
-      return "border-slate-200 bg-slate-50 text-slate-700 dark:border-slate-800 dark:bg-slate-900/60 dark:text-slate-200";
+      return "border-border bg-muted text-foreground";
   }
 };
 
 export const chatAvatarClass = (role?: string | null) => {
   switch (normalizeChatRole(role)) {
     case "peer_counselor":
-      return "bg-sky-500";
+      return "bg-info";
     case "counselor":
-      return "bg-emerald-600";
+      return "bg-success";
     case "admin":
-      return "bg-violet-600";
+      return "bg-muted";
     default:
-      return "bg-slate-600";
+      return "bg-muted";
   }
 };
 

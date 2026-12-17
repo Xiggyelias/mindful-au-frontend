@@ -24,7 +24,7 @@ export class ChatMessageErrorBoundary extends Component<Props, State> {
   render(): ReactNode {
     if (this.state.hasError) {
       return (
-        <div className="flex items-start gap-2 rounded-2xl border border-amber-500/30 bg-amber-950/40 px-3 py-2 text-sm text-amber-100">
+        <div className="flex items-start gap-2 rounded-2xl border border-warning/30 bg-warning-surface px-3 py-2 text-sm text-warning">
           <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden />
           <p className="leading-snug">This message could not be displayed. Try reloading the conversation.</p>
         </div>

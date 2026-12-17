@@ -14,34 +14,36 @@ export const PortalCard = ({
   title,
   description,
   icon: Icon,
-  color,
+  // Kept in the props so existing callers compile unchanged; the portals now share one
+  // treatment, so nothing reads it. See the note below.
+  color: _color,
   onClick,
   delay = 0,
 }: PortalCardProps) => {
-  const colorClasses = {
-    red: "from-primary/20 to-primary/5 hover:from-primary/30 hover:to-primary/10 border-primary/20 hover:border-primary/40",
-    blue: "from-info/20 to-info/5 hover:from-info/30 hover:to-info/10 border-info/20 hover:border-info/40",
-    purple: "from-purple-500/20 to-purple-500/5 hover:from-purple-500/30 hover:to-purple-500/10 border-purple-500/20 hover:border-purple-500/40",
-  };
-
-  const iconColors = {
-    red: "text-primary bg-primary/20",
-    blue: "text-info bg-info/20",
-    purple: "text-purple-400 bg-purple-500/20",
-  };
+  /**
+   * The four portals are peers: one door each, chosen by who you are, and any given person
+   * only ever uses one of them. Tinting each a different hue (red / blue / blue / purple)
+   * therefore carried no information — it made the set look like four unrelated products
+   * and spent the brand colour on whichever card happened to come first.
+   *
+   * They now share one neutral treatment, and the AU red appears on hover and focus, where
+   * it does mean something: "this is the one you are about to open". `color` stays in the
+   * props so callers need not all change, but it no longer drives the palette.
+   */
 
   return (
     <button
       onClick={onClick}
       className={cn(
-        "portal-card w-full text-left opacity-0 animate-slide-up",
-        "bg-gradient-to-br border",
-        colorClasses[color]
+        "group portal-card w-full text-left opacity-0 animate-slide-up border",
+        "border-border/70 bg-card/40",
+        "hover:border-primary/45 hover:bg-primary/[0.04]",
+        "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/50"
       )}
       style={{ animationDelay: `${delay}ms` }}
     >
       <div className="flex items-start gap-4">
-        <div className={cn("p-3 rounded-xl", iconColors[color])}>
+        <div className="p-3 rounded-xl bg-muted text-muted-foreground transition-colors group-hover:bg-primary/10 group-hover:text-primary">
           <Icon className="h-6 w-6" />
         </div>
         <div className="flex-1 min-w-0">

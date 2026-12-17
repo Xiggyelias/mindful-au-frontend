@@ -13,21 +13,21 @@ const ASSESSMENT_MODE_OPTIONS: {
 }[] = [
   {
     id: "quick",
-    emoji: "⚡",
+    emoji: "",
     title: "Quick Campus Check-in",
     badge: "10 questions · ~2 min",
     description: "One focused question across each campus wellness area for a fast pulse check.",
   },
   {
     id: "full_university",
-    emoji: "🎓",
+    emoji: "",
     title: "Full Campus Assessment",
     badge: "30 questions · ~5 min",
     description: "Complete 10-domain university check-in covering academics, sleep, mood, and social life.",
   },
   {
     id: "clinical_intake",
-    emoji: "🩺",
+    emoji: "",
     title: "Pre-Counselling Intake",
     badge: "Comprehensive · ~7 min",
     description: "Multi-format intake with scales, checklists, and reflection prompts for your counselor.",
@@ -72,14 +72,13 @@ export function WellnessCheckInIntro({
 
       <div className="relative z-10 flex flex-col items-center text-center">
         <div className="mb-6 flex h-20 w-20 items-center justify-center rounded-3xl bg-primary text-4xl shadow-lg shadow-primary/25 animate-scale-in">
-          🌿
         </div>
 
         <p className="text-sm font-semibold uppercase tracking-[0.2em] text-primary">Wellness check-in</p>
-        <h1 className="mt-3 font-sans text-2xl font-bold leading-tight text-slate-800 dark:text-foreground sm:text-3xl">
+        <h1 className="mt-3 font-sans text-2xl font-bold leading-tight text-foreground sm:text-3xl">
           Let&apos;s see how you&apos;re doing
         </h1>
-        <p className="mt-3 max-w-sm text-base leading-relaxed text-slate-600 dark:text-muted-foreground">
+        <p className="mt-3 max-w-sm text-base leading-relaxed text-muted-foreground">
           Choose the mode of assessment that fits your time today — one gentle question at a time.
         </p>
 
@@ -106,7 +105,7 @@ export function WellnessCheckInIntro({
                   "flex w-full items-start gap-3.5 rounded-2xl border-2 px-4 py-3.5 text-left transition-all",
                   active
                     ? "border-primary bg-accent/80 shadow-md shadow-primary/10"
-                    : "border-white/80 bg-white/75 hover:border-primary/40 hover:bg-white dark:border-border dark:bg-card/80"
+                    : "border-border bg-card hover:border-primary/40 hover:bg-accent/40"
                 )}
               >
                 <span className="mt-0.5 flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-background text-2xl shadow-sm" aria-hidden>
@@ -114,19 +113,19 @@ export function WellnessCheckInIntro({
                 </span>
                 <div className="min-w-0 flex-1">
                   <div className="flex flex-wrap items-center justify-between gap-2">
-                    <span className="text-sm font-bold text-slate-800 dark:text-foreground">{mode.title}</span>
+                    <span className="text-sm font-bold text-foreground">{mode.title}</span>
                     <span
                       className={cn(
                         "rounded-full px-2.5 py-0.5 text-[11px] font-semibold",
                         active
                           ? "bg-primary text-primary-foreground"
-                          : "bg-slate-100 text-slate-600 dark:bg-secondary dark:text-muted-foreground"
+                          : "bg-muted text-muted-foreground"
                       )}
                     >
                       {mode.badge}
                     </span>
                   </div>
-                  <p className="mt-1 text-xs leading-relaxed text-slate-600 dark:text-muted-foreground">
+                  <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
                     {mode.description}
                   </p>
                 </div>
@@ -136,7 +135,7 @@ export function WellnessCheckInIntro({
         </div>
 
         {isLoading && (
-          <div className="mt-6 flex items-center gap-2 text-sm text-slate-500">
+          <div className="mt-6 flex items-center gap-2 text-sm text-muted-foreground">
             <Loader2 className="h-4 w-4 animate-spin" />
             Getting things ready…
           </div>
@@ -147,8 +146,8 @@ export function WellnessCheckInIntro({
             className={cn(
               "mt-6 w-full rounded-2xl border px-4 py-3 text-left text-sm",
               isHardError
-                ? "border-rose-200 bg-rose-50 text-rose-800"
-                : "border-amber-200 bg-amber-50 text-amber-900"
+                ? "border-destructive-outline bg-destructive-surface text-destructive"
+                : "border-warning-outline bg-warning-surface text-warning"
             )}
           >
             <p className="mb-2">{error}</p>
@@ -180,13 +179,13 @@ export function WellnessCheckInIntro({
           </Button>
 
           {canGoBack && onBack && (
-            <Button type="button" variant="ghost" size="lg" onClick={onBack} className="rounded-2xl text-slate-600">
+            <Button type="button" variant="ghost" size="lg" onClick={onBack} className="rounded-2xl text-muted-foreground">
               Back to dashboard
             </Button>
           )}
         </div>
 
-        <p className="mt-6 flex items-start gap-2 text-xs leading-relaxed text-slate-500">
+        <p className="mt-6 flex items-start gap-2 text-xs leading-relaxed text-muted-foreground">
           <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
           If you&apos;re in immediate danger, please contact local emergency services.
         </p>

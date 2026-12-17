@@ -37,8 +37,8 @@ export const StatsCard = ({
           <p className="text-3xl font-bold text-foreground tracking-tight">{value}</p>
           {change && (
             <p className={cn("text-xs mt-2 font-medium", trendColors[trend])}>
-              {trend === "up" && "↑ "}
-              {trend === "down" && "↓ "}
+              {trend === "up" && " "}
+              {trend === "down" && " "}
               {change}
             </p>
           )}

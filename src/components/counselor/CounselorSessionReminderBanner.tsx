@@ -127,7 +127,7 @@ export function CounselorSessionReminderBanner({
   return (
     <div
       className={cn(
-        "fixed inset-x-0 z-[105] border-b border-amber-500/40 bg-gradient-to-b from-amber-500/95 via-amber-600/90 to-amber-700/85 p-3 shadow-lg transition-[top] duration-300",
+        "fixed inset-x-0 z-[105] border-b border-warning/40 bg-gradient-to-b from-warning/95 via-warning/90 to-warning/85 p-3 shadow-lg transition-[top] duration-300",
         "animate-in slide-in-from-top-2 fade-in duration-300 motion-reduce:animate-none",
         incomingCallBannerActive ? "top-[6.25rem] sm:top-[6.5rem]" : "top-0"
       )}
@@ -185,15 +185,15 @@ function ReminderRow({
       className={cn(
         "flex flex-col gap-2 rounded-2xl border px-4 py-3 backdrop-blur-sm sm:flex-row sm:items-center sm:justify-between",
         itemAnonymous
-          ? "border-red-600/80 bg-black text-white shadow-[0_0_0_1px_rgba(255,255,255,0.06)]"
-          : "border-white/20 bg-black/15 text-amber-50"
+          ? "border-destructive/80 bg-black text-white shadow-[0_0_0_1px_rgba(255,255,255,0.06)]"
+          : "border-white/20 bg-black/15 text-warning"
       )}
     >
       <div className="flex min-w-0 flex-1 items-start gap-3">
         <div
           className={cn(
             "flex h-11 w-11 shrink-0 items-center justify-center rounded-xl ring-2",
-            itemAnonymous ? "bg-red-600/25 ring-red-500/40" : "bg-white/20 ring-white/30"
+            itemAnonymous ? "bg-destructive/25 ring-destructive/40" : "bg-white/20 ring-white/30"
           )}
         >
           <CalendarClock className="h-5 w-5" aria-hidden />
@@ -202,7 +202,7 @@ function ReminderRow({
           <p
             className={cn(
               "text-[11px] font-bold uppercase tracking-wider",
-              itemAnonymous ? "text-red-400" : "text-amber-100/90"
+              itemAnonymous ? "text-destructive" : "text-warning/90"
             )}
           >
             Upcoming session
@@ -216,7 +216,7 @@ function ReminderRow({
           <div
             className={cn(
               "mt-1 flex flex-wrap gap-x-3 text-xs",
-              itemAnonymous ? "text-white/80" : "text-amber-100/90"
+              itemAnonymous ? "text-white/80" : "text-warning/90"
             )}
           >
             {timeLabel && <span className="tabular-nums">{timeLabel}</span>}
@@ -233,7 +233,7 @@ function ReminderRow({
             "gap-1.5 rounded-full",
             itemAnonymous
               ? "border border-white/20 bg-white text-black hover:bg-white/90"
-              : "border-white/30 bg-white/90 text-amber-900 hover:bg-white"
+              : "border-white/30 bg-white/90 text-warning hover:bg-white"
           )}
           onClick={onPrepare}
         >
@@ -248,7 +248,7 @@ function ReminderRow({
             "rounded-full",
             itemAnonymous
               ? "text-white hover:bg-white/10 hover:text-white"
-              : "text-amber-50 hover:bg-white/10 hover:text-white"
+              : "text-warning hover:bg-white/10 hover:text-white"
           )}
           onClick={onDismiss}
         >

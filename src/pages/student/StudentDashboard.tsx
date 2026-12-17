@@ -80,7 +80,7 @@ function hoursUntilMidnight(): number {
   return Math.max(1, Math.ceil((midnight.getTime() - now.getTime()) / 3_600_000));
 }
 
-const CELEBRATION_SPARKS = ["✨", "🎉", "⭐", "💪", "🌟", "💚", "🎊"];
+const CELEBRATION_SPARKS = ["","","","","","",""];
 
 const StudentDashboard = () => {
   const navigate = useNavigate();
@@ -303,7 +303,7 @@ const StudentDashboard = () => {
       setShowCelebration(true);
       setTimeout(() => setShowCelebration(false), 1500);
       const recordedLabel = moodOptions.find((item) => item.value === recorded)?.label.toLowerCase() ?? recorded;
-      toast.success(`Mood saved: ${recordedLabel}${newStreak > 1 ? ` — ${newStreak} day streak! 🔥` : ""}`);
+      toast.success(`Mood saved: ${recordedLabel}${newStreak > 1?`— ${newStreak} day streak!`:""}`);
     } catch (error: any) {
       const message = error?.response?.data?.message;
       if (typeof message === "string" && message.toLowerCase().includes("already recorded")) {
@@ -348,22 +348,22 @@ const StudentDashboard = () => {
           {activeSpatialLounge?.active &&
             activeSpatialLounge?.session_id &&
             dismissedLoungeId !== activeSpatialLounge.session_id && (
-            <div className="rounded-3xl bg-gradient-to-r from-emerald-950/70 via-teal-950/50 to-slate-950 border border-emerald-500/40 p-6 shadow-xl relative overflow-hidden animate-in fade-in slide-in-from-top-3">
+            <div className="rounded-3xl bg-gradient-to-r from-success/70 via-success/50 to-muted border border-success/40 p-6 shadow-xl relative overflow-hidden animate-in fade-in slide-in-from-top-3">
               <div className="absolute right-0 top-0 bottom-0 w-1/3 opacity-15 pointer-events-none bg-[radial-gradient(circle_at_center,rgba(52,211,153,0.5)_0,transparent_70%)]" />
               <div className="flex flex-col md:flex-row md:items-center justify-between gap-5 relative z-10">
                 <div className="flex items-start sm:items-center gap-4">
-                  <div className="w-12 h-12 rounded-2xl bg-emerald-500/20 border border-emerald-500/40 flex items-center justify-center text-emerald-400 shrink-0">
-                    <Radio className="w-6 h-6 animate-pulse text-emerald-400" />
+                  <div className="w-12 h-12 rounded-2xl bg-success/20 border border-success/40 flex items-center justify-center text-success shrink-0">
+                    <Radio className="w-6 h-6 animate-pulse text-success" />
                   </div>
                   <div>
                     <div className="flex items-center gap-2 flex-wrap">
-                      <span className="text-[11px] font-bold uppercase tracking-wider text-emerald-300 bg-emerald-500/20 px-2.5 py-0.5 rounded-full border border-emerald-500/30 flex items-center gap-1.5">
-                        <span className="w-2 h-2 rounded-full bg-emerald-400 animate-ping" />
+                      <span className="text-[11px] font-bold uppercase tracking-wider text-success bg-success/20 px-2.5 py-0.5 rounded-full border border-success/30 flex items-center gap-1.5">
+                        <span className="w-2 h-2 rounded-full bg-success animate-ping" />
                         Heart-to-Heart Voice Meadow
                       </span>
                     </div>
                     <h3 className="text-xl font-display font-bold text-foreground mt-1">
-                      {activeSpatialLounge.peer_name || "Your Peer Counselor"} is waiting for you in the Meadow! 🌿
+                      {activeSpatialLounge.peer_name ||"Your Peer Counselor"} is waiting for you in the Meadow!
                     </h3>
                     <p className="text-sm text-muted-foreground mt-1 max-w-xl">
                       Step into the private 2D audio meadow. Walk close to your peer counselor to hear each other with spatial 3D audio, zen ambient sounds, and relaxing heart-to-heart voice conversation.
@@ -376,7 +376,7 @@ const StudentDashboard = () => {
                     onClick={() =>
                       navigate(`/student/spatial-lounge?session_id=${activeSpatialLounge.session_id}`)
                     }
-                    className="bg-emerald-600 hover:bg-emerald-500 text-white font-bold px-6 h-11 rounded-2xl shadow-lg shadow-emerald-950/60 flex items-center gap-2"
+                    className="bg-success hover:bg-success text-white font-bold px-6 h-11 rounded-2xl shadow-lg flex items-center gap-2"
                   >
                     <Radio className="w-4 h-4 animate-pulse" />
                     <span>Join Voice Meadow</span>
@@ -385,7 +385,7 @@ const StudentDashboard = () => {
                     variant="ghost"
                     size="icon"
                     onClick={handleDismissLoungeBanner}
-                    className="text-emerald-300 hover:text-white hover:bg-white/10 rounded-2xl w-11 h-11 shrink-0 border border-emerald-500/30"
+                    className="text-success hover:text-white hover:bg-white/10 rounded-2xl w-11 h-11 shrink-0 border border-success/30"
                     title="Dismiss invitation"
                     aria-label="Dismiss invitation"
                   >
@@ -405,7 +405,7 @@ const StudentDashboard = () => {
                   const greeting = now.getHours() < 12 ? 'morning' : now.getHours() < 18 ? 'afternoon' : 'evening';
                   return (
                     <h2 className="text-3xl font-display font-bold text-foreground">
-                      Good {greeting}, {userName}! ✨
+                      Good {greeting}, {userName}!
                     </h2>
                   );
                 })()}
@@ -433,18 +433,18 @@ const StudentDashboard = () => {
                     {!dailyMood ? (
                       <span className="inline-flex items-center gap-1.5 rounded-full bg-primary/10 px-3 py-1 text-xs font-semibold text-primary animate-bounce">
                         {moodStreak > 0
-                          ? `🔥 ${moodStreak}-day streak — keep it going!`
-                          : "✨ Tap how you're feeling today"}
+                          ?`${moodStreak}-day streak — keep it going!`
+                          :"Tap how you're feeling today"}
                       </span>
                     ) : (
                       <div className="flex items-center gap-2 flex-wrap">
                         {moodStreak > 0 && (
-                          <span className="inline-flex items-center gap-1 rounded-full bg-orange-100 dark:bg-orange-900/30 px-3 py-1 text-xs font-semibold text-orange-600 dark:text-orange-300">
-                            🔥 {moodStreak} day streak!
+                          <span className="inline-flex items-center gap-1 rounded-full bg-warning-surface dark:bg-warning/30 px-3 py-1 text-xs font-semibold text-warning dark:text-warning">
+                             {moodStreak} day streak!
                           </span>
                         )}
                         <span className="text-xs text-muted-foreground">
-                          Next check-in in {hoursUntilMidnight()}h 💚
+                          Next check-in in {hoursUntilMidnight()}h
                         </span>
                       </div>
                     )}
@@ -469,7 +469,7 @@ const StudentDashboard = () => {
                         disabled={Boolean(dailyMood) || isRecordingMood}
                       >
                         {moodOption.display}
-                        {dailyMood === moodOption.value && " ✓"}
+                        {dailyMood === moodOption.value &&""}
                       </Button>
                     ))}
                   </div>
@@ -752,7 +752,7 @@ const StudentDashboard = () => {
 
           {/* Panic Button Section - Reimagined as Support Center */}
           <div className="mt-8 rounded-[2.5rem] bg-destructive/5 border-2 border-destructive/10 p-1">
-            <div className="rounded-[2.25rem] bg-white dark:bg-zinc-900 p-8 flex flex-col lg:flex-row items-center justify-between gap-8 shadow-inner">
+            <div className="rounded-[2.25rem] bg-white dark:bg-card p-8 flex flex-col lg:flex-row items-center justify-between gap-8 shadow-inner">
               <div className="flex items-center gap-6">
                 <div className="h-20 w-20 rounded-3xl bg-destructive/10 flex items-center justify-center shrink-0 shadow-lg shadow-destructive/5">
                   <AlertTriangle className="h-10 w-10 text-destructive animate-pulse" />

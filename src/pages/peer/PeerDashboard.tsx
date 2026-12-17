@@ -209,18 +209,24 @@ const PeerDashboard = () => {
           </Card>
 
           {/* Heart-to-Heart Spatial Lounge Hero Card */}
-          <Card className="border-emerald-500/30 bg-gradient-to-r from-emerald-950/40 via-slate-900 to-teal-950/40 relative overflow-hidden shadow-xl">
+          {/* The meadow promo used to be a green gradient card with a green primary button,
+              which is why this screen read as a green product sitting inside a red-branded
+              app. Green here was decorative — it is not a status. The card is now a neutral
+              surface and its action takes the brand colour, the same as every other primary
+              action in the system. Green survives only on the availability dot, where it
+              genuinely means "online". */}
+          <Card className="border-border bg-card relative overflow-hidden shadow-xl">
             <div className="absolute right-0 top-0 bottom-0 w-1/3 opacity-15 pointer-events-none bg-[radial-gradient(circle_at_center,rgba(52,211,153,0.4)_0,transparent_70%)]" />
             <CardContent className="pt-6 flex flex-col md:flex-row md:items-center justify-between gap-6 relative z-10">
               <div className="space-y-2">
                 <div className="flex items-center gap-2 flex-wrap">
-                  <span className="flex h-2.5 w-2.5 rounded-full bg-emerald-400 animate-ping" />
-                  <span className="text-xs font-bold uppercase tracking-wider text-emerald-400 bg-emerald-500/10 px-2.5 py-0.5 rounded-full border border-emerald-500/20">
+                  <span className="flex h-2.5 w-2.5 rounded-full bg-success animate-ping" />
+                  <span className="text-xs font-bold uppercase tracking-wider pill-brand px-2.5 py-0.5 rounded-full">
                     Proximity Voice & Heart-to-Heart
                   </span>
                   {data?.active_spatial_lounge && (
-                    <span className="text-xs font-bold uppercase tracking-wider text-amber-300 bg-amber-500/20 px-2.5 py-0.5 rounded-full border border-amber-500/30 flex items-center gap-1.5 animate-pulse">
-                      <span className="w-1.5 h-1.5 rounded-full bg-amber-400" />
+                    <span className="text-xs font-bold uppercase tracking-wider text-warning bg-warning/20 px-2.5 py-0.5 rounded-full border border-warning/30 flex items-center gap-1.5 animate-pulse">
+                      <span className="w-1.5 h-1.5 rounded-full bg-warning" />
                       Active Wait: {data.active_spatial_lounge.student_name}
                     </span>
                   )}
@@ -231,7 +237,7 @@ const PeerDashboard = () => {
                 <p className="text-sm text-muted-foreground max-w-xl">
                   {data?.active_spatial_lounge ? (
                     <span>
-                      An invitation is currently open for <strong className="text-emerald-400 font-semibold">{data.active_spatial_lounge.student_name}</strong>. They will see the invitation on their dashboard until you cancel it or join.
+                      An invitation is currently open for <strong className="text-foreground font-semibold">{data.active_spatial_lounge.student_name}</strong>. They will see the invitation on their dashboard until you cancel it or join.
                     </span>
                   ) : (
                     "Step into the 2D audio meadow. Connect 1-on-1 with your assigned student to talk naturally with distance-based stereo sound, zen ambient music, and heart-to-heart voice chat."
@@ -239,15 +245,15 @@ const PeerDashboard = () => {
                 </p>
                 <div className="flex flex-wrap items-center gap-4 text-xs text-muted-foreground pt-1">
                   <span className="flex items-center gap-1.5 text-foreground font-medium">
-                    🎧 3D Spatial Audio
+                     3D Spatial Audio
                   </span>
                   <span>•</span>
                   <span className="flex items-center gap-1.5 text-foreground font-medium">
-                    🎙️ Request Audio to Talk
+                     Request Audio to Talk
                   </span>
                   <span>•</span>
                   <span className="flex items-center gap-1.5 text-foreground font-medium">
-                    🦖 Custom Avatars & Emojis
+                     Custom Avatars & Emojis
                   </span>
                 </div>
               </div>
@@ -258,10 +264,10 @@ const PeerDashboard = () => {
                     variant="outline"
                     onClick={() => handleCancelLounge(data.active_spatial_lounge!.session_id)}
                     disabled={cancellingLoungeId === data.active_spatial_lounge.session_id}
-                    className="border-rose-500/40 text-rose-400 hover:text-rose-300 hover:bg-rose-500/20 font-semibold px-4 h-11 rounded-xl flex items-center justify-center gap-2"
+                    className="border-destructive/40 text-destructive hover:text-destructive hover:bg-destructive/20 font-semibold px-4 h-11 rounded-xl flex items-center justify-center gap-2"
                     title="Cancel this invitation so it doesn't appear on the student's dashboard"
                   >
-                    <XCircle className="w-4 h-4 text-rose-400" />
+                    <XCircle className="w-4 h-4 text-destructive" />
                     <span>{cancellingLoungeId === data.active_spatial_lounge.session_id ? "Cancelling..." : "Cancel Invitation"}</span>
                   </Button>
                 )}
@@ -273,7 +279,7 @@ const PeerDashboard = () => {
                         : "/peer/spatial-lounge"
                     )
                   }
-                  className="bg-emerald-600 hover:bg-emerald-500 text-white font-semibold px-6 h-11 rounded-xl shadow-lg shadow-emerald-950/50 flex items-center justify-center gap-2"
+                  className="bg-primary hover:bg-primary/90 text-primary-foreground font-semibold px-6 h-11 rounded-xl shadow-lg flex items-center justify-center gap-2"
                 >
                   <Radio className="w-4 h-4 animate-pulse" />
                   <span>{data?.active_spatial_lounge ? "Resume Lounge" : "Enter Spatial Lounge"}</span>
@@ -333,9 +339,9 @@ const PeerDashboard = () => {
                           <p className="font-medium text-foreground truncate">{row.student_label}</p>
                           <span className={`text-xs px-2.5 py-0.5 rounded-full capitalize font-medium ${
                             row.status === "active"
-                              ? "bg-emerald-100 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-400"
+                              ? "bg-success-surface text-success dark:bg-success/30 dark:text-success"
                               : row.status === "pending"
-                              ? "bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-400"
+                              ? "bg-warning-surface text-warning dark:bg-warning/30 dark:text-warning"
                               : "bg-muted text-muted-foreground"
                           }`}>
                             {row.status}
@@ -356,7 +362,7 @@ const PeerDashboard = () => {
                             variant="ghost"
                             onClick={() => handleCancelLounge(row.id)}
                             disabled={cancellingLoungeId === row.id}
-                            className="text-rose-400 hover:text-rose-300 hover:bg-rose-500/20 text-xs h-8 px-2.5 rounded-xl font-medium gap-1"
+                            className="text-destructive hover:text-destructive hover:bg-destructive/20 text-xs h-8 px-2.5 rounded-xl font-medium gap-1"
                             title="Cancel invitation so it does not appear on student dashboard"
                           >
                             <XCircle className="w-3.5 h-3.5" />
@@ -369,12 +375,12 @@ const PeerDashboard = () => {
                           onClick={() => navigate(`/peer/spatial-lounge?session_id=${row.id}`)}
                           className={`text-xs h-8 px-3 rounded-xl font-medium gap-1.5 ${
                             row.spatial_lounge_active
-                              ? "bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-400 border-emerald-400/50 shadow-sm"
-                              : "bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-600 dark:text-emerald-400 border-emerald-500/30"
+                              ? "bg-success/20 hover:bg-success/30 text-success border-success/50 shadow-sm"
+                              : "bg-success/10 hover:bg-success/20 text-success dark:text-success border-success/30"
                           }`}
                           title="Open 2D Proximity Audio Meadow with this student"
                         >
-                          <Radio className="w-3.5 h-3.5 animate-pulse text-emerald-500" />
+                          <Radio className="w-3.5 h-3.5 animate-pulse text-success" />
                           <span className="hidden sm:inline">
                             {row.spatial_lounge_active ? "Waiting in Meadow" : "Spatial Meadow"}
                           </span>
@@ -419,7 +425,7 @@ const PeerDashboard = () => {
                 >
                   <span>View Escalation Trail</span>
                   {Boolean(data?.stats?.escalated_cases) && (
-                    <span className="text-xs bg-amber-100 text-amber-700 dark:bg-amber-900/40 dark:text-amber-300 px-2 py-0.5 rounded-full font-medium">
+                    <span className="text-xs bg-warning-surface text-warning dark:bg-warning/40 dark:text-warning px-2 py-0.5 rounded-full font-medium">
                       {data?.stats?.escalated_cases}
                     </span>
                   )}

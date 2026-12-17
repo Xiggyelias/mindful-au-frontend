@@ -20,10 +20,10 @@ export type CheckInResult = {
 };
 
 const RISK_STYLES: Record<string, { label: string; emoji: string; ring: string; bg: string }> = {
-  low: { label: "You're doing okay", emoji: "🌱", ring: "text-emerald-600", bg: "from-emerald-50 to-teal-50" },
-  medium: { label: "Some bumps — that's normal", emoji: "🌤️", ring: "text-amber-600", bg: "from-amber-50 to-orange-50" },
-  high: { label: "A lot on your plate", emoji: "💙", ring: "text-orange-600", bg: "from-orange-50 to-rose-50" },
-  critical: { label: "You deserve support now", emoji: "🤝", ring: "text-rose-600", bg: "from-rose-50 to-red-50" },
+  low: { label: "You're doing okay", emoji: "", ring: "text-success", bg: "from-success to-success" },
+  medium: { label: "Some bumps — that's normal", emoji: "", ring: "text-warning", bg: "from-warning to-warning" },
+  high: { label: "A lot on your plate", emoji: "", ring: "text-warning", bg: "from-warning to-destructive" },
+  critical: { label: "You deserve support now", emoji: "", ring: "text-destructive", bg: "from-destructive to-destructive" },
 };
 
 function riskStyle(level: string) {
@@ -64,14 +64,14 @@ export function WellnessCheckInResults({
           <span className="text-5xl" aria-hidden>
             {style.emoji}
           </span>
-          <h2 className="mt-4 font-sans text-2xl font-bold text-slate-800">Thanks for checking in</h2>
-          <p className="mt-2 text-slate-600">{style.label}</p>
+          <h2 className="mt-4 font-sans text-2xl font-bold text-foreground">Thanks for checking in</h2>
+          <p className="mt-2 text-muted-foreground">{style.label}</p>
         </div>
 
-        <div className="mt-8 rounded-2xl bg-white/80 p-5 text-center shadow-sm">
-          <p className="text-sm font-medium text-slate-500">Your snapshot</p>
+        <div className="mt-8 rounded-2xl border border-border bg-card p-5 text-center shadow-sm">
+          <p className="text-sm font-medium text-muted-foreground">Your snapshot</p>
           <p className={cn("mt-1 text-4xl font-bold tabular-nums", style.ring)}>{result.total_score}%</p>
-          <p className="mt-1 text-sm capitalize text-slate-600">{result.risk_level} concern level</p>
+          <p className="mt-1 text-sm capitalize text-muted-foreground">{result.risk_level} concern level</p>
         </div>
 
         <div className="mt-6 space-y-3">
@@ -79,14 +79,14 @@ export function WellnessCheckInResults({
           {Object.entries(result.category_scores).map(([category, score]) => {
             const pct = Math.min(100, Math.max(0, Number(score) || 0));
             return (
-              <div key={category} className="rounded-xl bg-white/70 dark:bg-secondary/40 px-3 py-2.5">
+              <div key={category} className="rounded-xl bg-muted/50 px-3 py-2.5">
                 <div className="mb-1.5 flex justify-between text-sm">
                   <span className="capitalize text-muted-foreground">{category.replace(/_/g, " ")}</span>
                   <span className="font-semibold text-foreground">{score}%</span>
                 </div>
-                <div className="h-2 overflow-hidden rounded-full bg-slate-100 dark:bg-border/40">
+                <div className="h-2 overflow-hidden rounded-full bg-muted">
                   <div
-                    className="h-full rounded-full bg-gradient-to-r from-sky-400 to-violet-400 transition-all"
+                    className="h-full rounded-full bg-gradient-to-r from-info to-muted transition-all"
                     style={{ width: `${pct}%` }}
                   />
                 </div>
@@ -95,9 +95,9 @@ export function WellnessCheckInResults({
           })}
         </div>
 
-        <div className="mt-6 space-y-3 rounded-2xl border border-border/60 bg-white/75 dark:bg-secondary/30 p-4">
+        <div className="mt-6 space-y-3 rounded-2xl border border-border/60 bg-muted/40 p-4">
           <p className="flex items-center gap-2 text-sm font-semibold text-foreground">
-            <Heart className="h-4 w-4 text-rose-500" />
+            <Heart className="h-4 w-4 text-destructive" />
             For you right now
           </p>
           {result.ai_recommendations.primary && (
@@ -106,7 +106,7 @@ export function WellnessCheckInResults({
           <ul className="space-y-2">
             {(result.ai_recommendations.actions ?? []).map((action, index) => (
               <li key={index} className="flex items-start gap-2 text-sm text-muted-foreground">
-                <CheckCircle className="mt-0.5 h-4 w-4 shrink-0 text-emerald-500" />
+                <CheckCircle className="mt-0.5 h-4 w-4 shrink-0 text-success" />
                 <span>{action}</span>
               </li>
             ))}
@@ -114,12 +114,12 @@ export function WellnessCheckInResults({
         </div>
 
         {result.ai_recommendations.risk_flags && result.ai_recommendations.risk_flags.length > 0 && (
-          <div className="mt-4 rounded-2xl border border-rose-200 bg-rose-50/90 p-4">
-            <p className="flex items-center gap-2 text-sm font-semibold text-rose-800">
+          <div className="mt-4 rounded-2xl border border-destructive-outline bg-destructive/90 p-4">
+            <p className="flex items-center gap-2 text-sm font-semibold text-destructive">
               <AlertCircle className="h-4 w-4" />
               Worth a closer look
             </p>
-            <ul className="mt-2 space-y-1 text-sm text-rose-900/90">
+            <ul className="mt-2 space-y-1 text-sm text-destructive/90">
               {result.ai_recommendations.risk_flags.map((flag) => (
                 <li key={flag}>• {flag}</li>
               ))}
@@ -131,7 +131,7 @@ export function WellnessCheckInResults({
           <Button
             type="button"
             onClick={onDashboard}
-            className="h-14 rounded-2xl bg-gradient-to-r from-sky-500 to-violet-500 text-base font-semibold"
+            className="h-14 rounded-2xl bg-gradient-to-r from-info to-muted text-base font-semibold"
           >
             <LayoutDashboard className="mr-2 h-5 w-5" />
             Go to dashboard
@@ -162,7 +162,7 @@ export function WellnessCheckInResults({
       {history.length > 0 && (
         <div className="rounded-[1.75rem] border border-border/60 bg-card/90 p-5 shadow-sm">
           <p className="flex items-center gap-2 font-semibold text-foreground">
-            <TrendingUp className="h-4 w-4 text-violet-500" />
+            <TrendingUp className="h-4 w-4 text-muted-foreground" />
             Your past check-ins
           </p>
           {isHistoryLoading ? (
