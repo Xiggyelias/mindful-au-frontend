@@ -279,12 +279,11 @@ const getInitials = (name: string) => {
 
 const getUserColor = (name: string) => {
   const colors = [
-    "bg-info text-info-foreground",
-    "bg-primary text-primary-foreground",
-    "bg-success text-success-foreground",
-    "bg-warning text-warning-foreground",
+    "bg-info-surface text-info-on-surface border border-info-outline",
+    "bg-primary/15 text-primary border border-primary/25",
+    "bg-success-surface text-success-on-surface border border-success-outline",
+    "bg-warning-surface text-warning-on-surface border border-warning-outline",
     "bg-muted text-foreground border border-border",
-    "bg-destructive text-destructive-foreground",
   ];
   let hash = 0;
   for (let i = 0; i < name.length; i++) {
@@ -1917,12 +1916,11 @@ const CounselorMessages = () => {
       />
 
       <div className="flex h-full min-w-0 flex-col overflow-hidden pl-0 lg:pl-72">
-        {!selectedSessionId && (
-          <DashboardHeader
-            title={isPeerCounselor ? "Peer Support Messages" : "Messages"}
-            onMenuClick={() => setSidebarOpen(true)}
-          />
-        )}
+        <DashboardHeader
+          title={isPeerCounselor ? "Peer Support Messages" : "Messages"}
+          onMenuClick={() => setSidebarOpen(true)}
+          className={selectedSessionId ? "hidden lg:flex" : undefined}
+        />
 
         <main className="min-h-0 flex-1 overflow-hidden p-0 lg:p-4">
           <div className="flex h-full min-h-0 gap-0">
@@ -2489,8 +2487,8 @@ const CounselorMessages = () => {
       </div>
       {/* Delete Message Dialog */}
       {deleteDialogOpen && messageToDelete && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-card/60 backdrop-blur-sm animate-in fade-in duration-200">
-          <div className="relative w-full max-w-sm overflow-hidden rounded-[2rem] border border-border bg-white p-6 shadow-2xl dark:border-border dark:bg-background animate-in zoom-in-95 duration-200">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-background/70 backdrop-blur-sm animate-in fade-in duration-200">
+          <div className="relative w-full max-w-sm overflow-hidden rounded-[2rem] border border-border bg-card p-6 shadow-2xl animate-in zoom-in-95 duration-200">
             <div className="space-y-4">
               <h3 className="text-lg font-bold tracking-tight text-foreground dark:text-foreground">
                 Delete message?

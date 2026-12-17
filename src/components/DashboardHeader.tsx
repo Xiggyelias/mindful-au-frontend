@@ -21,9 +21,10 @@ import { CounselorClockOutModal } from "@/components/counselor/CounselorClockOut
 interface DashboardHeaderProps {
   title: string;
   onMenuClick?: () => void;
+  className?: string;
 }
 
-export const DashboardHeader = ({ title, onMenuClick }: DashboardHeaderProps) => {
+export const DashboardHeader = ({ title, onMenuClick, className }: DashboardHeaderProps) => {
   const navigate = useNavigate();
   const location = useLocation();
   const { signOut, role } = useAuth();
@@ -218,8 +219,8 @@ export const DashboardHeader = ({ title, onMenuClick }: DashboardHeaderProps) =>
   };
 
   return (
-    <div className="sticky top-0 z-30 flex flex-col w-full">
-      <header className="flex min-w-0 items-center justify-between gap-2 border-b border-border bg-background/80 px-3 py-3 backdrop-blur-lg sm:gap-4 sm:p-4 lg:p-6">
+    <div className={`sticky top-0 z-30 flex flex-col w-full ${className ?? ""}`}>
+      <header className="flex min-w-0 items-center justify-between gap-2 border-b border-border bg-background/90 px-3 py-3 backdrop-blur-lg sm:gap-4 sm:px-4 sm:py-3.5 lg:px-6 lg:py-4">
         <div className="flex min-w-0 items-center gap-2 sm:gap-4">
           <Button
             variant="ghost"

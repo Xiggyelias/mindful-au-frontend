@@ -557,9 +557,9 @@ export const MessageList: React.FC<MessageListProps> = ({
         <div className="pointer-events-none absolute -left-16 top-16 h-48 w-48 rounded-full bg-success/20 blur-3xl" />
         <div className="pointer-events-none absolute bottom-8 right-10 h-56 w-56 rounded-full bg-info/20 blur-3xl" />
         <div className="relative mx-auto flex h-full max-w-lg items-center justify-center">
-          <div className="w-full rounded-[2rem] border border-border/70 bg-white/75 p-8 text-center shadow-xl backdrop-blur-sm">
-          <div className="mx-auto mb-4 inline-flex rounded-[1.75rem] border border-success/70 bg-success/80 p-5 shadow-sm">
-            <Shield className="h-10 w-10 text-success animate-pulse" />
+          <div className="w-full rounded-[2rem] border border-border/70 bg-card/90 p-8 text-center shadow-xl backdrop-blur-sm">
+          <div className="mx-auto mb-4 inline-flex rounded-[1.75rem] border border-success-outline bg-success-surface p-5 shadow-sm">
+            <Shield className="h-10 w-10 text-success-on-surface animate-pulse" />
           </div>
           <div className="space-y-2">
             <h3 className="text-2xl font-display font-bold tracking-tight text-foreground">Start a Safe Conversation</h3>

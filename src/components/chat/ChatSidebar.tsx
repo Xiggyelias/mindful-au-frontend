@@ -150,12 +150,11 @@ export const ChatSidebar: React.FC<ChatSidebarProps> = ({
 
   const getUserColor = (name: string) => {
     const colors = [
-      "bg-info text-info-foreground",
-      "bg-primary text-primary-foreground",
-      "bg-success text-success-foreground",
-      "bg-warning text-warning-foreground",
+      "bg-info-surface text-info-on-surface border border-info-outline",
+      "bg-primary/15 text-primary border border-primary/25",
+      "bg-success-surface text-success-on-surface border border-success-outline",
+      "bg-warning-surface text-warning-on-surface border border-warning-outline",
       "bg-muted text-foreground border border-border",
-      "bg-destructive text-destructive-foreground",
     ];
     let hash = 0;
     for (let i = 0; i < name.length; i++) hash = name.charCodeAt(i) + ((hash << 5) - hash);
@@ -434,8 +433,8 @@ export const ChatSidebar: React.FC<ChatSidebarProps> = ({
                     )}
                   >
                     <div className="flex min-w-0 items-center gap-2.5">
-                      <div className={`h-10 w-10 rounded-full flex items-center justify-center shrink-0 font-bold text-sm shadow-sm ring-2 ring-white/50 ${
-                        isActive ? "bg-white/20 text-primary-foreground" : getUserColor(name)
+                      <div className={`h-10 w-10 rounded-full flex items-center justify-center shrink-0 font-bold text-sm shadow-sm ring-1 ${
+                        isActive ? "bg-white/20 text-primary-foreground ring-white/25" : `${getUserColor(name)} ring-border/50`
                       }`}>
                         {getInitials(name)}
                       </div>
@@ -473,7 +472,7 @@ export const ChatSidebar: React.FC<ChatSidebarProps> = ({
                     <div className="mt-2 flex items-center gap-1">
                       {unreadCount > 0 && (
                         <span
-                          className="flex h-5 min-w-[1.25rem] items-center justify-center rounded-full bg-success px-1 text-[10px] font-bold text-white tabular-nums shadow-sm shrink-0"
+                          className="flex h-5 min-w-[1.25rem] items-center justify-center rounded-full bg-success px-1 text-[10px] font-bold text-success-foreground tabular-nums shadow-sm shrink-0"
                           aria-label={`${unreadCount} unread message${unreadCount === 1 ? "" : "s"}`}
                         >
                           {unreadCount > 99 ? "99+" : unreadCount}

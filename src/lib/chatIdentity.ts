@@ -24,9 +24,9 @@ export const chatRoleLabel = (role?: string | null) => {
 export const chatRoleBadgeClass = (role?: string | null) => {
   switch (normalizeChatRole(role)) {
     case "peer_counselor":
-      return "border-info-outline bg-info-surface text-info";
+      return "border-border bg-muted text-foreground";
     case "counselor":
-      return "border-success-outline bg-success-surface text-success";
+      return "border-info-outline bg-info-surface text-info-on-surface";
     case "admin":
       return "border-border bg-muted text-foreground";
     default:
@@ -37,13 +37,13 @@ export const chatRoleBadgeClass = (role?: string | null) => {
 export const chatAvatarClass = (role?: string | null) => {
   switch (normalizeChatRole(role)) {
     case "peer_counselor":
-      return "bg-info text-info-foreground";
+      return "bg-muted text-foreground border border-border";
     case "counselor":
-      return "bg-success text-success-foreground";
+      return "bg-info-surface text-info-on-surface border border-info-outline";
     case "admin":
       return "bg-muted text-foreground border border-border";
     default:
-      return "bg-primary text-primary-foreground";
+      return "bg-primary/15 text-primary border border-primary/25";
   }
 };
 

@@ -1,3 +1,4 @@
+import type { MouseEvent } from "react";
 import { cn } from "@/lib/utils";
 import { ArrowRight, LucideIcon } from "lucide-react";
 
@@ -10,9 +11,6 @@ interface PortalCardProps {
   delay?: number;
 }
 
-/** Motes that scatter off the card's edge on hover. Fixed offsets, so the effect is
- *  identical on every render and on every machine — a random scatter per mount made the
- *  four cards look like four different components. */
 const EMBERS = [
   { top: "14%", dx: "22px", dy: "-18px", delay: "0ms", size: "3px" },
   { top: "26%", dx: "30px", dy: "-6px", delay: "60ms", size: "2px" },
@@ -27,96 +25,92 @@ export const PortalCard = ({
   title,
   description,
   icon: Icon,
-  // Kept in the props so existing callers compile unchanged; the portals share one
-  // treatment, so nothing reads it. See the note below.
   color: _color,
   onClick,
   delay = 0,
 }: PortalCardProps) => {
-  /**
-   * The four portals are peers: one door each, chosen by who you are, and any given person
-   * only ever uses one of them. Tinting each a different hue carried no information — it
-   * made the set look like four unrelated products and spent the brand colour on whichever
-   * card happened to come first. They share one treatment, and the AU red appears on hover
-   * and focus, where it does mean "this is the one you are about to open".
-   *
-   * The layout is vertical because the old one was not: icon, text and arrow sat in a
-   * single row, so at four-across each card gave its text barely half its width. Every
-   * title wrapped to three lines, every description was clipped mid-word ("Students and
-   * sta..."), and the arrow collided with the heading. Stacking them gives the copy the
-   * full card width, and the arrow its own row at the foot where nothing can run into it.
-   */
+  const handleMouseMove = (event: MouseEvent<HTMLButtonElement>) => {
+    const rect = event.currentTarget.getBoundingClientRect();
+    event.currentTarget.style.setProperty("--mx", `${event.clientX - rect.left}px`);
+    event.currentTarget.style.setProperty("--my", `${event.clientY - rect.top}px`);
+  };
 
   return (
-    // The entrance animation and the hover lift are on two different elements on purpose.
-    // slide-up runs with fill-mode: forwards, so its final transform keeps winning over any
-    // transform the button sets on hover — the card would change colour but never actually
-    // rise. The wrapper owns the entrance, the button owns the hover.
     <div
       className="h-full opacity-0 animate-slide-up"
       style={{ animationDelay: `${delay}ms` }}
     >
-    <button
-      onClick={onClick}
-      className={cn(
-        "group/card relative h-full w-full overflow-hidden rounded-2xl border text-left",
-        "border-border/60 bg-card/80 p-5 backdrop-blur-2xl sm:p-6",
-        "transition-[transform,border-color,background-color,box-shadow] duration-300 ease-out",
-        "hover:-translate-y-1.5 hover:border-primary/50 hover:bg-primary/[0.04] hover:shadow-lg",
-        "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/60 focus-visible:ring-offset-2 focus-visible:ring-offset-background"
-      )}
-    >
-      {/* A brand wash that rises from the foot of the card on hover. Kept under 6% so it
-          reads as warmth rather than as a second background colour. */}
-      <span
-        aria-hidden
-        className="pointer-events-none absolute inset-x-0 bottom-0 h-24 translate-y-4 bg-gradient-to-t from-primary/[0.07] to-transparent opacity-0 transition-all duration-500 group-hover/card:translate-y-0 group-hover/card:opacity-100"
-      />
+      <button
+        type="button"
+        onClick={onClick}
+        onMouseMove={handleMouseMove}
+        className={cn(
+          "group/card relative h-full w-full overflow-hidden rounded-2xl border p-5 text-left backdrop-blur-xl sm:p-6",
+          "border-border/60 bg-card/75 shadow-[0_14px_34px_-18px_rgba(0,0,0,0.18)]",
+          "dark:border-white/[0.16] dark:bg-[#241317]/40 dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.14),0_20px_48px_-22px_rgba(0,0,0,0.7)]",
+          "transition-[transform,border-color,background-color,box-shadow] duration-300 ease-out",
+          "hover:-translate-y-1.5 hover:border-primary/45 hover:bg-card/90 dark:hover:border-[#f28482]/50 dark:hover:bg-[#33171d]/50 dark:hover:shadow-[inset_0_1px_0_rgba(255,255,255,0.22),0_22px_50px_-18px_rgba(220,76,88,0.42)]",
+          "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/60 focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+        )}
+      >
+        {/* Subtle cursor-tracking specular glass glow */}
+        <span
+          aria-hidden
+          className="pointer-events-none absolute inset-0 opacity-0 transition-opacity duration-300 group-hover/card:opacity-100"
+          style={{
+            background:
+              "radial-gradient(240px circle at var(--mx, 50%) var(--my, 20%), rgba(246,162,148,0.16), transparent 68%)",
+          }}
+        />
 
-      {/* Disintegration: the trailing edge sheds a few motes as the card lifts. */}
-      <span aria-hidden className="portal-embers pointer-events-none absolute inset-y-0 right-0 w-10">
-        {EMBERS.map((e, i) => (
-          <span
-            key={i}
-            className="portal-ember"
-            style={
-              {
-                top: e.top,
-                width: e.size,
-                height: e.size,
-                animationDelay: e.delay,
-                "--ember-dx": e.dx,
-                "--ember-dy": e.dy,
-              } as React.CSSProperties
-            }
-          />
-        ))}
-      </span>
+        {/* Diagonal frosted glass gleam sweeping across on hover */}
+        <span aria-hidden className="portal-sheen pointer-events-none absolute inset-0" />
 
-      <div className="relative flex h-full flex-col">
-        <span className="mb-5 inline-flex h-12 w-12 items-center justify-center rounded-xl border border-primary/25 bg-primary/10 text-primary shadow-[0_0_18px_-6px_hsl(var(--primary)/0.55)] transition-all duration-300 group-hover/card:border-primary/45 group-hover/card:bg-primary/15 group-hover/card:shadow-[0_0_26px_-6px_hsl(var(--primary)/0.75)]">
-          <Icon className="h-6 w-6" />
+        {/* Warm bottom blush emerging on hover */}
+        <span
+          aria-hidden
+          className="pointer-events-none absolute inset-x-0 bottom-0 h-28 translate-y-4 bg-gradient-to-t from-primary/[0.08] via-[#e86a70]/[0.05] to-transparent opacity-0 transition-all duration-500 group-hover/card:translate-y-0 group-hover/card:opacity-100"
+        />
+
+        {/* Delicate trailing-edge embers on hover */}
+        <span aria-hidden className="portal-embers pointer-events-none absolute inset-y-0 right-0 w-10">
+          {EMBERS.map((e, i) => (
+            <span
+              key={i}
+              className="portal-ember"
+              style={
+                {
+                  top: e.top,
+                  width: e.size,
+                  height: e.size,
+                  animationDelay: e.delay,
+                  "--ember-dx": e.dx,
+                  "--ember-dy": e.dy,
+                } as React.CSSProperties
+              }
+            />
+          ))}
         </span>
 
-        <h3 className="font-display text-lg font-semibold leading-snug text-foreground">
-          {title}
-        </h3>
+        <div className="relative flex h-full flex-col">
+          <span className="mb-5 inline-flex h-11 w-11 items-center justify-center rounded-xl border border-primary/25 bg-primary/10 text-primary shadow-[0_0_20px_-6px_hsl(var(--primary)/0.45)] transition-all duration-300 group-hover/card:scale-105 group-hover/card:border-primary/45 dark:border-[#f28482]/35 dark:bg-[#d94854]/22 dark:text-[#f8a5a5] dark:shadow-[0_0_22px_-6px_rgba(232,96,104,0.65)] dark:group-hover/card:border-[#f6a5a0]/55 dark:group-hover/card:bg-[#e0525c]/30">
+            <Icon className="h-5 w-5" strokeWidth={1.7} />
+          </span>
 
-        {/* No line-clamp. These sentences are short enough to show in full, and a portal
-            whose description stops at "System admini..." tells a first-time visitor
-            nothing about whether it is the door they want. */}
-        <p className="mt-2 pb-5 text-sm leading-relaxed text-muted-foreground">
-          {description}
-        </p>
+          <h3 className="font-display text-[1.125rem] font-semibold leading-snug tracking-tight text-foreground dark:text-white">
+            {title}
+          </h3>
 
-        {/* mt-auto pins this to the foot, so the four cards' action rows line up even
-            though their descriptions differ in length. */}
-        <span className="mt-auto inline-flex w-fit items-center gap-2 rounded-full border border-border/70 bg-background/40 px-3.5 py-1.5 pt-1.5 text-sm font-medium text-foreground transition-colors duration-300 group-hover/card:border-primary/50 group-hover/card:bg-primary group-hover/card:text-primary-foreground">
-          Enter
-          <ArrowRight className="h-3.5 w-3.5 transition-transform duration-300 group-hover/card:translate-x-0.5" />
-        </span>
-      </div>
-    </button>
+          <p className="mt-2 pb-5 text-[13px] leading-relaxed text-muted-foreground dark:text-white/70">
+            {description}
+          </p>
+
+          <span className="mt-auto inline-flex w-fit items-center gap-2 rounded-full border border-border/70 bg-background/60 px-3.5 py-1.5 text-xs font-medium text-foreground transition-all duration-300 group-hover/card:border-transparent group-hover/card:bg-gradient-to-r group-hover/card:from-[#f0746e] group-hover/card:to-[#dc3d48] group-hover/card:text-white group-hover/card:shadow-[0_0_22px_-4px_rgba(240,104,104,0.75)] dark:border-white/20 dark:bg-white/[0.10] dark:text-white/95">
+            Enter
+            <ArrowRight className="h-3.5 w-3.5 transition-transform duration-300 group-hover/card:translate-x-0.5" />
+          </span>
+        </div>
+      </button>
     </div>
   );
 };

@@ -995,12 +995,11 @@ const StudentChat = () => {
       />
 
       <div className="flex h-full min-w-0 flex-col overflow-hidden pl-0 lg:pl-72">
-        {!activeSession && (
-          <DashboardHeader
-            title="Clinical Support"
-            onMenuClick={() => setSidebarOpen(true)}
-          />
-        )}
+        <DashboardHeader
+          title="Clinical Support"
+          onMenuClick={() => setSidebarOpen(true)}
+          className={activeSession ? "hidden lg:flex" : undefined}
+        />
 
         <ErrorBoundary
           title="Something went wrong"
@@ -1035,7 +1034,7 @@ const StudentChat = () => {
             </div>
 
             {/* Main Chat Area */}
-            <div className="relative flex min-h-0 flex-1 flex-col bg-gradient-to-b from-background via-background to-muted/70 lg:rounded-2xl lg:border lg:border-border/80 lg:shadow-lg">
+            <div className="relative flex min-h-0 flex-1 flex-col bg-card lg:rounded-2xl lg:border lg:border-border/80 lg:shadow-lg">
               {sessionExpired ? (
                 <div className="flex h-full flex-col items-center justify-center gap-2 px-4 text-center text-sm text-muted-foreground">
                   <Lock className="h-5 w-5 opacity-50" />
@@ -1267,7 +1266,7 @@ const StudentChat = () => {
                         type="button"
                         variant="outline"
                         size="sm"
-                        className="rounded-xl border-border bg-white/80"
+                        className="rounded-xl border-border bg-card text-foreground hover:bg-muted"
                         onClick={() => void refreshSessions(true, { force: true })}
                       >
                         Refresh Conversations
@@ -1283,8 +1282,8 @@ const StudentChat = () => {
       </div>
       {/* Delete Message Dialog */}
       {deleteDialogOpen && messageToDelete && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-card/60 backdrop-blur-sm animate-in fade-in duration-200">
-          <div className="relative w-full max-w-sm overflow-hidden rounded-[2rem] border border-border bg-white p-6 shadow-2xl animate-in zoom-in-95 duration-200">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-background/70 backdrop-blur-sm animate-in fade-in duration-200">
+          <div className="relative w-full max-w-sm overflow-hidden rounded-[2rem] border border-border bg-card p-6 shadow-2xl animate-in zoom-in-95 duration-200">
             <div className="space-y-4">
               <h3 className="text-lg font-bold tracking-tight text-foreground">
                 Delete message?

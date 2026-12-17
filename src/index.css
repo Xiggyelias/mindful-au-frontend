@@ -245,6 +245,53 @@
     background-image: linear-gradient(104deg, hsl(355, 88%, 72%) 0%, hsl(353, 82%, 64%) 38%, hsl(350, 74%, 54%) 100%);
   }
 
+  .landing-hero-sheen {
+    background-image: linear-gradient(
+      105deg,
+      hsl(351, 74%, 38%) 0%,
+      hsl(353, 82%, 52%) 34%,
+      hsl(350, 72%, 34%) 66%,
+      hsl(355, 78%, 48%) 100%
+    );
+    background-size: 220% auto;
+    animation: hero-sheen 12s ease-in-out infinite;
+  }
+
+  .dark .landing-hero-sheen {
+    background-image: linear-gradient(
+      105deg,
+      #f6c1b8 0%,
+      #ef8388 30%,
+      #e25763 52%,
+      #f7c5b4 74%,
+      #e65f6b 100%
+    );
+  }
+
+  .landing-badge-breathe {
+    animation: fade-in 0.5s cubic-bezier(0.16, 1, 0.3, 1) forwards, badge-breathe 5.5s ease-in-out 0.6s infinite;
+  }
+
+  .landing-cta-glow {
+    animation: cta-glow 4.5s ease-in-out infinite;
+  }
+
+  .portal-sheen {
+    background: linear-gradient(
+      115deg,
+      transparent 28%,
+      rgba(255, 224, 214, 0.14) 50%,
+      transparent 72%
+    );
+    transform: translateX(-115%);
+    opacity: 0;
+  }
+
+  .group\/card:hover .portal-sheen {
+    opacity: 1;
+    animation: portal-sheen-sweep 0.9s cubic-bezier(0.22, 0.61, 0.36, 1) forwards;
+  }
+
   .animate-float {
     animation: float 6s ease-in-out infinite;
   }
@@ -461,6 +508,26 @@ html {
   100% { opacity: 0;    transform: translate3d(var(--ember-dx, 24px), var(--ember-dy, -12px), 0) scale(0); }
 }
 
+@keyframes hero-sheen {
+  0%, 100% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+}
+
+@keyframes badge-breathe {
+  0%, 100% { box-shadow: 0 0 20px -8px rgba(236, 92, 102, 0.42); }
+  50% { box-shadow: 0 0 30px -5px rgba(244, 132, 128, 0.72); }
+}
+
+@keyframes cta-glow {
+  0%, 100% { box-shadow: 0 0 24px -5px rgba(240, 104, 104, 0.62); }
+  50% { box-shadow: 0 0 34px -3px rgba(246, 128, 118, 0.86); }
+}
+
+@keyframes portal-sheen-sweep {
+  0% { transform: translateX(-115%); }
+  100% { transform: translateX(115%); }
+}
+
 @keyframes slide-up {
   from {
     opacity: 0;
@@ -564,8 +631,19 @@ html[data-overhead-active="true"] .sticky {
 
   .animate-float,
   .animate-pulse-glow,
-  .portal-ember {
+  .portal-ember,
+  .portal-sheen {
     display: none !important;
+  }
+
+  .landing-badge-breathe {
+    animation: none !important;
+    opacity: 1 !important;
+  }
+
+  .landing-hero-sheen,
+  .landing-cta-glow {
+    animation: none !important;
   }
 
   /* Belt and braces. The entrance utilities pair `opacity-0` with an animation that fills

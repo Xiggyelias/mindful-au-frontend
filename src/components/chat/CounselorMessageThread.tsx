@@ -369,9 +369,9 @@ export const CounselorMessageThread: React.FC<CounselorMessageThreadProps> = ({
         <div className="relative flex min-h-0 flex-1 items-center justify-center overflow-hidden p-8">
           <div className="pointer-events-none absolute -left-16 top-16 h-48 w-48 rounded-full bg-success/20 blur-3xl" />
           <div className="pointer-events-none absolute bottom-8 right-10 h-56 w-56 rounded-full bg-info/20 blur-3xl" />
-          <div className="relative w-full max-w-lg rounded-[2rem] border border-border/70 bg-white/75 p-8 text-center shadow-xl backdrop-blur-sm">
-            <div className="mx-auto mb-4 inline-flex rounded-[1.75rem] border border-success/70 bg-success/80 p-5 shadow-sm">
-              <Loader2 className="h-8 w-8 text-success animate-spin" />
+          <div className="relative w-full max-w-lg rounded-[2rem] border border-border/70 bg-card/90 p-8 text-center shadow-xl backdrop-blur-sm">
+            <div className="mx-auto mb-4 inline-flex rounded-[1.75rem] border border-success-outline bg-success-surface p-5 shadow-sm">
+              <Loader2 className="h-8 w-8 text-success-on-surface animate-spin" />
             </div>
             <h3 className="text-xl font-display font-bold tracking-tight text-foreground">Preparing chat thread</h3>
             <p className="mt-2 text-sm text-muted-foreground">Conversation context is loading.</p>
