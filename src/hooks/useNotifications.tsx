@@ -9,6 +9,15 @@ export type AppNotificationType = "info" | "warning" | "success" | "error" | "pa
 
 /** Optional structured data for chat message rows (server never stores plaintext for E2E). */
 export type ChatNotificationMeta = {
+  /**
+   * Discriminator the backend sets for call-related rows ("incoming_call", "call_update").
+   *
+   * It used to be stripped here, which quietly disabled every behaviour keyed off it: an
+   * incoming call was routed like a generic notice, never styled as a call, never got the
+   * 60-second ring expiry or the per-appointment de-duplication, and sat in the overhead
+   * banner for 48 hours instead of a minute.
+   */
+  kind?: string;
   chat_session_id?: number;
   chat_message_id?: number;
   is_encrypted?: boolean;
@@ -58,7 +67,9 @@ const normalizeMeta = (value: unknown): ChatNotificationMeta | undefined => {
   const counselorId = Number(r.counselor_id);
   const slotId = Number(r.slot_id);
   const metaPath = typeof r.path === "string" ? r.path.trim() : undefined;
+  const kind = typeof r.kind === "string" ? r.kind.trim() : undefined;
   return {
+    kind: kind !== "" ? kind : undefined,
     chat_session_id: Number.isFinite(chatSessionId) ? chatSessionId : undefined,
     chat_message_id: Number.isFinite(chatMessageId) ? chatMessageId : undefined,
     is_encrypted: r.is_encrypted === true,

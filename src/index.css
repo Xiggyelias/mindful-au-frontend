@@ -380,3 +380,27 @@ html {
     touch-action: pan-y;
   }
 }
+
+/* ---------------------------------------------------------------------------
+   Overhead notification banner clearance
+   ---------------------------------------------------------------------------
+   The banner (GlobalOverheadNotificationHost) is position: fixed at the top of
+   the viewport. On its own it covers whatever is already there — on a dashboard
+   that is the sticky header, so the logo and the sign-out control disappear
+   behind it. The host measures the banner and publishes its height here; these
+   rules turn that into real space, and park sticky headers directly beneath the
+   banner instead of under it. Both rules disappear with the banner.
+--------------------------------------------------------------------------- */
+html[data-overhead-active="true"] body {
+  padding-top: var(--overhead-banner-height, 0px);
+}
+
+html[data-overhead-active="true"] .sticky {
+  top: var(--overhead-banner-height, 0px);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  body {
+    transition: padding-top 180ms ease-out;
+  }
+}

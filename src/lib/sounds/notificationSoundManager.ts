@@ -90,9 +90,14 @@ function persistSettings() {
   emitSettings();
 }
 
-export function subscribeNotificationSoundSettings(cb: () => void) {
+export function subscribeNotificationSoundSettings(cb: () => void): () => void {
   listeners.add(cb);
-  return () => listeners.delete(cb);
+
+  // Return void, not Set.delete()'s boolean: this unsubscribe is used directly as a React
+  // effect cleanup, and an effect that returns a non-function value is a type error.
+  return () => {
+    listeners.delete(cb);
+  };
 }
 
 export function getNotificationSoundSettings(): NotificationSoundSettings {

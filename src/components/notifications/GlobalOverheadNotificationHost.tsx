@@ -108,7 +108,7 @@ export function resolveNotificationRoute(
     return `${basePath}/appointments`;
   }
 
-  if (title.includes("call") || message.includes("call") || notification.type === "call") {
+  if (kind === "call_update" || title.includes("call") || message.includes("call")) {
     if (basePath === "/student") return "/student/video-call";
     if (basePath === "/counselor") return "/counselor/video";
     if (basePath === "/peer") return "/peer/dashboard";
@@ -157,7 +157,7 @@ export function resolveNotificationRoute(
  * directly overhead with sound, haptics, and one-click actions.
  */
 export function GlobalOverheadNotificationHost() {
-  const { user, role } = useAuth();
+  const { user, role, legalConsent } = useAuth();
   const location = useLocation();
   const navigate = useNavigate();
   const { notifications, markAsRead, markAllAsRead } = useNotifications();
@@ -166,12 +166,24 @@ export function GlobalOverheadNotificationHost() {
   const [dismissedLocallyIds, setDismissedLocallyIds] = useState<Set<number>>(new Set());
   const soundPlayedIdsRef = useRef<Set<number>>(new Set());
 
-  // Do NOT render on public or unauthenticated pages (Landing page, login, register, OAuth callbacks)
+  // Do NOT render on public or unauthenticated pages (Landing page, login, register, OAuth
+  // callbacks) or on the public legal documents.
   const isPublicPage =
     location.pathname === "/" ||
     location.pathname.startsWith("/oauth") ||
+    location.pathname.startsWith("/legal") ||
     location.pathname.includes("/login") ||
     location.pathname.includes("/register");
+
+  /**
+   * A blocking screen owns the viewport.
+   *
+   * While the legal consent gate is up the user has not agreed to anything yet, and the gate
+   * is the only thing they are meant to act on — dropping a wellness tip over its header is
+   * both wrong-headed and, since the banner is fixed to the top, it covers the sign-out
+   * control. Suppress until they are through.
+   */
+  const isBlockedByConsentGate = Boolean(legalConsent?.required);
 
   // Helper to categorize alerts accurately
   const getAlertCategory = (alert: AppNotification) => {
@@ -183,7 +195,7 @@ export function GlobalOverheadNotificationHost() {
       /panic|emergency|crisis|escalat|critical/i.test(text);
 
     const isCallInvite =
-      (metaKind === "incoming_call" || alert.type === "call" || /incoming (call|video|audio)|calling you|video call starting/i.test(text)) &&
+      (metaKind === "incoming_call" || /incoming (call|video|audio)|calling you|video call starting/i.test(text)) &&
       !/completed|cancelled|ended|missed/i.test(text);
 
     const isAppointmentCompleted =
@@ -211,7 +223,7 @@ export function GlobalOverheadNotificationHost() {
   // - Incoming call invites MUST be fresh (within 60s) and deduplicated per appointment.
   // - Standard notices (appointments, diagnostics, etc.) are shown only if fresh (within last 48 hours).
   const activeAlerts = useMemo(() => {
-    if (!user?.id || isPublicPage) return [];
+    if (!user?.id || isPublicPage || isBlockedByConsentGate) return [];
     const now = Date.now();
     const cutoff = now - 48 * 60 * 60 * 1000;
     const CALL_RING_TTL_MS = 60_000;
@@ -255,7 +267,15 @@ export function GlobalOverheadNotificationHost() {
 
       return createdAtMs >= cutoff;
     }).slice(0, 5);
-  }, [notifications, user?.id, isPublicPage, dismissedLocallyIds, location.pathname, location.search]);
+  }, [
+    notifications,
+    user?.id,
+    isPublicPage,
+    isBlockedByConsentGate,
+    dismissedLocallyIds,
+    location.pathname,
+    location.search,
+  ]);
 
   // Sort: Emergency & Panic first, then call alerts, then other notices
   const sortedAlerts = useMemo(() => {
@@ -273,17 +293,61 @@ export function GlobalOverheadNotificationHost() {
     });
   }, [activeAlerts]);
 
-  // Expose whether overhead banner is actively mounted so floating hosts can adjust clearance
+  const bannerRef = useRef<HTMLElement | null>(null);
+
+  const isVisible =
+    Boolean(user?.id) && !isPublicPage && !isBlockedByConsentGate && sortedAlerts.length > 0;
+
+  /**
+   * Publish the banner's state and measured height to the document element.
+   *
+   * The banner is `position: fixed`, so without this it simply sits on top of whatever the
+   * page has at the top of the viewport — on a dashboard that is the sticky header, whose
+   * logo and sign-out control it hides. `--overhead-banner-height` lets the stylesheet make
+   * real room for it and park sticky headers underneath (see index.css). The height is
+   * measured rather than hard-coded because the banner wraps to two lines on narrow screens.
+   */
   useEffect(() => {
-    if (sortedAlerts.length > 0 && !isPublicPage) {
-      document.documentElement.dataset.overheadActive = "true";
-    } else {
-      delete document.documentElement.dataset.overheadActive;
+    const root = document.documentElement;
+
+    if (!isVisible) {
+      delete root.dataset.overheadActive;
+      root.style.removeProperty("--overhead-banner-height");
+
+      return;
     }
-    return () => {
-      delete document.documentElement.dataset.overheadActive;
+
+    root.dataset.overheadActive = "true";
+
+    const node = bannerRef.current;
+    if (!node) return;
+
+    const applyHeight = () => {
+      root.style.setProperty("--overhead-banner-height", `${Math.ceil(node.getBoundingClientRect().height)}px`);
     };
-  }, [sortedAlerts.length, isPublicPage]);
+
+    applyHeight();
+
+    if (typeof ResizeObserver === "undefined") {
+      window.addEventListener("resize", applyHeight);
+
+      return () => window.removeEventListener("resize", applyHeight);
+    }
+
+    const observer = new ResizeObserver(applyHeight);
+    observer.observe(node);
+
+    return () => observer.disconnect();
+  }, [isVisible, activeIndex, sortedAlerts.length]);
+
+  // Clear the reservation on unmount so a stale offset cannot outlive the banner.
+  useEffect(
+    () => () => {
+      delete document.documentElement.dataset.overheadActive;
+      document.documentElement.style.removeProperty("--overhead-banner-height");
+    },
+    []
+  );
 
   // Keep active index in bounds
   useEffect(() => {
@@ -317,7 +381,7 @@ export function GlobalOverheadNotificationHost() {
     }
   }, [sortedAlerts]);
 
-  if (!user?.id || isPublicPage || sortedAlerts.length === 0) {
+  if (!user?.id || isPublicPage || isBlockedByConsentGate || sortedAlerts.length === 0) {
     return null;
   }
 
@@ -345,6 +409,7 @@ export function GlobalOverheadNotificationHost() {
 
   return (
     <aside
+      ref={bannerRef}
       role="region"
       aria-label="Overhead notifications"
       className={cn(
