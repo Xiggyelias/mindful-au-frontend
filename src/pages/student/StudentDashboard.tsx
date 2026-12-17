@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import {
+  Bot,
   LayoutDashboard,
   MessageSquare,
   Calendar,
@@ -533,6 +534,21 @@ const StudentDashboard = () => {
                 </div>
               </CardContent>
             </Card>
+
+            <Card
+              className="group cursor-pointer border border-border bg-card hover:border-primary/40 glide-card tap-spring transition-all duration-300 rounded-3xl"
+              onClick={() => navigate("/student/ai-support")}
+            >
+              <CardContent className="p-6 flex flex-col items-center text-center gap-4">
+                <div className="h-16 w-16 rounded-2xl bg-muted text-muted-foreground flex items-center justify-center transition-colors duration-300 group-hover:bg-primary/10 group-hover:text-primary">
+                  <Bot className="h-8 w-8" />
+                </div>
+                <div>
+                  <h3 className="font-bold text-lg mb-1">AI Assistant</h3>
+                  <p className="text-sm text-muted-foreground">24/7 support for coping strategies and tips</p>
+                </div>
+              </CardContent>
+            </Card>
           </div>
 
           {/* Stats - with error display and loading indicator */}
@@ -646,11 +662,11 @@ const StudentDashboard = () => {
               icon={Calendar}
             />
             <StatsCard
-              title="Support Sessions"
+              title="AI Chats"
               value={stats.chats}
-              change="Total consultations"
+              change="Recent activity"
               trend="neutral"
-              icon={MessageSquare}
+              icon={Bot}
             />
           </div>
 
