@@ -52,6 +52,8 @@ export class SpatialAudioManager {
   private isAmbientPlaying: boolean = false;
   private speakerPos: { x: number; y: number } = { x: 340, y: 220 };
   private sidetoneNode: { source: MediaStreamAudioSourceNode; gain: GainNode } | null = null;
+  private gestureUnlockArmed = false;
+  private gestureUnlockTeardown: (() => void) | null = null;
   private sidetoneAudioElement: HTMLAudioElement | null = null;
 
   constructor(maxDistance: number = 650) {
@@ -69,11 +71,58 @@ export class SpatialAudioManager {
       this.audioCtx = new AudioCtxClass();
     }
     if (this.audioCtx.state === "suspended") {
-      void this.audioCtx.resume().catch((err) => {
-        console.warn("[SpatialAudio] AudioContext resume failed:", err);
+      void this.audioCtx.resume().catch(() => {
+        /* Expected when no user gesture has happened yet; the unlock below handles it. */
       });
+      this.armGestureUnlock();
     }
     return this.audioCtx;
+  }
+
+  /**
+   * Resume the context on the next real user gesture.
+   *
+   * A partner's track is usually subscribed the moment the room connects, which can be
+   * before the user has clicked anything. resume() rejects without a gesture, and nothing
+   * used to retry — so the whole graph stayed suspended and the meadow was silent for the
+   * rest of the session even after the user clicked around. Every audible path runs through
+   * this context (the hidden <audio> elements are held at volume 0.0001 on purpose), so a
+   * suspended context means total silence rather than merely missing spatialisation.
+   */
+  private armGestureUnlock(): void {
+    if (this.gestureUnlockArmed || typeof window === "undefined") return;
+    this.gestureUnlockArmed = true;
+
+    const unlock = () => {
+      const ctx = this.audioCtx;
+      if (!ctx) return;
+      void ctx.resume().then(
+        () => {
+          if (ctx.state === "running") {
+            // Remote elements may also have been blocked by autoplay policy.
+            this.trackNodes.forEach((node) => {
+              void node.audioElement?.play().catch(() => {});
+            });
+            teardown();
+          }
+        },
+        () => {}
+      );
+    };
+
+    const events: Array<keyof WindowEventMap> = ["pointerdown", "keydown", "touchstart"];
+    const teardown = () => {
+      events.forEach((e) => window.removeEventListener(e, unlock));
+      document.removeEventListener("visibilitychange", onVisible);
+      this.gestureUnlockArmed = false;
+    };
+    const onVisible = () => {
+      if (document.visibilityState === "visible") unlock();
+    };
+
+    events.forEach((e) => window.addEventListener(e, unlock, { passive: true }));
+    document.addEventListener("visibilitychange", onVisible);
+    this.gestureUnlockTeardown = teardown;
   }
 
   public getContext(): AudioContext | null {
@@ -121,7 +170,14 @@ export class SpatialAudioManager {
         // Element play will unblock on user gesture if autoplay policy triggered
       });
 
-      const sourceNode = ctx.createMediaStreamSource(stream);
+      // Build the Web Audio source from whatever stream actually ended up on the element.
+      // LiveKit's attach() swaps in its own MediaStream, so feeding the graph the locally
+      // constructed wrapper meant the panner was reading a stream the decoder was not
+      // filling: the element was held near-silent by design, the graph got no frames, and
+      // the partner could not be heard at any distance.
+      const graphStream =
+        audioElement.srcObject instanceof MediaStream ? audioElement.srcObject : stream;
+      const sourceNode = ctx.createMediaStreamSource(graphStream);
       const pannerNode = ctx.createStereoPanner();
       const gainNode = ctx.createGain();
 
@@ -133,7 +189,7 @@ export class SpatialAudioManager {
         sourceNode,
         pannerNode,
         gainNode,
-        stream,
+        stream: graphStream,
         audioElement,
         x: targetX,
         y: targetY,

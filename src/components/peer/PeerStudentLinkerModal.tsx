@@ -61,11 +61,11 @@ export const PeerStudentLinkerModal: React.FC<PeerStudentLinkerModalProps> = ({
 
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
-      <DialogContent className="sm:max-w-[540px] bg-slate-950 border border-emerald-500/30 text-white shadow-2xl">
+      <DialogContent className="sm:max-w-[540px] bg-background border border-success/30 text-white shadow-2xl">
         <DialogHeader className="space-y-1">
           <div className="flex items-center justify-between">
-            <DialogTitle className="text-lg font-bold flex items-center gap-2 text-emerald-400">
-              <Users className="w-5 h-5 text-emerald-400" />
+            <DialogTitle className="text-lg font-bold flex items-center gap-2 text-success">
+              <Users className="w-5 h-5 text-success" />
               Link Assigned Student to Meadow
             </DialogTitle>
             <Button
@@ -74,12 +74,12 @@ export const PeerStudentLinkerModal: React.FC<PeerStudentLinkerModalProps> = ({
               onClick={onRefresh}
               disabled={isLoading}
               title="Refresh assigned students list"
-              className="h-8 w-8 text-slate-400 hover:text-white hover:bg-slate-900"
+              className="h-8 w-8 text-muted-foreground hover:text-white hover:bg-card"
             >
-              <RefreshCw className={`w-4 h-4 ${isLoading ? "animate-spin text-emerald-400" : ""}`} />
+              <RefreshCw className={`w-4 h-4 ${isLoading ? "animate-spin text-success" : ""}`} />
             </Button>
           </div>
-          <DialogDescription className="text-xs text-slate-400">
+          <DialogDescription className="text-xs text-muted-foreground">
             Choose which assigned student you want to talk with in the private 1-on-1 Spatial Audio Meadow.
           </DialogDescription>
         </DialogHeader>
@@ -88,12 +88,12 @@ export const PeerStudentLinkerModal: React.FC<PeerStudentLinkerModalProps> = ({
           {/* Search bar */}
           {assignedStudents.length > 3 && (
             <div className="relative">
-              <Search className="w-4 h-4 text-slate-500 absolute left-3 top-2.5" />
+              <Search className="w-4 h-4 text-muted-foreground absolute left-3 top-2.5" />
               <Input
                 placeholder="Search assigned students..."
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
-                className="pl-9 h-9 bg-slate-900 border-slate-800 text-white text-xs placeholder:text-slate-500 rounded-xl"
+                className="pl-9 h-9 bg-card border-border text-white text-xs placeholder:text-muted-foreground rounded-xl"
               />
             </div>
           )}
@@ -102,16 +102,16 @@ export const PeerStudentLinkerModal: React.FC<PeerStudentLinkerModalProps> = ({
           <div className="max-h-[340px] overflow-y-auto space-y-2 pr-1">
             {isLoading && assignedStudents.length === 0 ? (
               <div className="py-12 text-center space-y-3">
-                <RefreshCw className="w-6 h-6 animate-spin text-emerald-400 mx-auto" />
-                <p className="text-xs text-slate-400">Fetching your assigned students...</p>
+                <RefreshCw className="w-6 h-6 animate-spin text-success mx-auto" />
+                <p className="text-xs text-muted-foreground">Fetching your assigned students...</p>
               </div>
             ) : filtered.length === 0 ? (
-              <div className="py-10 text-center rounded-2xl border border-dashed border-slate-800 bg-slate-900/40 p-6 space-y-2">
-                <Users className="w-8 h-8 text-slate-600 mx-auto" />
-                <p className="text-sm font-semibold text-slate-300">
+              <div className="py-10 text-center rounded-2xl border border-dashed border-border bg-card/40 p-6 space-y-2">
+                <Users className="w-8 h-8 text-muted-foreground mx-auto" />
+                <p className="text-sm font-semibold text-muted-foreground">
                   {assignedStudents.length === 0 ? "No Active Assignments Found" : "No Matching Students"}
                 </p>
-                <p className="text-xs text-slate-500 max-w-sm mx-auto">
+                <p className="text-xs text-muted-foreground max-w-sm mx-auto">
                   {assignedStudents.length === 0
                     ? "Once a student is assigned to you in Peer Support, they will appear here so you can invite them into the Heart-to-Heart Meadow."
                     : "Try a different search query to find your student."}
@@ -126,16 +126,16 @@ export const PeerStudentLinkerModal: React.FC<PeerStudentLinkerModalProps> = ({
                     key={student.session_id}
                     className={`rounded-xl border p-3 transition-all flex items-center justify-between gap-3 ${
                       isSelected
-                        ? "bg-emerald-950/40 border-emerald-500/50 shadow-md shadow-emerald-950/20"
-                        : "bg-slate-900/60 border-slate-800 hover:bg-slate-900 hover:border-slate-700"
+                        ? "bg-success/40 border-success/50 shadow-md "
+                        : "bg-card/60 border-border hover:bg-card hover:border-border"
                     }`}
                   >
                     <div className="flex items-center gap-3 min-w-0">
                       <div
                         className={`w-9 h-9 rounded-xl flex items-center justify-center font-bold text-sm shrink-0 border ${
                           isSelected
-                            ? "bg-emerald-500/20 border-emerald-500/50 text-emerald-300"
-                            : "bg-slate-800 border-slate-700 text-slate-300"
+                            ? "bg-success/20 border-success/50 text-success"
+                            : "bg-muted border-border text-muted-foreground"
                         }`}
                       >
                         {student.student_name.charAt(0).toUpperCase()}
@@ -146,18 +146,18 @@ export const PeerStudentLinkerModal: React.FC<PeerStudentLinkerModalProps> = ({
                             {student.student_name}
                           </p>
                           {student.is_anonymous && (
-                            <span className="text-[10px] font-medium bg-slate-800 text-slate-400 border border-slate-700 px-1.5 py-0.2 rounded flex items-center gap-0.5">
+                            <span className="text-[10px] font-medium bg-muted text-muted-foreground border border-border px-1.5 py-0.2 rounded flex items-center gap-0.5">
                               <Shield className="w-2.5 h-2.5" /> Anon
                             </span>
                           )}
                           {student.spatial_lounge_active && (
-                            <span className="text-[10px] font-semibold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 px-1.5 py-0.2 rounded-full flex items-center gap-1">
-                              <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
+                            <span className="text-[10px] font-semibold bg-success/20 text-success border border-success/30 px-1.5 py-0.2 rounded-full flex items-center gap-1">
+                              <span className="w-1.5 h-1.5 rounded-full bg-success animate-pulse" />
                               Meadow Open
                             </span>
                           )}
                         </div>
-                        <div className="flex items-center gap-2 text-[11px] text-slate-400 mt-0.5">
+                        <div className="flex items-center gap-2 text-[11px] text-muted-foreground mt-0.5">
                           <span className="capitalize">{student.status}</span>
                           <span>•</span>
                           <span className="flex items-center gap-1">
@@ -172,7 +172,7 @@ export const PeerStudentLinkerModal: React.FC<PeerStudentLinkerModalProps> = ({
 
                     <div>
                       {isSelected ? (
-                        <div className="flex items-center gap-1.5 text-xs font-semibold text-emerald-400 bg-emerald-500/10 border border-emerald-500/20 px-3 py-1.5 rounded-xl">
+                        <div className="flex items-center gap-1.5 text-xs font-semibold text-success bg-success/10 border border-success/20 px-3 py-1.5 rounded-xl">
                           <CheckCircle2 className="w-3.5 h-3.5" />
                           <span>Linked</span>
                         </div>
@@ -183,7 +183,7 @@ export const PeerStudentLinkerModal: React.FC<PeerStudentLinkerModalProps> = ({
                             onSelectStudent(student);
                             onClose();
                           }}
-                          className="bg-emerald-600 hover:bg-emerald-500 text-white text-xs h-8 px-3 rounded-xl gap-1 shadow-sm font-semibold"
+                          className="bg-success hover:bg-success text-white text-xs h-8 px-3 rounded-xl gap-1 shadow-sm font-semibold"
                         >
                           <span>Connect</span>
                           <ArrowRight className="w-3.5 h-3.5" />
@@ -198,8 +198,8 @@ export const PeerStudentLinkerModal: React.FC<PeerStudentLinkerModalProps> = ({
         </div>
 
         {/* Footer info */}
-        <div className="pt-2 border-t border-slate-800/80 flex items-center justify-between text-[11px] text-slate-400">
-          <div className="flex items-center gap-1 text-emerald-400">
+        <div className="pt-2 border-t border-border/80 flex items-center justify-between text-[11px] text-muted-foreground">
+          <div className="flex items-center gap-1 text-success">
             <Sparkles className="w-3.5 h-3.5" />
             <span>1-on-1 Proximity Audio Lounge</span>
           </div>
@@ -207,7 +207,7 @@ export const PeerStudentLinkerModal: React.FC<PeerStudentLinkerModalProps> = ({
             variant="ghost"
             size="sm"
             onClick={onClose}
-            className="text-xs text-slate-400 hover:text-white"
+            className="text-xs text-muted-foreground hover:text-white"
           >
             Close
           </Button>

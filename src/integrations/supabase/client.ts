@@ -51,6 +51,21 @@ type SupabaseLike = {
  * it fall back to the LiveKit data channel for position sync.
  */
 const createDisabledSupabaseClient = (reason: string): SupabaseLike => {
+  // Say so once, loudly, at startup.
+  //
+  // These are Vite variables, so they are inlined at BUILD time: setting them as runtime
+  // environment variables on the host does nothing, they have to be passed as Docker build
+  // args (see Dockerfile and deploy/DOKPLOY.md). Get that wrong and the app still boots
+  // and looks healthy, but every realtime channel is this stub — so in the spatial lounge
+  // neither participant sees the other move or speak, meadow chat and reactions vanish,
+  // and the WebRTC signalling path is gone. That is very hard to tell apart from a bug in
+  // the lounge itself, which is why it is worth a console error rather than silence.
+  console.error(
+    "[Supabase] Realtime disabled —",
+    reason,
+    "\nThese are build-time (Vite) variables: pass them as Docker build args, not runtime env."
+  );
+
   const makeChannel = (): RealtimeChannelLike => {
     const channel: RealtimeChannelLike = {
       on: () => channel,

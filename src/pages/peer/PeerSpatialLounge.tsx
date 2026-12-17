@@ -152,6 +152,18 @@ export const PeerSpatialLounge = () => {
     participantsRef.current = participants;
   }, [participants]);
 
+  /**
+   * Live status of the Supabase Realtime channel.
+   *
+   * `channel.send()` and `channel.track()` quietly do nothing until the channel is
+   * SUBSCRIBED, and both were fire-and-forget. If the subscription errored or timed out,
+   * every position and voice-activity update was dropped with no sign of it: your partner
+   * never saw you move or speak, and nothing in the UI said why.
+   */
+  const supabaseStatusRef = useRef<string>("INIT");
+  /** Latch so a dead transport warns once, not on every voice-activity flip. */
+  const loggedDeadTransportRef = useRef(false);
+
   const remoteSenderIdRef = useRef<string | null>(null);
   const lastLeaveToastTimeRef = useRef<Record<string, number>>({});
   const lastJoinToastTimeRef = useRef<Record<string, number>>({});
@@ -219,7 +231,7 @@ export const PeerSpatialLounge = () => {
       setIsCancellingInvite(true);
       await api.cancelSessionSpatialLounge(sessionId);
       toast.success(
-        `🌿 Meadow invitation cancelled for ${partnerInfo?.name || "student"}. The banner has been removed from their dashboard.`
+        `Meadow invitation cancelled for ${partnerInfo?.name ||"student"}. The banner has been removed from their dashboard.`
       );
       navigate("/peer/dashboard");
     } catch (err: unknown) {
@@ -330,7 +342,7 @@ export const PeerSpatialLounge = () => {
         // Auto-link if exactly 1 assigned student and no sessionId currently selected
         if (autoLinkIfSingle && !sessionId && students.length === 1) {
           const single = students[0];
-          toast.success(`Auto-linked with assigned student ${single.student_name} 🌿`);
+          toast.success(`Auto-linked with assigned student ${single.student_name}`);
           void api.requestSessionSpatialLounge(single.session_id).catch(() => {});
           navigate(`/peer/spatial-lounge?session_id=${single.session_id}`, { replace: true });
         } else if (autoLinkIfSingle && !sessionId && students.length > 1) {
@@ -366,7 +378,7 @@ export const PeerSpatialLounge = () => {
       setIsSendingInvite(true);
       await api.requestSessionSpatialLounge(sessionId);
       toast.success(
-        `🌿 Invitation ping re-sent to ${partnerInfo?.name || "student"}! They'll see it on their dashboard.`
+        `Invitation ping re-sent to ${partnerInfo?.name ||"student"}! They'll see it on their dashboard.`
       );
     } catch (err: unknown) {
       toast.error(getApiErrorMessage(err, "Failed to send invitation ping"));
@@ -499,11 +511,28 @@ export const PeerSpatialLounge = () => {
         }
 
         if (res?.assigned_partner) {
+          const partnerId = canonicalId(res.assigned_partner.identity ?? res.assigned_partner.id);
           setPartnerInfo({
             ...res.assigned_partner,
-            id: canonicalId(res.assigned_partner.identity ?? res.assigned_partner.id),
+            id: partnerId,
           });
           const partnerAvatar = (res.assigned_partner.avatar || (isPeerCounselor ? "dino-green" : "dino-blue")) as AvatarStyle;
+
+          // Seed the partner into the participant list from the server's record.
+          //
+          // Without this the partner only ever entered through a presence/broadcast event,
+          // whose creation branch guesses the avatar from the role (dino-green/dino-blue).
+          // Anyone who had chosen a different avatar therefore appeared to their partner as
+          // the wrong creature while seeing themselves as the right one — the two screens
+          // disagreed about who was who. The server knows the real avatar, so use it, and
+          // let later move payloads correct the position.
+          if (partnerId) {
+            upsertRemoteParticipant(partnerId, {
+              name: res.assigned_partner.name,
+              role: res.assigned_partner.role || (isPeerCounselor ? "student" : "peer_counselor"),
+              avatar: partnerAvatar,
+            });
+          }
 
           setChatMessages((prev) => [
             ...prev,
@@ -552,7 +581,7 @@ export const PeerSpatialLounge = () => {
             const now = Date.now();
             if (now - (lastJoinToastTimeRef.current[pid] || 0) > 4000) {
               lastJoinToastTimeRef.current[pid] = now;
-              toast.success(`🌿 ${p.name || "Your partner"} entered the Meadow!`, {
+              toast.success(`${p.name ||"Your partner"} entered the Meadow!`, {
                 id: `join-${pid}`,
               });
             }
@@ -652,7 +681,7 @@ export const PeerSpatialLounge = () => {
     return () => {
       isCancelled = true;
     };
-  }, [sessionId, isPeerCounselor]);
+  }, [sessionId, isPeerCounselor, upsertRemoteParticipant]);
 
   // -------------------------------------------------------------------------
   // Direct WebRTC Peer-to-Peer Audio Transport (guaranteed fallback)
@@ -720,7 +749,7 @@ export const PeerSpatialLounge = () => {
           localParticipantRef.current.y
         );
         audioManagerRef.current.playChime("join");
-        toast.success("🌿 Partner audio connected in 3D! Move closer to hear more loudly.", {
+        toast.success("Partner audio connected in 3D! Move closer to hear more loudly.", {
           id: "partner-audio-connected",
         });
       }
@@ -996,7 +1025,7 @@ export const PeerSpatialLounge = () => {
         if (now - (lastJoinToastTimeRef.current[pid] || 0) > 4000) {
           lastJoinToastTimeRef.current[pid] = now;
           audioManagerRef.current?.playChime("join");
-          toast.success(`🌿 ${payload.name || "Partner"} entered the Meadow!`, {
+          toast.success(`${payload.name ||"Partner"} entered the Meadow!`, {
             id: `join-${pid}`,
           });
         }
@@ -1017,7 +1046,7 @@ export const PeerSpatialLounge = () => {
         if (now - (lastLeaveToastTimeRef.current[pid] || 0) > 4000) {
           lastLeaveToastTimeRef.current[pid] = now;
           audioManagerRef.current?.playChime("leave");
-          toast.info(`👋 ${payload.name || "Partner"} left the Meadow.`, {
+          toast.info(`${payload.name ||"Partner"} left the Meadow.`, {
             id: `leave-${pid}`,
           });
         }
@@ -1054,7 +1083,7 @@ export const PeerSpatialLounge = () => {
             lastJoinToastTimeRef.current[pid] = now;
             audioManagerRef.current?.playChime("join");
             toast.success(
-              `🌿 ${p.name || partnerInfoRef.current?.name || "Partner"} entered the Meadow!`,
+              `${p.name || partnerInfoRef.current?.name ||"Partner"} entered the Meadow!`,
               { id: `join-${pid}` }
             );
           }
@@ -1147,7 +1176,7 @@ export const PeerSpatialLounge = () => {
               const now = Date.now();
               if (now - (lastJoinToastTimeRef.current[pid] || 0) > 4000) {
                 lastJoinToastTimeRef.current[pid] = now;
-                toast.success(`🌿 ${merged.name} entered the Meadow!`, { id: `join-${pid}` });
+                toast.success(`${merged.name} entered the Meadow!`, { id:`join-${pid}`});
               }
             }
           });
@@ -1182,13 +1211,23 @@ export const PeerSpatialLounge = () => {
         handlersRef.current.handleReceiveReaction(payload.senderId, payload.emoji);
       })
       .subscribe((status) => {
+        supabaseStatusRef.current = status;
+
         if (status === "SUBSCRIBED") {
+          loggedDeadTransportRef.current = false;
           void channel.track(buildMovePayload());
           void channel.send({
             type: "broadcast",
             event: "spatial-join",
             payload: buildMovePayload(),
           });
+          return;
+        }
+
+        // CHANNEL_ERROR / TIMED_OUT / CLOSED used to be swallowed here, which is what made
+        // "my partner can't see me move or speak" so hard to diagnose from the outside.
+        if (status === "CHANNEL_ERROR" || status === "TIMED_OUT") {
+          console.warn("[Meadow] Presence channel status:", status);
         }
       });
 
@@ -1212,8 +1251,10 @@ export const PeerSpatialLounge = () => {
   const publishPresenceState = useCallback(
     (override?: Partial<Pick<LoungeParticipant, "x" | "y" | "isTalking">>) => {
       const payload = buildMovePayload(override);
+      let delivered = false;
 
-      if (supabaseChannelRef.current) {
+      if (supabaseChannelRef.current && supabaseStatusRef.current === "SUBSCRIBED") {
+        delivered = true;
         void supabaseChannelRef.current.send({
           type: "broadcast",
           event: "spatial-move",
@@ -1226,13 +1267,33 @@ export const PeerSpatialLounge = () => {
 
       if (livekitRoomRef.current?.state === "connected") {
         try {
-          void livekitRoomRef.current.localParticipant.publishData(
+          livekitRoomRef.current.localParticipant.publishData(
             new TextEncoder().encode(JSON.stringify({ type: "move", ...payload })),
             { reliable: true }
           );
+          delivered = true;
         } catch (err) {
-          console.warn("Publish move error:", err);
+          console.warn("[Meadow] LiveKit publish failed:", err);
         }
+      }
+
+      // Voice activity is the one update the partner notices immediately. If it could not
+      // be sent at all, say so once rather than leaving them talking into a void.
+      if (!delivered && override && "isTalking" in override) {
+        if (!loggedDeadTransportRef.current) {
+          loggedDeadTransportRef.current = true;
+          console.warn(
+            "[Meadow] No live transport: presence channel is",
+            supabaseStatusRef.current,
+            "and LiveKit is",
+            livekitRoomRef.current?.state ?? "absent"
+          );
+          toast.error("Your partner can't see you right now — reconnecting the meadow link.", {
+            id: "meadow-transport-down",
+          });
+        }
+      } else if (delivered) {
+        loggedDeadTransportRef.current = false;
       }
     },
     [buildMovePayload]
@@ -1361,7 +1422,7 @@ export const PeerSpatialLounge = () => {
         }
 
         // 2. Hook up to LiveKit if connected. Re-publishing on every unmute stacks a new
-        //    audio publication per toggle, so reuse the existing one where possible.
+        // audio publication per toggle, so reuse the existing one where possible.
         if (livekitRoomRef.current?.state === "connected" && audioTrack) {
           const existingPub = livekitAudioPubRef.current;
           if (existingPub?.track) {
@@ -1502,7 +1563,7 @@ export const PeerSpatialLounge = () => {
     const me = localParticipantRef.current;
     const active = manager.toggleAmbientSpeaker(me.x, me.y);
     setIsAmbientPlaying(active);
-    toast(active ? "Zen Meadow Radio turned on 🎵" : "Zen Meadow Radio turned off");
+    toast(active?"Zen Meadow Radio turned on":"Zen Meadow Radio turned off");
   };
 
   /**
@@ -1628,13 +1689,13 @@ export const PeerSpatialLounge = () => {
     });
   }, [participants, localParticipant.x, localParticipant.y]);
   const renderChatDrawer = () => (
-    <div className="fixed top-18 right-4 sm:right-6 z-50 w-80 sm:w-96 max-w-[calc(100vw-2rem)] bg-slate-950/95 backdrop-blur-2xl border border-emerald-500/30 rounded-2xl shadow-[0_20px_50px_rgba(0,0,0,0.7)] p-4 flex flex-col gap-3 animate-in fade-in slide-in-from-right-4 duration-200">
-      <div className="flex items-center justify-between border-b border-emerald-500/20 pb-2.5">
+    <div className="fixed top-18 right-4 sm:right-6 z-50 w-80 sm:w-96 max-w-[calc(100vw-2rem)] bg-background/95 backdrop-blur-2xl border border-success/30 rounded-2xl shadow-[0_20px_50px_rgba(0,0,0,0.7)] p-4 flex flex-col gap-3 animate-in fade-in slide-in-from-right-4 duration-200">
+      <div className="flex items-center justify-between border-b border-success/20 pb-2.5">
         <h3 className="text-sm font-bold flex items-center gap-2 text-white">
-          <MessageSquare className="w-4 h-4 text-emerald-400" />
+          <MessageSquare className="w-4 h-4 text-success" />
           <span>Meadow Chat Logs</span>
           {conversationMessages.length > 0 && (
-            <span className="text-[10px] bg-emerald-500/20 text-emerald-300 px-1.5 py-0.5 rounded-full border border-emerald-500/30 font-semibold">
+            <span className="text-[10px] bg-success/20 text-success px-1.5 py-0.5 rounded-full border border-success/30 font-semibold">
               {conversationMessages.length}
             </span>
           )}
@@ -1643,7 +1704,7 @@ export const PeerSpatialLounge = () => {
           variant="ghost"
           size="sm"
           onClick={() => setShowChatHistory(false)}
-          className="h-7 w-7 p-0 rounded-lg text-slate-400 hover:text-white hover:bg-white/10"
+          className="h-7 w-7 p-0 rounded-lg text-muted-foreground hover:text-white hover:bg-white/10"
           title="Close Chat Logs"
         >
           <X className="w-4 h-4" />
@@ -1653,7 +1714,7 @@ export const PeerSpatialLounge = () => {
       {/* Chat message history list */}
       <div className="max-h-72 overflow-y-auto space-y-2 pr-1 text-xs">
         {chatMessages.length === 0 ? (
-          <div className="py-8 text-center text-slate-400 text-xs">
+          <div className="py-8 text-center text-muted-foreground text-xs">
             No conversation messages yet. Type in the bar below to talk!
           </div>
         ) : (
@@ -1662,19 +1723,19 @@ export const PeerSpatialLounge = () => {
               key={msg.id}
               className={`p-2.5 rounded-xl flex items-start gap-2.5 ${
                 msg.senderId === "system"
-                  ? "bg-slate-900/60 border border-slate-800 text-slate-400 text-[11px]"
+                  ? "bg-card/60 border border-border text-muted-foreground text-[11px]"
                   : msg.isLocal
-                  ? "bg-emerald-950/70 border border-emerald-500/40 text-emerald-100 ml-4 shadow-sm"
-                  : "bg-slate-900/90 border border-slate-800 text-slate-200 mr-4 shadow-sm"
+                  ? "bg-success/70 border border-success/40 text-success ml-4 shadow-sm"
+                  : "bg-card/90 border border-border text-foreground mr-4 shadow-sm"
               }`}
             >
-              <div className="w-6 h-6 rounded-full bg-slate-800 border border-slate-700 flex items-center justify-center font-bold text-[11px] shrink-0 text-emerald-300">
+              <div className="w-6 h-6 rounded-full bg-muted border border-border flex items-center justify-center font-bold text-[11px] shrink-0 text-success">
                 {msg.senderName.charAt(0)}
               </div>
               <div className="flex-1 min-w-0">
                 <div className="flex items-center justify-between gap-1">
                   <span className="font-semibold text-white truncate text-[11px]">{msg.senderName}</span>
-                  <span className="text-[10px] text-slate-400 shrink-0">{msg.timestamp}</span>
+                  <span className="text-[10px] text-muted-foreground shrink-0">{msg.timestamp}</span>
                 </div>
                 <p className="mt-0.5 text-xs break-words">{msg.text}</p>
               </div>
@@ -1694,17 +1755,17 @@ export const PeerSpatialLounge = () => {
             inputEl.value = "";
           }
         }}
-        className="flex items-center gap-2 pt-2 border-t border-emerald-500/20"
+        className="flex items-center gap-2 pt-2 border-t border-success/20"
       >
         <input
           name="drawerChatInput"
           placeholder="Type a thought..."
-          className="flex-1 bg-slate-900/90 border border-slate-800 focus:border-emerald-500/50 rounded-xl px-3 py-1.5 text-xs text-white placeholder:text-slate-400 outline-none"
+          className="flex-1 bg-card/90 border border-border focus:border-success/50 rounded-xl px-3 py-1.5 text-xs text-white placeholder:text-muted-foreground outline-none"
         />
         <Button
           type="submit"
           size="sm"
-          className="h-8 px-3 bg-emerald-600 hover:bg-emerald-500 text-white rounded-xl text-xs gap-1 font-semibold"
+          className="h-8 px-3 bg-success hover:bg-success text-white rounded-xl text-xs gap-1 font-semibold"
         >
           <Send className="w-3 h-3" />
           <span>Send</span>
@@ -1716,42 +1777,42 @@ export const PeerSpatialLounge = () => {
   // Dedicated Fullscreen Layout: 100vw x 100vh Edge-to-Edge Gaming / Lounge Experience
   if (isFullscreen) {
     return (
-      <div className="fixed inset-0 z-50 w-screen h-screen bg-slate-950 flex flex-col overflow-hidden select-none">
+      <div className="fixed inset-0 z-50 w-screen h-screen bg-background flex flex-col overflow-hidden select-none">
         {/* Floating Top HUD */}
         <div className="absolute top-4 left-4 right-4 z-40 flex items-center justify-between pointer-events-none">
           {/* Left: Meadow Title, Partner Badge & Hearing Aura Status */}
           <div className="pointer-events-auto flex items-center gap-2">
-            <div className="flex items-center gap-2 bg-slate-950/85 backdrop-blur-xl border border-emerald-500/30 px-3.5 py-1.5 rounded-full text-xs text-white shadow-xl">
-              <div className="w-6 h-6 rounded-full bg-emerald-500/20 border border-emerald-500/40 flex items-center justify-center text-emerald-400">
-                <Heart className="w-3.5 h-3.5 fill-emerald-500/30" />
+            <div className="flex items-center gap-2 bg-background/85 backdrop-blur-xl border border-success/30 px-3.5 py-1.5 rounded-full text-xs text-white shadow-xl">
+              <div className="w-6 h-6 rounded-full bg-success/20 border border-success/40 flex items-center justify-center text-success">
+                <Heart className="w-3.5 h-3.5 fill-success/30" />
               </div>
               <span className="font-bold">Heart-to-Heart Meadow</span>
               {partnerInfo ? (
-                <span className="text-emerald-300 border-l border-slate-700 pl-2">
+                <span className="text-success border-l border-border pl-2">
                   Paired with <strong className="text-white">{partnerInfo.name}</strong>
                 </span>
               ) : sessionId ? (
-                <span className="text-emerald-300/80 border-l border-slate-700 pl-2 text-[11px]">
+                <span className="text-success/80 border-l border-border pl-2 text-[11px]">
                   Private 1-on-1 Session
                 </span>
               ) : null}
             </div>
 
             {/* Hearing Aura Proximity Badge */}
-            <div className="hidden sm:flex items-center gap-2 bg-slate-950/85 backdrop-blur-xl border border-emerald-500/30 px-3.5 py-1.5 rounded-full text-xs text-white shadow-xl">
+            <div className="hidden sm:flex items-center gap-2 bg-background/85 backdrop-blur-xl border border-success/30 px-3.5 py-1.5 rounded-full text-xs text-white shadow-xl">
               <span className="relative flex h-2 w-2">
-                <span className={`animate-pulse absolute inline-flex h-full w-full rounded-full opacity-75 ${nearbyPeers.length > 0 ? "bg-emerald-400" : "bg-amber-400"}`} />
-                <span className={`relative inline-flex rounded-full h-2 w-2 ${nearbyPeers.length > 0 ? "bg-emerald-500" : "bg-amber-500"}`} />
+                <span className={`animate-pulse absolute inline-flex h-full w-full rounded-full opacity-75 ${nearbyPeers.length > 0 ? "bg-success" : "bg-warning"}`} />
+                <span className={`relative inline-flex rounded-full h-2 w-2 ${nearbyPeers.length > 0 ? "bg-success" : "bg-warning"}`} />
               </span>
-              <span className={`font-semibold flex items-center gap-1.5 ${nearbyPeers.length > 0 ? "text-emerald-300" : "text-slate-300"}`}>
+              <span className={`font-semibold flex items-center gap-1.5 ${nearbyPeers.length > 0 ? "text-success" : "text-muted-foreground"}`}>
                 {nearbyPeers.length > 0 ? (
                   <>
-                    <Volume2 className="w-3.5 h-3.5 text-emerald-400" />
+                    <Volume2 className="w-3.5 h-3.5 text-success" />
                     <span>Within Hearing Aura</span>
                   </>
                 ) : (
                   <>
-                    <Headphones className="w-3.5 h-3.5 text-slate-400" />
+                    <Headphones className="w-3.5 h-3.5 text-muted-foreground" />
                     <span>Walk Closer to Hear</span>
                   </>
                 )}
@@ -1766,9 +1827,9 @@ export const PeerSpatialLounge = () => {
                 onClick={() => setShowLinkerModal(true)}
                 variant="outline"
                 size="sm"
-                className="bg-slate-950/85 backdrop-blur-xl border-emerald-500/30 text-emerald-300 hover:text-white hover:bg-emerald-900/60 text-xs gap-1.5 rounded-full font-medium h-8 px-3 shadow-xl"
+                className="bg-background/85 backdrop-blur-xl border-success/30 text-success hover:text-white hover:bg-success/60 text-xs gap-1.5 rounded-full font-medium h-8 px-3 shadow-xl"
               >
-                <Users className="w-3.5 h-3.5 text-emerald-400" />
+                <Users className="w-3.5 h-3.5 text-success" />
                 <span>{partnerInfo ? `Switch (${partnerInfo.name})` : "Link Student"}</span>
               </Button>
             )}
@@ -1779,14 +1840,14 @@ export const PeerSpatialLounge = () => {
               size="sm"
               className={`backdrop-blur-xl rounded-full text-xs gap-1.5 font-medium shadow-xl h-8 px-3 transition-all ${
                 showChatHistory
-                  ? "bg-emerald-500/25 border-emerald-500 text-emerald-300"
-                  : "bg-slate-950/85 border-slate-800 text-slate-300 hover:text-white"
+                  ? "bg-success/25 border-success-outline text-success"
+                  : "bg-background/85 border-border text-muted-foreground hover:text-white"
               }`}
             >
-              <MessageSquare className="w-3.5 h-3.5 text-emerald-400" />
+              <MessageSquare className="w-3.5 h-3.5 text-success" />
               <span>Chat</span>
               {conversationMessages.length > 0 && (
-                <span className="px-1.5 py-0.2 rounded-full bg-emerald-500/30 text-emerald-300 text-[10px] font-bold">
+                <span className="px-1.5 py-0.2 rounded-full bg-success/30 text-success text-[10px] font-bold">
                   {conversationMessages.length}
                 </span>
               )}
@@ -1796,10 +1857,10 @@ export const PeerSpatialLounge = () => {
               onClick={handleToggleFullscreen}
               variant="outline"
               size="sm"
-              className="bg-emerald-950/90 backdrop-blur-xl border-emerald-500/50 text-emerald-300 hover:bg-emerald-900/80 hover:text-white text-xs gap-1.5 rounded-full font-semibold h-8 px-3 shadow-xl"
+              className="bg-success-surface backdrop-blur-xl border-success/50 text-success hover:bg-success/80 hover:text-white text-xs gap-1.5 rounded-full font-semibold h-8 px-3 shadow-xl"
               title="Exit Fullscreen (Esc)"
             >
-              <Minimize2 className="w-3.5 h-3.5 text-emerald-400" />
+              <Minimize2 className="w-3.5 h-3.5 text-success" />
               <span>Exit Fullscreen</span>
             </Button>
           </div>
@@ -1810,16 +1871,16 @@ export const PeerSpatialLounge = () => {
           {/* Waiting for partner prompt overlay */}
           {sessionId && partnerInfo && participants.length === 0 && (
             <div className="absolute top-16 left-1/2 -translate-x-1/2 z-30 w-full max-w-lg px-4 pointer-events-auto">
-              <div className="bg-slate-950/95 backdrop-blur-md border border-emerald-500/50 rounded-2xl p-3.5 shadow-2xl flex items-center justify-between gap-3 text-slate-100">
+              <div className="bg-background/95 backdrop-blur-md border border-success/50 rounded-2xl p-3.5 shadow-2xl flex items-center justify-between gap-3 text-foreground">
                 <div className="flex items-center gap-2.5 min-w-0">
-                  <div className="w-8 h-8 rounded-xl bg-emerald-500/20 border border-emerald-500/40 flex items-center justify-center text-emerald-400 shrink-0">
-                    <Loader2 className="w-4 h-4 animate-spin text-emerald-400" />
+                  <div className="w-8 h-8 rounded-xl bg-success/20 border border-success/40 flex items-center justify-center text-success shrink-0">
+                    <Loader2 className="w-4 h-4 animate-spin text-success" />
                   </div>
                   <div className="min-w-0">
                     <p className="text-xs font-semibold text-white truncate">
-                      Waiting for <span className="text-emerald-400 font-bold">{partnerInfo.name}</span> to enter...
+                      Waiting for <span className="text-success font-bold">{partnerInfo.name}</span> to enter...
                     </p>
-                    <p className="text-[11px] text-slate-400 truncate">
+                    <p className="text-[11px] text-muted-foreground truncate">
                       An invite is active. You can re-ping them anytime.
                     </p>
                   </div>
@@ -1833,7 +1894,7 @@ export const PeerSpatialLounge = () => {
                         variant="outline"
                         onClick={handleResendInvite}
                         disabled={isSendingInvite}
-                        className="h-7 text-[11px] px-2.5 bg-emerald-950/70 border-emerald-500/40 text-emerald-300 hover:bg-emerald-900/60 hover:text-white rounded-lg font-medium gap-1"
+                        className="h-7 text-[11px] px-2.5 bg-success-surface border-success/40 text-success hover:bg-success/60 hover:text-white rounded-lg font-medium gap-1"
                       >
                         {isSendingInvite ? (
                           <Loader2 className="w-3 h-3 animate-spin" />
@@ -1847,13 +1908,13 @@ export const PeerSpatialLounge = () => {
                         variant="outline"
                         onClick={handleCancelInvite}
                         disabled={isCancellingInvite}
-                        className="h-7 text-[11px] px-2.5 bg-rose-950/60 border-rose-500/40 text-rose-300 hover:bg-rose-900/60 hover:text-white rounded-lg font-medium gap-1"
+                        className="h-7 text-[11px] px-2.5 bg-destructive-surface border-destructive/40 text-destructive hover:bg-destructive/60 hover:text-white rounded-lg font-medium gap-1"
                         title="Cancel this invitation so it does not appear on the student's dashboard"
                       >
                         {isCancellingInvite ? (
                           <Loader2 className="w-3 h-3 animate-spin" />
                         ) : (
-                          <XCircle className="w-3 h-3 text-rose-400" />
+                          <XCircle className="w-3 h-3 text-destructive" />
                         )}
                         <span>Cancel Wait</span>
                       </Button>
@@ -1926,7 +1987,7 @@ export const PeerSpatialLounge = () => {
   }
 
   return (
-    <div className={`min-h-screen bg-slate-950 text-slate-100 ${isFullscreen ? "p-0" : ""}`}>
+    <div className={`min-h-screen bg-background text-foreground ${isFullscreen ? "p-0" : ""}`}>
       {/* Sidebar, with the navigation that matches the viewer's own portal. Students reach
           this page too (via the meadow invitation), so they must not be handed the peer
           counselor's menu. */}
@@ -1941,28 +2002,32 @@ export const PeerSpatialLounge = () => {
       )}
 
       {/* Main Content Area */}
-      <div className={isFullscreen || !isPeerCounselor ? "w-full" : "lg:pl-72 pl-0"}>
-        <header className="sticky top-0 z-40 flex h-14 sm:h-16 shrink-0 items-center justify-between border-b border-white/10 bg-slate-950/90 px-3 sm:px-4 backdrop-blur-md">
+      {/* The sidebar above renders for BOTH roles, so the gutter that makes room for it
+          must not be conditional on the role. It used to be peer-counselor only, which
+          left the student's meadow underneath a 288px fixed sidebar: the page title was
+          clipped to "...rt Meadow" and the canvas ran off the right edge. */}
+      <div className={isFullscreen ? "w-full" : "lg:pl-72 pl-0"}>
+        <header className="sticky top-0 z-40 flex h-14 sm:h-16 shrink-0 items-center justify-between border-b border-white/10 bg-background/90 px-3 sm:px-4 backdrop-blur-md">
           <div className="flex items-center gap-2 sm:gap-3">
             <Button
               variant="ghost"
               size="sm"
               onClick={handleBackToChat}
-              className="text-slate-300 hover:text-white hover:bg-slate-900 gap-1.5 text-xs font-semibold"
+              className="text-muted-foreground hover:text-white hover:bg-card gap-1.5 text-xs font-semibold"
             >
-              <ArrowLeft className="w-4 h-4 text-emerald-400" />
+              <ArrowLeft className="w-4 h-4 text-success" />
               <span className="hidden sm:inline">Back to Chat</span>
             </Button>
-            <div className="h-4 w-px bg-slate-800 hidden sm:block" />
+            <div className="h-4 w-px bg-muted hidden sm:block" />
             <div className="flex items-center gap-2">
-              <div className="w-7 h-7 rounded-lg bg-emerald-500/20 border border-emerald-500/30 flex items-center justify-center text-emerald-400">
-                <Heart className="w-4 h-4 fill-emerald-500/30" />
+              <div className="w-7 h-7 rounded-lg bg-success/20 border border-success/30 flex items-center justify-center text-success">
+                <Heart className="w-4 h-4 fill-success/30" />
               </div>
               <div>
                 <h1 className="text-xs sm:text-sm font-bold text-white flex items-center gap-1.5">
                   <span>Heart-to-Heart Meadow</span>
                   {sessionId && (
-                    <span className="text-[10px] font-medium bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 px-2 py-0.5 rounded-full hidden md:inline">
+                    <span className="text-[10px] font-medium bg-success/20 text-success border border-success/30 px-2 py-0.5 rounded-full hidden md:inline">
                       Private 1-on-1
                     </span>
                   )}
@@ -1977,13 +2042,13 @@ export const PeerSpatialLounge = () => {
                 onClick={() => setShowLinkerModal(true)}
                 variant="outline"
                 size="sm"
-                className="bg-emerald-950/40 border-emerald-500/30 text-emerald-300 hover:text-white hover:bg-emerald-900/60 text-xs gap-1.5 rounded-xl font-medium"
+                className="bg-success-surface border-success/30 text-success hover:text-white hover:bg-success/60 text-xs gap-1.5 rounded-xl font-medium"
               >
-                <Users className="w-3.5 h-3.5 text-emerald-400" />
+                <Users className="w-3.5 h-3.5 text-success" />
                 <span className="hidden sm:inline">
                   {partnerInfo ? `Linked: ${partnerInfo.name}` : "Link Student"}
                 </span>
-                <span className="text-[10px] bg-emerald-500/20 text-emerald-300 px-1.5 py-0.5 rounded-full border border-emerald-500/30">
+                <span className="text-[10px] bg-success/20 text-success px-1.5 py-0.5 rounded-full border border-success/30">
                   Switch
                 </span>
               </Button>
@@ -1996,15 +2061,15 @@ export const PeerSpatialLounge = () => {
               size="sm"
               className={`transition-all rounded-xl text-xs gap-1.5 font-medium shadow-sm ${
                 showChatHistory
-                  ? "bg-emerald-500/20 border-emerald-500/60 text-emerald-300 font-semibold shadow-[0_0_12px_rgba(52,211,153,0.25)]"
-                  : "bg-slate-900/90 border-slate-800 text-slate-300 hover:text-white hover:border-slate-700"
+                  ? "bg-success/20 border-success/60 text-success font-semibold shadow-[0_0_12px_rgba(52,211,153,0.25)]"
+                  : "bg-card/90 border-border text-muted-foreground hover:text-white hover:border-border"
               }`}
               title="Toggle Meadow Chat conversation history"
             >
-              <MessageSquare className="w-3.5 h-3.5 text-emerald-400" />
+              <MessageSquare className="w-3.5 h-3.5 text-success" />
               <span>Meadow Chat</span>
               {conversationMessages.length > 0 && (
-                <span className="px-1.5 py-0.2 rounded-full bg-emerald-500/25 text-emerald-300 text-[10px] font-bold border border-emerald-500/40">
+                <span className="px-1.5 py-0.2 rounded-full bg-success/25 text-success text-[10px] font-bold border border-success/40">
                   {conversationMessages.length}
                 </span>
               )}
@@ -2017,19 +2082,19 @@ export const PeerSpatialLounge = () => {
               size="sm"
               className={`transition-all rounded-xl text-xs gap-1.5 font-medium shadow-sm ${
                 isFullscreen
-                  ? "bg-emerald-950/60 border-emerald-500/50 text-emerald-300 font-semibold"
-                  : "bg-slate-900/90 border-slate-800 text-slate-300 hover:text-white hover:border-slate-700"
+                  ? "bg-success/60 border-success/50 text-success font-semibold"
+                  : "bg-card/90 border-border text-muted-foreground hover:text-white hover:border-border"
               }`}
               title={isFullscreen ? "Exit Fullscreen (or press Esc)" : "Enter Fullscreen"}
             >
               {isFullscreen ? (
                 <>
-                  <Minimize2 className="w-3.5 h-3.5 text-emerald-400" />
+                  <Minimize2 className="w-3.5 h-3.5 text-success" />
                   <span className="hidden sm:inline">Exit Fullscreen</span>
                 </>
               ) : (
                 <>
-                  <Maximize2 className="w-3.5 h-3.5 text-emerald-400" />
+                  <Maximize2 className="w-3.5 h-3.5 text-success" />
                   <span className="hidden sm:inline">Full Screen</span>
                 </>
               )}
@@ -2040,26 +2105,26 @@ export const PeerSpatialLounge = () => {
         <main className={`p-3 lg:p-5 space-y-4 max-w-7xl mx-auto ${isFullscreen ? "h-screen flex flex-col justify-between" : ""}`}>
           {/* Top Session Partner Banner */}
           {!isFullscreen && (
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-gradient-to-r from-emerald-950/60 to-slate-900 border border-emerald-500/20 rounded-2xl p-4 shadow-lg">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-gradient-to-r from-success/60 to-muted border border-success/20 rounded-2xl p-4 shadow-lg">
               <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-xl bg-emerald-500/20 border border-emerald-500/40 flex items-center justify-center text-emerald-400 shrink-0">
+                <div className="w-10 h-10 rounded-xl bg-success/20 border border-success/40 flex items-center justify-center text-success shrink-0">
                   <Radio className="w-5 h-5 animate-pulse" />
                 </div>
                 <div>
                   <div className="flex items-center gap-2 flex-wrap">
                     <h2 className="text-base font-bold text-white">
                       {partnerInfo ? (
-                        <>Paired with <span className="text-emerald-400 font-extrabold">{partnerInfo.name}</span></>
+                        <>Paired with <span className="text-success font-extrabold">{partnerInfo.name}</span></>
                       ) : (
                         "Heart-to-Heart Meadow"
                       )}
                     </h2>
-                    <span className="text-[10px] font-semibold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 px-2 py-0.5 rounded-full flex items-center gap-1">
+                    <span className="text-[10px] font-semibold bg-success/20 text-success border border-success/40 px-2 py-0.5 rounded-full flex items-center gap-1">
                       <Shield className="w-2.5 h-2.5" />
                       Strictly Confidential 1-on-1
                     </span>
                   </div>
-                  <p className="text-xs text-slate-400 mt-0.5">
+                  <p className="text-xs text-muted-foreground mt-0.5">
                     {partnerInfo
                       ? "Walk your avatar closer using WASD or Arrow Keys to hear each other in spatial 3D audio."
                       : "Private proximity audio space. Link an assigned student to invite them into the meadow."}
@@ -2069,7 +2134,7 @@ export const PeerSpatialLounge = () => {
 
               <div className="flex items-center gap-2 shrink-0">
                 {isLoadingSession && (
-                  <div className="flex items-center gap-2 text-xs text-emerald-400 mr-2">
+                  <div className="flex items-center gap-2 text-xs text-success mr-2">
                     <Loader2 className="w-4 h-4 animate-spin" />
                     <span>Connecting private lounge...</span>
                   </div>
@@ -2080,7 +2145,7 @@ export const PeerSpatialLounge = () => {
                     size="sm"
                     variant="outline"
                     onClick={() => setShowLinkerModal(true)}
-                    className="bg-emerald-950/50 border-emerald-500/30 text-emerald-300 hover:text-white hover:bg-emerald-900/50 text-xs rounded-xl gap-1.5"
+                    className="bg-success-surface border-success/30 text-success hover:text-white hover:bg-success/50 text-xs rounded-xl gap-1.5"
                   >
                     <Users className="w-3.5 h-3.5" />
                     <span>{partnerInfo ? "Switch Student" : "Link Assigned Student"}</span>
@@ -2097,16 +2162,16 @@ export const PeerSpatialLounge = () => {
             {/* Waiting for partner prompt overlay */}
             {sessionId && partnerInfo && participants.length === 0 && (
               <div className="absolute top-4 left-1/2 -translate-x-1/2 z-30 w-full max-w-lg px-4 pointer-events-auto">
-                <div className="bg-slate-950/95 backdrop-blur-md border border-emerald-500/50 rounded-2xl p-3.5 shadow-2xl flex items-center justify-between gap-3 text-slate-100 animate-in fade-in slide-in-from-top-2">
+                <div className="bg-background/95 backdrop-blur-md border border-success/50 rounded-2xl p-3.5 shadow-2xl flex items-center justify-between gap-3 text-foreground animate-in fade-in slide-in-from-top-2">
                   <div className="flex items-center gap-2.5 min-w-0">
-                    <div className="w-8 h-8 rounded-xl bg-emerald-500/20 border border-emerald-500/40 flex items-center justify-center text-emerald-400 shrink-0">
-                      <Loader2 className="w-4 h-4 animate-spin text-emerald-400" />
+                    <div className="w-8 h-8 rounded-xl bg-success/20 border border-success/40 flex items-center justify-center text-success shrink-0">
+                      <Loader2 className="w-4 h-4 animate-spin text-success" />
                     </div>
                     <div className="min-w-0">
                       <p className="text-xs font-semibold text-white truncate">
-                        Waiting for <span className="text-emerald-400 font-bold">{partnerInfo.name}</span> to enter...
+                        Waiting for <span className="text-success font-bold">{partnerInfo.name}</span> to enter...
                       </p>
-                      <p className="text-[11px] text-slate-400 truncate">
+                      <p className="text-[11px] text-muted-foreground truncate">
                         An invite is active. You can re-ping them anytime.
                       </p>
                     </div>
@@ -2120,7 +2185,7 @@ export const PeerSpatialLounge = () => {
                           variant="outline"
                           onClick={handleResendInvite}
                           disabled={isSendingInvite}
-                          className="h-7 text-[11px] px-2.5 bg-emerald-950/70 border-emerald-500/40 text-emerald-300 hover:bg-emerald-900/60 hover:text-white rounded-lg font-medium gap-1"
+                          className="h-7 text-[11px] px-2.5 bg-success-surface border-success/40 text-success hover:bg-success/60 hover:text-white rounded-lg font-medium gap-1"
                         >
                           {isSendingInvite ? (
                             <Loader2 className="w-3 h-3 animate-spin" />
@@ -2134,13 +2199,13 @@ export const PeerSpatialLounge = () => {
                           variant="outline"
                           onClick={handleCancelInvite}
                           disabled={isCancellingInvite}
-                          className="h-7 text-[11px] px-2.5 bg-rose-950/60 border-rose-500/40 text-rose-300 hover:bg-rose-900/60 hover:text-white rounded-lg font-medium gap-1"
+                          className="h-7 text-[11px] px-2.5 bg-destructive-surface border-destructive/40 text-destructive hover:bg-destructive/60 hover:text-white rounded-lg font-medium gap-1"
                           title="Cancel this invitation so it does not appear on the student's dashboard"
                         >
                           {isCancellingInvite ? (
                             <Loader2 className="w-3 h-3 animate-spin" />
                           ) : (
-                            <XCircle className="w-3 h-3 text-rose-400" />
+                            <XCircle className="w-3 h-3 text-destructive" />
                           )}
                           <span>Cancel Wait</span>
                         </Button>
@@ -2150,7 +2215,7 @@ export const PeerSpatialLounge = () => {
                       size="sm"
                       variant="ghost"
                       onClick={() => setShowLinkerModal(true)}
-                      className="h-7 text-[11px] px-2 text-slate-400 hover:text-white"
+                      className="h-7 text-[11px] px-2 text-muted-foreground hover:text-white"
                     >
                       Switch
                     </Button>
@@ -2174,33 +2239,33 @@ export const PeerSpatialLounge = () => {
 
             {/* In-meadow floating stats bar */}
             <div className="absolute top-4 left-4 z-20 flex items-center gap-2 pointer-events-none">
-              <div className="bg-slate-950/85 backdrop-blur-xl border border-emerald-500/30 px-3.5 py-1.5 rounded-2xl text-xs text-slate-200 flex items-center gap-2.5 shadow-2xl">
+              <div className="bg-black/60 backdrop-blur-xl border border-white/15 px-3.5 py-1.5 rounded-2xl text-xs text-white/85 flex items-center gap-2.5 shadow-2xl">
                 <span className="relative flex h-2 w-2">
-                  <span className={`animate-pulse absolute inline-flex h-full w-full rounded-full opacity-75 ${nearbyPeers.length > 0 ? "bg-emerald-400" : "bg-amber-400"}`} />
-                  <span className={`relative inline-flex rounded-full h-2 w-2 ${nearbyPeers.length > 0 ? "bg-emerald-500" : "bg-amber-500"}`} />
+                  <span className={`animate-pulse absolute inline-flex h-full w-full rounded-full opacity-75 ${nearbyPeers.length > 0 ? "bg-success" : "bg-warning"}`} />
+                  <span className={`relative inline-flex rounded-full h-2 w-2 ${nearbyPeers.length > 0 ? "bg-success" : "bg-warning"}`} />
                 </span>
-                <Users className="w-3.5 h-3.5 text-emerald-400" />
-                <span className="font-medium text-slate-100">
+                <Users className="w-3.5 h-3.5 text-success" />
+                <span className="font-medium text-foreground">
                   {partnerInfo ? (
                     participants.length > 0 ? (
                       <span>Partner in Meadow</span>
                     ) : (
-                      <span className="text-amber-300">Waiting for partner...</span>
+                      <span className="text-warning">Waiting for partner...</span>
                     )
                   ) : (
                     <span>Private Session</span>
                   )}
                 </span>
-                <span className="text-slate-600">|</span>
-                <span className={`font-semibold flex items-center gap-1.5 ${nearbyPeers.length > 0 ? "text-emerald-300" : "text-slate-300"}`}>
+                <span className="text-muted-foreground">|</span>
+                <span className={`font-semibold flex items-center gap-1.5 ${nearbyPeers.length > 0 ? "text-success" : "text-muted-foreground"}`}>
                   {nearbyPeers.length > 0 ? (
                     <>
-                      <Volume2 className="w-3.5 h-3.5 text-emerald-400" />
+                      <Volume2 className="w-3.5 h-3.5 text-success" />
                       <span>Within Hearing Aura</span>
                     </>
                   ) : (
                     <>
-                      <Headphones className="w-3.5 h-3.5 text-slate-400" />
+                      <Headphones className="w-3.5 h-3.5 text-muted-foreground" />
                       <span>Walk Closer to Hear</span>
                     </>
                   )}

@@ -15,12 +15,12 @@ interface PeerProfileAliasModalProps {
 }
 
 const AVATAR_OPTIONS: Array<{ id: AvatarStyle; label: string; desc: string; color: string }> = [
-  { id: "dino-green", label: "Green Dino", desc: "Friendly & Calm", color: "bg-emerald-500/20 border-emerald-500" },
-  { id: "dino-blue", label: "Blue Dino", desc: "Cool & Focused", color: "bg-blue-500/20 border-blue-500" },
-  { id: "dino-red", label: "Red Dino", desc: "Energetic & Bold", color: "bg-red-500/20 border-red-500" },
-  { id: "fox-amber", label: "Amber Fox", desc: "Clever & Warm", color: "bg-amber-500/20 border-amber-500" },
-  { id: "owl-violet", label: "Violet Owl", desc: "Wise & Attentive", color: "bg-purple-500/20 border-purple-500" },
-  { id: "panda-emerald", label: "Zen Panda", desc: "Peaceful & Grounded", color: "bg-teal-500/20 border-teal-500" },
+  { id: "dino-green", label: "Green Dino", desc: "Friendly & Calm", color: "bg-success/20 border-success-outline" },
+  { id: "dino-blue", label: "Blue Dino", desc: "Cool & Focused", color: "bg-info/20 border-info-outline" },
+  { id: "dino-red", label: "Red Dino", desc: "Energetic & Bold", color: "bg-destructive/20 border-destructive-outline" },
+  { id: "fox-amber", label: "Amber Fox", desc: "Clever & Warm", color: "bg-warning/20 border-warning-outline" },
+  { id: "owl-violet", label: "Violet Owl", desc: "Wise & Attentive", color: "bg-muted/20 border-border" },
+  { id: "panda-emerald", label: "Zen Panda", desc: "Peaceful & Grounded", color: "bg-success/20 border-success-outline" },
 ];
 
 export const PeerProfileAliasModal: React.FC<PeerProfileAliasModalProps> = ({
@@ -43,10 +43,10 @@ export const PeerProfileAliasModal: React.FC<PeerProfileAliasModalProps> = ({
 
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
-      <DialogContent className="sm:max-w-[460px] bg-slate-950 border border-emerald-500/30 text-white shadow-2xl">
+      <DialogContent className="sm:max-w-[460px] bg-background border border-success/30 text-white shadow-2xl">
         <DialogHeader>
-          <DialogTitle className="text-xl font-bold flex items-center gap-2 text-emerald-400">
-            <Sparkles className="w-5 h-5 text-emerald-400" />
+          <DialogTitle className="text-xl font-bold flex items-center gap-2 text-success">
+            <Sparkles className="w-5 h-5 text-success" />
             Customize Spatial Lounge Avatar
           </DialogTitle>
         </DialogHeader>
@@ -54,27 +54,27 @@ export const PeerProfileAliasModal: React.FC<PeerProfileAliasModalProps> = ({
         <div className="space-y-5 py-3">
           {/* Display Name Input */}
           <div className="space-y-2">
-            <Label htmlFor="alias" className="text-xs font-semibold text-slate-300">
+            <Label htmlFor="alias" className="text-xs font-semibold text-muted-foreground">
               Display Name or Peer Alias
             </Label>
             <div className="relative">
-              <User className="w-4 h-4 text-slate-400 absolute left-3 top-3" />
+              <User className="w-4 h-4 text-muted-foreground absolute left-3 top-3" />
               <Input
                 id="alias"
                 value={name}
                 onChange={(e) => setName(e.target.value)}
                 placeholder="Enter your lounge display name"
-                className="pl-9 bg-slate-900 border-slate-700 text-white text-sm"
+                className="pl-9 bg-card border-border text-white text-sm"
               />
             </div>
-            <p className="text-[11px] text-slate-400">
+            <p className="text-[11px] text-muted-foreground">
               Auto-filled from your authenticated session. You can change it anytime for comfort.
             </p>
           </div>
 
           {/* Avatar Character Style Selector */}
           <div className="space-y-2">
-            <Label className="text-xs font-semibold text-slate-300">
+            <Label className="text-xs font-semibold text-muted-foreground">
               Choose Avatar Character
             </Label>
             <div className="grid grid-cols-2 gap-2.5">
@@ -87,16 +87,16 @@ export const PeerProfileAliasModal: React.FC<PeerProfileAliasModalProps> = ({
                     onClick={() => setSelectedAvatar(opt.id)}
                     className={`flex items-center gap-3 p-2.5 rounded-xl border text-left transition-all ${
                       isSelected
-                        ? `${opt.color} ring-2 ring-emerald-400 shadow-md`
-                        : "bg-slate-900/60 border-slate-800 hover:border-slate-700"
+                        ? `${opt.color} ring-2 ring-success shadow-md`
+                        : "bg-card/60 border-border hover:border-border"
                     }`}
                   >
-                    <div className="w-8 h-8 rounded-full bg-slate-800 flex items-center justify-center font-bold text-sm shrink-0">
-                      {opt.id.startsWith("dino") ? "🦖" : opt.id.startsWith("fox") ? "🦊" : opt.id.startsWith("owl") ? "🦉" : "🐼"}
+                    <div className="w-8 h-8 rounded-full bg-muted flex items-center justify-center font-bold text-sm shrink-0">
+                      {opt.id.startsWith("dino")?"": opt.id.startsWith("fox")?"": opt.id.startsWith("owl")?"":""}
                     </div>
                     <div>
                       <p className="text-xs font-semibold text-white">{opt.label}</p>
-                      <p className="text-[10px] text-slate-400">{opt.desc}</p>
+                      <p className="text-[10px] text-muted-foreground">{opt.desc}</p>
                     </div>
                   </button>
                 );
@@ -106,12 +106,12 @@ export const PeerProfileAliasModal: React.FC<PeerProfileAliasModalProps> = ({
         </div>
 
         <DialogFooter className="gap-2 sm:gap-0">
-          <Button variant="ghost" onClick={onClose} className="text-slate-400 hover:text-white">
+          <Button variant="ghost" onClick={onClose} className="text-muted-foreground hover:text-white">
             Cancel
           </Button>
           <Button
             onClick={handleSave}
-            className="bg-emerald-600 hover:bg-emerald-500 text-white font-semibold"
+            className="bg-success hover:bg-success text-white font-semibold"
           >
             Save & Enter Meadow
           </Button>
