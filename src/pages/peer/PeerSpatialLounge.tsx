@@ -2269,44 +2269,51 @@ export const PeerSpatialLounge = () => {
       <div className="fixed inset-0 z-50 w-screen h-[100dvh] bg-background flex flex-col overflow-hidden select-none">
         {/* Floating Top HUD */}
         <div className="absolute top-3 left-3 right-3 sm:top-4 sm:left-4 sm:right-4 z-40 flex flex-wrap items-center justify-between gap-2 pointer-events-none">
-          {/* Left: Meadow Title, Partner Badge & Hearing Aura Status */}
+          {/* Left: Meadow Title & single compact live status pill */}
           <div className="pointer-events-auto flex items-center gap-2 min-w-0 max-w-full">
-            <div className="flex items-center gap-2 bg-black/60 backdrop-blur-xl border border-white/15 px-3 py-1.5 rounded-full text-xs text-white/90 shadow-xl min-w-0 max-w-full">
-              <div className="w-6 h-6 rounded-full tile-brand flex items-center justify-center shrink-0">
-                <Heart className="w-3.5 h-3.5 fill-primary/25" />
+            <div className="flex items-center gap-2 bg-black/55 backdrop-blur-xl border border-white/15 px-3 py-1.5 rounded-full text-xs text-white/90 shadow-lg min-w-0 max-w-full">
+              <div className="w-5 h-5 rounded-full tile-brand flex items-center justify-center shrink-0">
+                <Heart className="w-3 h-3 fill-primary/25" />
               </div>
-              <span className="font-bold truncate">Heart-to-Heart Meadow</span>
-              {partnerInfo ? (
-                <span className="hidden md:inline-flex items-center gap-1 text-white/90 border-l border-white/20 pl-2 min-w-0">
-                  <span className="shrink-0">Paired with</span>
-                  <strong className="text-white/90 truncate max-w-[140px]">{partnerInfo.name}</strong>
-                </span>
-              ) : sessionId ? (
-                <span className="hidden lg:inline text-white/60 border-l border-white/20 pl-2 text-[11px] shrink-0">
-                  Private 1-on-1 Session
-                </span>
-              ) : null}
-            </div>
-
-            {/* Hearing Aura Proximity Badge */}
-            <div className="hidden sm:flex items-center gap-2 bg-black/60 backdrop-blur-xl border border-white/15 px-3 py-1.5 rounded-full text-xs text-white/90 shadow-xl shrink-0">
-              <span className="relative flex h-2 w-2">
+              <span className="font-semibold truncate hidden sm:inline">Heart-to-Heart Meadow</span>
+              <span className="text-white/30 hidden sm:inline">|</span>
+              <span className="relative flex h-2 w-2 shrink-0">
                 <span className={`animate-pulse absolute inline-flex h-full w-full rounded-full opacity-75 ${nearbyPeers.length > 0 ? "bg-success" : "bg-warning"}`} />
                 <span className={`relative inline-flex rounded-full h-2 w-2 ${nearbyPeers.length > 0 ? "bg-success" : "bg-warning"}`} />
               </span>
-              <span className={`font-semibold flex items-center gap-1.5 whitespace-nowrap ${nearbyPeers.length > 0 ? "text-success" : "text-white/60"}`}>
-                {nearbyPeers.length > 0 ? (
-                  <>
-                    <Volume2 className="w-3.5 h-3.5 text-white/90" />
-                    <span>Within Hearing Aura</span>
-                  </>
+              <span className="truncate max-w-[180px] text-white/90">
+                {partnerInfo ? (
+                  participants.length > 0 ? (
+                    nearbyPeers.length > 0 ? "In hearing range" : "Walk closer to hear"
+                  ) : (
+                    `Waiting for ${partnerInfo.name}`
+                  )
                 ) : (
-                  <>
-                    <Headphones className="w-3.5 h-3.5 text-white/60" />
-                    <span>Walk Closer to Hear</span>
-                  </>
+                  "Private meadow"
                 )}
               </span>
+              {isPeerCounselor && sessionId && partnerInfo && participants.length === 0 && (
+                <div className="flex items-center gap-1 pl-1 border-l border-white/15 shrink-0">
+                  <button
+                    type="button"
+                    onClick={handleResendInvite}
+                    disabled={isSendingInvite}
+                    className="text-[11px] font-medium px-2 py-0.5 rounded-full bg-white/10 hover:bg-white/20 text-white transition-colors disabled:opacity-50"
+                    title="Re-send invitation ping"
+                  >
+                    {isSendingInvite ? "…" : "Ping"}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={handleCancelInvite}
+                    disabled={isCancellingInvite}
+                    className="text-[11px] font-medium px-2 py-0.5 rounded-full hover:bg-destructive/30 text-white/75 hover:text-white transition-colors disabled:opacity-50"
+                    title="Cancel invitation"
+                  >
+                    Cancel
+                  </button>
+                </div>
+              )}
             </div>
           </div>
 
@@ -2368,64 +2375,7 @@ export const PeerSpatialLounge = () => {
         </div>
 
         {/* Fullscreen Meadow Viewport */}
-        <div className="relative w-full h-full flex-1 min-h-0 flex items-center justify-center overflow-hidden pb-48 sm:pb-40 lg:pb-32 pt-14 sm:pt-16 px-2 sm:px-6">
-          {/* Waiting for partner prompt overlay */}
-          {sessionId && partnerInfo && participants.length === 0 && (
-            <div className="absolute top-14 sm:top-16 left-1/2 -translate-x-1/2 z-30 w-[calc(100%-1.5rem)] max-w-lg pointer-events-auto">
-              <div className="bg-black/75 backdrop-blur-md border border-white/15 rounded-2xl p-3 shadow-2xl flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 text-white/90">
-                <div className="flex items-center gap-2.5 min-w-0">
-                  <div className="w-8 h-8 rounded-xl tile-brand flex items-center justify-center shrink-0">
-                    <Loader2 className="w-4 h-4 animate-spin text-white/90" />
-                  </div>
-                  <div className="min-w-0">
-                    <p className="text-xs font-semibold text-white/90 truncate">
-                      Waiting for <span className="text-white/90 font-bold">{partnerInfo.name}</span> to enter...
-                    </p>
-                    <p className="text-[11px] text-white/60 truncate">
-                      An invite is active. You can re-ping them anytime.
-                    </p>
-                  </div>
-                </div>
-
-                <div className="flex items-center gap-2 shrink-0 flex-wrap">
-                  {isPeerCounselor && (
-                    <>
-                      <Button
-                        size="sm"
-                        variant="outline"
-                        onClick={handleResendInvite}
-                        disabled={isSendingInvite}
-                        className="h-7 text-[11px] px-2.5 bg-muted border-border text-foreground hover:bg-primary/90 hover:text-foreground rounded-lg font-medium gap-1"
-                      >
-                        {isSendingInvite ? (
-                          <Loader2 className="w-3 h-3 animate-spin" />
-                        ) : (
-                          <Send className="w-3 h-3" />
-                        )}
-                        <span>Ping Student</span>
-                      </Button>
-                      <Button
-                        size="sm"
-                        variant="outline"
-                        onClick={handleCancelInvite}
-                        disabled={isCancellingInvite}
-                        className="h-7 text-[11px] px-2.5 bg-destructive-surface border-destructive/40 text-destructive hover:bg-destructive/60 hover:text-foreground rounded-lg font-medium gap-1"
-                        title="Cancel this invitation so it does not appear on the student's dashboard"
-                      >
-                        {isCancellingInvite ? (
-                          <Loader2 className="w-3 h-3 animate-spin" />
-                        ) : (
-                          <XCircle className="w-3 h-3 text-destructive" />
-                        )}
-                        <span>Cancel Wait</span>
-                      </Button>
-                    </>
-                  )}
-                </div>
-              </div>
-            </div>
-          )}
-
+        <div className="relative w-full h-full flex-1 min-h-0 flex items-center justify-center overflow-hidden pb-44 sm:pb-36 lg:pb-28 pt-14 sm:pt-16 px-2 sm:px-6">
           <SpatialMeadow
             participants={participants}
             localParticipant={localParticipant}
@@ -2627,71 +2577,6 @@ export const PeerSpatialLounge = () => {
 
           {/* Main Spatial Audio Meadow Canvas */}
           <div className="relative min-w-0">
-            {/* Waiting for partner prompt overlay */}
-            {sessionId && partnerInfo && participants.length === 0 && (
-              <div className="absolute top-12 sm:top-14 left-1/2 -translate-x-1/2 z-30 w-[calc(100%-1.5rem)] max-w-lg pointer-events-auto">
-                <div className="bg-black/75 backdrop-blur-md border border-white/15 rounded-2xl p-3 shadow-2xl flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 text-white/90 animate-in fade-in slide-in-from-top-2">
-                  <div className="flex items-center gap-2.5 min-w-0">
-                    <div className="w-8 h-8 rounded-xl tile-brand flex items-center justify-center shrink-0">
-                      <Loader2 className="w-4 h-4 animate-spin text-white/90" />
-                    </div>
-                    <div className="min-w-0">
-                      <p className="text-xs font-semibold text-white/90 truncate">
-                        Waiting for <span className="text-white/90 font-bold">{partnerInfo.name}</span> to enter...
-                      </p>
-                      <p className="text-[11px] text-white/60 truncate">
-                        An invite is active. You can re-ping them anytime.
-                      </p>
-                    </div>
-                  </div>
-
-                  <div className="flex items-center gap-2 shrink-0 flex-wrap">
-                    {isPeerCounselor && (
-                      <>
-                        <Button
-                          size="sm"
-                          variant="outline"
-                          onClick={handleResendInvite}
-                          disabled={isSendingInvite}
-                          className="h-7 text-[11px] px-2.5 bg-muted border-border text-foreground hover:bg-primary/90 hover:text-foreground rounded-lg font-medium gap-1"
-                        >
-                          {isSendingInvite ? (
-                            <Loader2 className="w-3 h-3 animate-spin" />
-                          ) : (
-                            <Send className="w-3 h-3" />
-                          )}
-                          <span>Ping Student</span>
-                        </Button>
-                        <Button
-                          size="sm"
-                          variant="outline"
-                          onClick={handleCancelInvite}
-                          disabled={isCancellingInvite}
-                          className="h-7 text-[11px] px-2.5 bg-destructive-surface border-destructive/40 text-destructive hover:bg-destructive/60 hover:text-foreground rounded-lg font-medium gap-1"
-                          title="Cancel this invitation so it does not appear on the student's dashboard"
-                        >
-                          {isCancellingInvite ? (
-                            <Loader2 className="w-3 h-3 animate-spin" />
-                          ) : (
-                            <XCircle className="w-3 h-3 text-destructive" />
-                          )}
-                          <span>Cancel Wait</span>
-                        </Button>
-                      </>
-                    )}
-                    <Button
-                      size="sm"
-                      variant="ghost"
-                      onClick={() => setShowLinkerModal(true)}
-                      className="h-7 text-[11px] px-2 text-white/60 hover:text-white"
-                    >
-                      Switch
-                    </Button>
-                  </div>
-                </div>
-              </div>
-            )}
-
             <SpatialMeadow
               participants={participants}
               localParticipant={localParticipant}
@@ -2705,39 +2590,53 @@ export const PeerSpatialLounge = () => {
               isFullscreen={false}
             />
 
-            {/* In-meadow floating stats bar */}
-            <div className="absolute top-2.5 left-2.5 sm:top-3.5 sm:left-3.5 z-20 flex flex-wrap items-center gap-2 max-w-[calc(100%-1.5rem)] sm:max-w-[calc(100%-12rem)]">
-              <div className="pointer-events-none bg-black/65 backdrop-blur-xl border border-white/15 px-2.5 py-1 sm:px-3.5 sm:py-1.5 rounded-2xl text-[10px] sm:text-xs text-white/85 flex items-center gap-1.5 sm:gap-2.5 shadow-2xl max-w-full min-w-0">
+            {/* Single compact live status pill */}
+            <div className="absolute top-2.5 left-2.5 sm:top-3.5 sm:left-3.5 z-20 flex flex-wrap items-center gap-2 max-w-[calc(100%-1.5rem)]">
+              <div className="bg-black/55 backdrop-blur-xl border border-white/15 px-2.5 py-1 sm:px-3 sm:py-1.5 rounded-full text-[11px] sm:text-xs text-white/90 flex items-center gap-2 shadow-lg max-w-full min-w-0">
                 <span className="relative flex h-2 w-2 shrink-0">
                   <span className={`animate-pulse absolute inline-flex h-full w-full rounded-full opacity-75 ${nearbyPeers.length > 0 ? "bg-success" : "bg-warning"}`} />
                   <span className={`relative inline-flex rounded-full h-2 w-2 ${nearbyPeers.length > 0 ? "bg-success" : "bg-warning"}`} />
                 </span>
-                <Users className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-white/90 shrink-0" />
-                <span className="font-medium text-white/90 truncate">
+                <span className="font-medium truncate max-w-[200px] sm:max-w-[280px]">
                   {partnerInfo ? (
                     participants.length > 0 ? (
-                      <span>Partner in Meadow</span>
+                      nearbyPeers.length > 0 ? (
+                        <span className="text-success">In hearing range</span>
+                      ) : (
+                        <span>Walk closer to hear</span>
+                      )
                     ) : (
-                      <span className="text-warning">Waiting for partner...</span>
+                      <span className="text-white/90">
+                        Waiting for {partnerInfo.name}
+                      </span>
                     )
                   ) : (
-                    <span>Private Session</span>
+                    <span>Private meadow</span>
                   )}
                 </span>
-                <span className="text-white/60 shrink-0 hidden sm:inline">|</span>
-                <span className={`font-semibold hidden sm:flex items-center gap-1.5 shrink-0 whitespace-nowrap ${nearbyPeers.length > 0 ? "text-success" : "text-white/60"}`}>
-                  {nearbyPeers.length > 0 ? (
-                    <>
-                      <Volume2 className="w-3.5 h-3.5 text-white/90" />
-                      <span>Within Hearing Aura</span>
-                    </>
-                  ) : (
-                    <>
-                      <Headphones className="w-3.5 h-3.5 text-white/60" />
-                      <span>Walk Closer to Hear</span>
-                    </>
-                  )}
-                </span>
+
+                {isPeerCounselor && sessionId && partnerInfo && participants.length === 0 && (
+                  <div className="flex items-center gap-1 pl-2 border-l border-white/15 shrink-0">
+                    <button
+                      type="button"
+                      onClick={handleResendInvite}
+                      disabled={isSendingInvite}
+                      className="text-[11px] font-medium px-2 py-0.5 rounded-full bg-white/10 hover:bg-white/20 text-white transition-colors disabled:opacity-50"
+                      title="Re-send invitation ping"
+                    >
+                      {isSendingInvite ? "…" : "Ping"}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={handleCancelInvite}
+                      disabled={isCancellingInvite}
+                      className="text-[11px] font-medium px-2 py-0.5 rounded-full hover:bg-destructive/30 text-white/75 hover:text-white transition-colors disabled:opacity-50"
+                      title="Cancel invitation"
+                    >
+                      Cancel
+                    </button>
+                  </div>
+                )}
               </div>
 
               {audioPlaybackBlocked && (

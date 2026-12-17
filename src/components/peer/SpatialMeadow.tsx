@@ -80,6 +80,7 @@ export const SpatialMeadow: React.FC<SpatialMeadowProps> = ({
 }) => {
   const containerRef = useRef<HTMLDivElement>(null);
   const [clickIndicator, setClickIndicator] = useState<{ xPct: number; yPct: number } | null>(null);
+  const [hasMoved, setHasMoved] = useState(false);
   const localPosRef = useRef({ x: localParticipant.x, y: localParticipant.y });
   const onMoveRef = useRef(onMove);
 
@@ -133,6 +134,7 @@ export const SpatialMeadow: React.FC<SpatialMeadowProps> = ({
         e.preventDefault();
         const clamped = clampToWorld(newX, newY);
         localPosRef.current = clamped;
+        setHasMoved(true);
         onMoveRef.current(clamped.x, clamped.y);
       }
     };
@@ -161,6 +163,7 @@ export const SpatialMeadow: React.FC<SpatialMeadowProps> = ({
         yPct: (clickY / rect.height) * 100,
       });
       setTimeout(() => setClickIndicator(null), 800);
+      setHasMoved(true);
 
       onMoveRef.current(target.x, target.y);
     },
@@ -552,44 +555,39 @@ export const SpatialMeadow: React.FC<SpatialMeadowProps> = ({
           <div className="absolute -bottom-3 w-16 h-4 rounded-md bg-amber-900 border border-amber-950 shadow-md transform rotate-6" />
         </div>
 
-        {/* Sakura / Cherry Blossom Tree (Top Right) */}
-        <div className="absolute top-[6%] right-[14%] flex flex-col items-center pointer-events-none select-none scale-[0.5] sm:scale-75 md:scale-[0.88] lg:scale-100 origin-top-right">
-          {/* Ground Tree Shadow */}
-          <div className="w-24 h-6 bg-black/20 rounded-full blur-[2px] translate-y-28 translate-x-2" />
-          {/* Fluffy Sakura Canopy */}
-          <div className="relative z-10 flex flex-col items-center">
-            {/* Cloud clusters of cherry blossoms */}
-            <div className="relative w-28 h-24">
-              <div className="absolute top-0 left-2 w-[4.5rem] h-[4.5rem] rounded-full bg-pink-300 shadow-md border-2 border-pink-200/80" />
-              <div className="absolute top-2 right-1 w-16 h-16 rounded-full bg-pink-400 shadow-md border-2 border-pink-300/80" />
-              <div className="absolute top-6 left-6 w-20 h-16 rounded-full bg-rose-300 shadow-md border-2 border-rose-200" />
-            </div>
-            {/* Slender Organic Trunk */}
-            <div className="w-5 h-10 bg-amber-950 -mt-3 rounded-b-md shadow-sm relative">
-              <div className="absolute top-0 -left-2 w-3 h-2 bg-amber-950 rounded-full" />
-              <div className="absolute top-2 -right-2 w-3 h-2 bg-amber-950 rounded-full" />
-            </div>
-          </div>
-        </div>
+        {/* Sakura / Cherry Blossom Tree (Top Right — inline SVG so canopy & trunk stay crisp at any size) */}
+        <svg
+          className="absolute top-[5%] right-[11%] w-[13%] h-auto pointer-events-none select-none drop-shadow-sm"
+          viewBox="0 0 120 125"
+          aria-hidden
+        >
+          <ellipse cx="60" cy="112" rx="34" ry="8" fill="#000" opacity="0.18" />
+          <path d="M52 72 L50 112 Q60 116 70 112 L68 72 Z" fill="#5b3524" />
+          <path d="M52 78 L38 66 M68 76 L80 64" stroke="#5b3524" strokeWidth="6" strokeLinecap="round" />
+          <circle cx="40" cy="46" r="28" fill="#f9a8d4" />
+          <circle cx="78" cy="46" r="26" fill="#f472b6" />
+          <circle cx="58" cy="30" r="25" fill="#fbcfe8" />
+          <circle cx="58" cy="54" r="24" fill="#fda4af" />
+        </svg>
 
-        {/* Ancient Shady Oak Tree (Bottom Left) */}
-        <div className="absolute bottom-[8%] left-[4%] flex flex-col items-center pointer-events-none select-none scale-[0.45] sm:scale-[0.65] md:scale-[0.85] lg:scale-100 origin-bottom-left">
-          <div className="w-24 h-6 bg-black/20 rounded-full blur-[2px] translate-y-[6.5rem]" />
-          <div className="relative z-10 flex flex-col items-center">
-            <div className="relative w-[6.5rem] h-[5.5rem]">
-              <div className="absolute top-0 left-1 w-[4.5rem] h-[4.5rem] rounded-full bg-emerald-800 shadow-md border-2 border-emerald-700" />
-              <div className="absolute top-2 right-1 w-16 h-16 rounded-full bg-emerald-700 shadow-md border-2 border-emerald-600" />
-              <div className="absolute top-5 left-5 w-20 h-16 rounded-full bg-green-800 shadow-md border-2 border-green-700" />
-              {/* Fruit, drawn rather than an emoji glyph. */}
-              <span className="absolute top-4 left-8 h-2.5 w-2.5 rounded-full bg-[#b4452f] shadow-[0_1px_0_rgba(0,0,0,0.25)]" />
-              <span className="absolute top-9 left-14 h-2 w-2 rounded-full bg-[#9c3b28] shadow-[0_1px_0_rgba(0,0,0,0.25)]" />
-            </div>
-            <div className="w-6 h-9 bg-amber-950 -mt-2 rounded-b-md shadow-sm" />
-          </div>
-        </div>
+        {/* Ancient Shady Oak Tree (Bottom Left — inline SVG so canopy & trunk stay crisp at any size) */}
+        <svg
+          className="absolute bottom-[4%] left-[2%] w-[12%] h-auto pointer-events-none select-none drop-shadow-sm"
+          viewBox="0 0 120 120"
+          aria-hidden
+        >
+          <ellipse cx="60" cy="108" rx="34" ry="8" fill="#000" opacity="0.2" />
+          <path d="M50 70 L48 108 Q60 112 72 108 L70 70 Z" fill="#4f2f1e" />
+          <circle cx="38" cy="46" r="28" fill="#2f6642" />
+          <circle cx="78" cy="48" r="26" fill="#3a7549" />
+          <circle cx="58" cy="30" r="26" fill="#468352" />
+          <circle cx="58" cy="56" r="23" fill="#2c5c3d" />
+          <circle cx="44" cy="44" r="3.5" fill="#b4452f" />
+          <circle cx="74" cy="52" r="3" fill="#9c3b28" />
+        </svg>
 
         {/* Cozy Picnic Mat & Teapot Nook (Under Sakura Tree) */}
-        <div className="absolute top-[28%] right-[22%] pointer-events-none flex items-center justify-center scale-[0.6] sm:scale-[0.8] md:scale-90 lg:scale-100 origin-center">
+        <div className="absolute top-[29%] right-[23%] pointer-events-none flex items-center justify-center scale-[0.55] sm:scale-[0.75] md:scale-90 lg:scale-100 origin-center">
           <div className="w-16 h-12 rounded-lg bg-[#a8584f]/85 border border-[#c47c70]/70 shadow-md flex items-center justify-around px-1 transform -rotate-3">
             {/* Teapot and cup */}
             <svg className="w-5 h-5" viewBox="0 0 20 20" aria-hidden>
@@ -604,24 +602,16 @@ export const SpatialMeadow: React.FC<SpatialMeadowProps> = ({
           </div>
         </div>
 
-        {/* Handcrafted Wooden Trail Marker Signpost */}
-        <div className="absolute top-[40%] left-[32%] pointer-events-none flex flex-col items-center scale-[0.7] sm:scale-[0.85] lg:scale-100 origin-bottom">
-          <div className="bg-amber-900 border border-amber-950 text-amber-100 text-[9px] font-bold px-2 py-0.5 rounded-sm shadow-md whitespace-nowrap transform -rotate-2">
-            Meadow Sanctuary
-          </div>
-          <div className="w-1.5 h-6 bg-amber-950 -mt-0.5" />
-        </div>
-
-        {/* Floating Glowing Fireflies / Fairy Dust Particles */}
-        {Array.from({ length: 8 }).map((_, i) => (
+        {/* Subtle Fireflies */}
+        {Array.from({ length: 5 }).map((_, i) => (
           <div
             key={`firefly-${i}`}
             style={{
-              top: `${15 + (i * 11) % 70}%`,
-              left: `${8 + (i * 13) % 84}%`,
-              animationDelay: `${i * 0.7}s`,
+              top: `${18 + (i * 15) % 62}%`,
+              left: `${12 + (i * 17) % 76}%`,
+              animationDelay: `${i * 0.9}s`,
             }}
-            className="absolute w-2 h-2 rounded-full bg-yellow-300/80 shadow-[0_0_8px_rgba(253,224,71,0.9)] pointer-events-none animate-pulse"
+            className="absolute w-1.5 h-1.5 rounded-full bg-yellow-200/70 shadow-[0_0_6px_rgba(253,224,71,0.75)] pointer-events-none animate-pulse"
           />
         ))}
 
@@ -655,12 +645,12 @@ export const SpatialMeadow: React.FC<SpatialMeadowProps> = ({
               </div>
             )}
 
-            {/* Pill Label */}
-            <span className="text-[10px] font-bold text-slate-800 bg-white/90 px-2 py-0.5 rounded-full shadow-md mb-1.5 backdrop-blur-md flex items-center gap-1 border border-white/40">
-              <Radio className="w-3 h-3 text-emerald-600" />
+            {/* Quiet Pill Label */}
+            <span className="text-[10px] font-medium text-white/90 bg-black/50 px-2 py-0.5 rounded-full shadow-md mb-1 backdrop-blur-md flex items-center gap-1 border border-white/15">
+              <Radio className="w-2.5 h-2.5 text-emerald-300" />
               Zen Radio
               {isSpeakerPlaying && (
-                <span className="flex h-1.5 w-1.5 rounded-full bg-emerald-500 animate-ping" />
+                <span className="flex h-1.5 w-1.5 rounded-full bg-emerald-400 animate-ping" />
               )}
             </span>
 
@@ -1033,19 +1023,14 @@ export const SpatialMeadow: React.FC<SpatialMeadowProps> = ({
         ))}
       </div>
 
-      {/* Movement hint */}
-      <div className="absolute bottom-2 left-2 sm:bottom-3.5 sm:left-3.5 z-30 bg-black/65 backdrop-blur-md px-2.5 py-1 sm:px-3.5 sm:py-1.5 rounded-2xl border border-white/15 text-[10px] sm:text-xs text-white/85 flex items-center gap-1.5 sm:gap-2 pointer-events-none shadow-xl max-w-[calc(100%-1rem)]">
-        <Sparkles className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-white/60 shrink-0" />
-        <span className="sm:hidden">Tap anywhere to walk.</span>
-        <span className="hidden sm:inline">
-          Walk with <b>WASD</b>, <b>Arrow keys</b>, or <b>Clicking</b> on the grass.
-        </span>
-      </div>
-
-      {/* Atmospheric Meadow Mood Pill (Top Right Pill) */}
-      <div className="hidden sm:flex absolute top-3.5 right-3.5 z-20 bg-black/55 backdrop-blur-md px-3 py-1.5 rounded-2xl border border-white/15 text-xs text-white/75 items-center gap-1.5 pointer-events-none shadow-xl">
-        <Sun className="w-3.5 h-3.5 text-[#f6e7a8] animate-spin-slow" />
-        <span>Serene Sunlit Meadow</span>
+      {/* Subtle movement hint that fades away after the first step */}
+      <div
+        className={`absolute bottom-2.5 left-2.5 sm:bottom-3.5 sm:left-3.5 z-30 bg-black/50 backdrop-blur-md px-2.5 py-1 rounded-full border border-white/10 text-[10px] sm:text-[11px] text-white/75 flex items-center gap-1.5 pointer-events-none transition-opacity duration-500 ${
+          hasMoved ? "opacity-0" : "opacity-100"
+        }`}
+      >
+        <span className="sm:hidden">Tap to walk</span>
+        <span className="hidden sm:inline">WASD · Arrows · Click to walk</span>
       </div>
     </div>
   );
