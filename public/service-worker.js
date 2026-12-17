@@ -1,5 +1,5 @@
 /* global self, caches, fetch */
-const CACHE_NAME = "cms-cache-v9";
+const CACHE_NAME = "cms-cache-v10";
 
 /** System notification artwork: black / crimson / white (matches counseling UI). */
 const NOTIFY_ICON = "/assets/icons/notify-192.png";
@@ -11,6 +11,7 @@ const urlsToCache = [
   "/manifest.json",
   "/assets/icons/icon-192.png",
   "/assets/icons/icon-512.png",
+  "/assets/icons/icon-maskable-512.png",
   NOTIFY_ICON,
   NOTIFY_BADGE,
 ];

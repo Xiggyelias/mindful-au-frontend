@@ -12,7 +12,7 @@ interface LogoMarkProps {
 export const LogoMark = ({ className }: LogoMarkProps) => (
   <span
     className={cn(
-      "relative inline-flex shrink-0 items-center justify-center rounded-xl bg-gradient-primary p-[14%] shadow-[0_6px_18px_-6px_hsl(var(--primary)/0.65)] ring-1 ring-white/15",
+      "relative grid shrink-0 place-items-center overflow-hidden rounded-xl bg-gradient-primary shadow-[0_6px_18px_-6px_hsl(var(--primary)/0.65)] ring-1 ring-white/15",
       className
     )}
     aria-hidden
@@ -20,7 +20,7 @@ export const LogoMark = ({ className }: LogoMarkProps) => (
     <img
       src={auEmblemWhite}
       alt=""
-      className="block h-auto max-h-full w-full max-w-full object-contain"
+      className="block h-auto w-[72%] object-contain"
       draggable={false}
     />
   </span>
