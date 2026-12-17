@@ -151,7 +151,7 @@ export const PeerStudentLinkerModal: React.FC<PeerStudentLinkerModalProps> = ({
                             </span>
                           )}
                           {student.spatial_lounge_active && (
-                            <span className="text-[10px] font-semibold bg-success/20 text-success border border-success/30 px-1.5 py-0.2 rounded-full flex items-center gap-1">
+                            <span className="text-[10px] font-semibold pill-success px-1.5 py-0.2 rounded-full flex items-center gap-1">
                               <span className="w-1.5 h-1.5 rounded-full bg-success animate-pulse" />
                               Meadow Open
                             </span>

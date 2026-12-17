@@ -889,9 +889,9 @@ const CounselorStudents = () => {
                           <div className="flex items-center gap-3 min-w-0">
                             <div className={`h-10 w-10 shrink-0 rounded-full flex items-center justify-center text-sm font-semibold ${
                               student.riskLevel === "critical" || student.riskLevel === "high"
-                                ? "bg-destructive/15 text-destructive"
+                                ? "pill-danger"
                                 : student.riskLevel === "medium"
-                                ? "bg-warning/15 text-warning"
+                                ? "pill-warning"
                                 : "bg-primary/15 text-primary"
                             }`}>
                               {student.name

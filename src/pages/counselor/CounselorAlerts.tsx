@@ -492,7 +492,7 @@ const CounselorAlerts = () => {
                 <ShieldAlert className="h-5 w-5 text-destructive" />
                 Emergency Support Requests
                 {!isLoading && activeEmergencyRequests.length > 0 && (
-                  <Badge variant="outline" className="ml-1 bg-destructive/20 text-destructive border-destructive/30 text-xs">
+                  <Badge variant="outline" className="ml-1 pill-danger text-xs">
                     {activeEmergencyRequests.length} active
                   </Badge>
                 )}
@@ -537,8 +537,8 @@ const CounselorAlerts = () => {
                                 variant="outline"
                                 className={
                                   isActive
-                                    ? "bg-destructive/20 text-destructive border-destructive/30 text-xs"
-                                    : "bg-success/20 text-success border-success/30 text-xs"
+                                    ? "pill-danger text-xs"
+                                    : "pill-success text-xs"
                                 }
                               >
                                 {alert.status}
@@ -621,14 +621,14 @@ const CounselorAlerts = () => {
                 <AlertTriangle className="h-5 w-5 text-destructive" />
                 Emergency Help Requests
                 {!isLoading && activePanicAlerts.length > 0 && (
-                  <Badge variant="outline" className="ml-1 bg-destructive/20 text-destructive border-destructive/30 text-xs">
+                  <Badge variant="outline" className="ml-1 pill-danger text-xs">
                     {activePanicAlerts.length} active
                   </Badge>
                 )}
               </CardTitle>
               <div className="flex items-center gap-2">
                 {!isLoading && resolvedTodayPanicAlerts.length > 0 && (
-                  <Badge variant="outline" className="bg-success/20 text-success border-success/30 text-xs">
+                  <Badge variant="outline" className="pill-success text-xs">
                     {resolvedTodayPanicAlerts.length} resolved today
                   </Badge>
                 )}
@@ -683,8 +683,8 @@ const CounselorAlerts = () => {
                               variant="outline"
                               className={
                                 alert.status === "active"
-                                  ? "bg-destructive/20 text-destructive border-destructive/30 text-xs"
-                                  : "bg-success/20 text-success border-success/30 text-xs"
+                                  ? "pill-danger text-xs"
+                                  : "pill-success text-xs"
                               }
                             >
                               {alert.status}
@@ -758,7 +758,7 @@ const CounselorAlerts = () => {
                 <Bell className="h-5 w-5 text-warning" />
                 Recent Alert Notifications
                 {!isLoading && unreadAlertNotifs.length > 0 && (
-                  <Badge variant="outline" className="ml-1 bg-warning/20 text-warning border-warning/30 text-xs">
+                  <Badge variant="outline" className="ml-1 pill-warning text-xs">
                     {unreadAlertNotifs.length} unread
                   </Badge>
                 )}
@@ -801,9 +801,9 @@ const CounselorAlerts = () => {
                                   variant="outline"
                                   className={
                                     isPanic
-                                      ? "bg-destructive/20 text-destructive border-destructive/30 text-xs"
+                                      ? "pill-danger text-xs"
                                       : isWarning
-                                      ? "bg-warning/20 text-warning border-warning/30 text-xs"
+                                      ? "pill-warning text-xs"
                                       : "bg-primary/20 text-primary border-primary/30 text-xs"
                                   }
                                 >

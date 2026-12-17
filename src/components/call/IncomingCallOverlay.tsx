@@ -184,8 +184,8 @@ export function IncomingCallOverlay({
   const badgeColor = isAnonymous
     ? "bg-muted/20 text-foreground border-border/30"
     : isVideo
-    ? "bg-success/20 text-success border-success/30"
-    : "bg-info/20 text-info border-info/30";
+    ? "pill-success"
+    : "pill-info";
 
   return (
     <div

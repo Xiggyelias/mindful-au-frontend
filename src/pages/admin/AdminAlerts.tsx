@@ -544,7 +544,7 @@ const AdminAlerts = () => {
                                 <div className="mt-1 flex flex-wrap gap-2 text-xs text-muted-foreground">
                                   <span className="font-medium text-foreground">Peer: {alert.escalated_by_name}</span>
                                   {alert.severity && (
-                                    <span className="capitalize px-1.5 py-0.5 rounded bg-warning/20 text-warning font-semibold">
+                                    <span className="pill-warning capitalize px-1.5 py-0.5 rounded font-semibold">
                                       {alert.severity} priority
                                     </span>
                                   )}
@@ -573,9 +573,9 @@ const AdminAlerts = () => {
                               className={`px-3 py-1 rounded-full text-xs font-medium ${
                                 isAlertActive(alert)
                                   ? alert.type === "panic" || alert.type === "emergency" || alert.type === "escalation"
-                                    ? "bg-destructive/20 text-destructive"
-                                    : "bg-warning/20 text-warning"
-                                  : "bg-success/20 text-success"
+                                    ? "pill-danger"
+                                    : "pill-warning"
+                                  : "pill-success"
                               }`}
                             >
                               {alert.status}

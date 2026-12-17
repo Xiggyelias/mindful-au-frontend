@@ -51,10 +51,10 @@ export const DashboardSidebar = ({
   };
 
   const roleColors = {
-    student: "bg-primary/20 text-primary",
-    counselor: "bg-info/20 text-info",
-    peer: "bg-info/20 text-info",
-    admin: "bg-warning/20 text-warning",
+    student: "pill-brand",
+    counselor: "pill-info",
+    peer: "pill-info",
+    admin: "pill-warning",
   };
 
 const roleLabels: Record<DashboardSidebarProps["userType"], string> = {

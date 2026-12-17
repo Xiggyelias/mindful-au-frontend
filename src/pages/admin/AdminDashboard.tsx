@@ -513,10 +513,10 @@ const AdminDashboard = () => {
                         <span
                           className={`px-2 py-1 rounded-full text-xs ${
                             counselor.status === "Available"
-                              ? "bg-success/20 text-success"
+                              ? "pill-success"
                               : counselor.status === "In Session"
-                              ? "bg-warning/20 text-warning"
-                              : "bg-muted text-muted-foreground"
+                              ? "pill-info"
+                              : "pill-neutral"
                           }`}
                         >
                           {counselor.status}

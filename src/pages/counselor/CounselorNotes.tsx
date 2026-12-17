@@ -587,10 +587,10 @@ const CounselorNotes = () => {
                               className={cn(
                                 "text-[10px] px-1.5 py-0 uppercase font-bold w-fit border",
                                 row.riskLevel === "critical"
-                                  ? "bg-destructive/20 text-destructive border-destructive/20"
+                                  ? "pill-danger"
                                   : row.riskLevel === "high"
-                                    ? "bg-warning/20 text-warning border-warning/20"
-                                    : "bg-success/15 text-success border-success/20"
+                                    ? "pill-warning"
+                                    : "pill-success"
                               )}
                             >
                               Risk: {row.riskLevel || "low"}
@@ -665,7 +665,7 @@ const CounselorNotes = () => {
                           className={cn(
                             "uppercase text-[10px] flex items-center gap-1",
                             (selectedSession.sessionType === "in_person" || selectedSession.sessionType === "physical") &&
-                              "bg-success/10 text-success border-success/30 font-semibold"
+                              "pill-success font-semibold"
                           )}
                         >
                           {(selectedSession.sessionType === "in_person" || selectedSession.sessionType === "physical") && (

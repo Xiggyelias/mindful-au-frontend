@@ -422,19 +422,16 @@ const CounselorAppointments = () => {
 
   const statusClassName = (status: string) => {
     const s = String(status || "").toLowerCase();
-    if (s === "confirmed") {
-      return "bg-success/20 text-success";
+    if (s === "confirmed" || s === "completed") {
+      return "pill-success";
     }
     if (s === "scheduled" || s === "pending") {
-      return "bg-warning/20 text-warning";
-    }
-    if (s === "completed") {
-      return "bg-info/20 text-info";
+      return "pill-info";
     }
     if (s === "cancelled") {
-      return "bg-destructive/20 text-destructive";
+      return "pill-danger";
     }
-    return "bg-muted text-muted-foreground";
+    return "pill-neutral";
   };
 
   const canGoToPrevPage = appointmentPage > 1;

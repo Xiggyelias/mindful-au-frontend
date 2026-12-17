@@ -232,8 +232,8 @@ function ReminderRow({
           className={cn(
             "gap-1.5 rounded-full",
             itemAnonymous
-              ? "border border-white/20 bg-white text-black hover:bg-white/90"
-              : "border-white/30 bg-white/90 text-warning hover:bg-white"
+              ? "border border-white/25 bg-white text-slate-900 hover:bg-white/90"
+              : "border border-warning-outline bg-card text-warning-on-surface hover:bg-muted"
           )}
           onClick={onPrepare}
         >

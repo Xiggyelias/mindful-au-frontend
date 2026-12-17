@@ -429,17 +429,17 @@ export function ChatIncomingNotificationHost() {
           }}
           className={cn(
             "pointer-events-auto w-full max-w-md animate-in slide-in-from-top-3 fade-in duration-300",
-            "rounded-2xl border border-info/30 border-l-4 border-l-indigo-500 bg-background/95 text-left",
-            "shadow-2xl backdrop-blur-md transition-all hover:bg-card hover:border-info/50"
+            "rounded-2xl border border-info-outline border-l-4 border-l-info bg-card/95 text-left text-foreground",
+            "shadow-2xl backdrop-blur-md transition-all hover:bg-muted/80 hover:border-info/50"
           )}
         >
           <div className="flex items-center gap-3 p-3.5">
-            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-info/15 text-info border border-info/25">
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-info-outline bg-info-surface text-info-on-surface">
               <MessageSquare className="h-5 w-5" />
             </div>
             <div className="min-w-0 flex-1">
               <div className="flex items-center justify-between gap-2">
-                <p className="text-sm font-semibold text-white truncate">{item.headline}</p>
+                <p className="text-sm font-semibold text-foreground truncate">{item.headline}</p>
                 {item.timeLabel ? (
                   <span className="shrink-0 text-[11px] text-muted-foreground tabular-nums">{item.timeLabel}</span>
                 ) : null}
@@ -449,7 +449,7 @@ export function ChatIncomingNotificationHost() {
             <span
               role="button"
               tabIndex={0}
-              className="shrink-0 rounded-full p-1 text-muted-foreground hover:text-white hover:bg-white/10 transition"
+              className="shrink-0 rounded-full p-1 text-muted-foreground hover:text-foreground hover:bg-muted transition"
               onClick={(e) => {
                 e.preventDefault();
                 e.stopPropagation();

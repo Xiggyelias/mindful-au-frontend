@@ -1142,13 +1142,13 @@ const StudentAppointments = () => {
 
   const statusBadge = (status: string) => {
     const map: Record<string, string> = {
-      scheduled: "bg-warning/20 text-warning",
-      confirmed: "bg-primary/20 text-primary",
-      completed: "bg-success/20 text-success",
-      cancelled: "bg-destructive/20 text-destructive",
+      scheduled: "pill-info",
+      confirmed: "pill-success",
+      completed: "pill-success",
+      cancelled: "pill-danger",
     };
     const key = String(status || "").toLowerCase();
-    return map[key] || "bg-secondary/40 text-foreground";
+    return map[key] || "pill-neutral";
   };
 
   const sortedAppointments = useMemo(() => {
@@ -1703,8 +1703,8 @@ const StudentAppointments = () => {
             </Dialog>
               <Button
                 type="button"
-                variant="destructive"
-                className="gap-2"
+                variant="outline"
+                className="gap-2 border-destructive-outline bg-destructive-surface text-destructive-on-surface hover:bg-destructive/15"
                 onClick={() => {
                   if (isEmergencySlotReady && activeEmergencyRequest) {
                     openEmergencyBooking(activeEmergencyRequest);
@@ -2067,8 +2067,8 @@ const StudentAppointments = () => {
                   <CardContent className="p-4">
                     <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
                       <div className="flex items-center gap-4">
-                        <div className="h-12 w-12 rounded-full bg-info/20 flex items-center justify-center">
-                          <Calendar className="h-6 w-6 text-info" />
+                        <div className="h-12 w-12 rounded-full bg-muted text-muted-foreground flex items-center justify-center shrink-0">
+                          <Calendar className="h-5 w-5" />
                         </div>
                         <div>
                           <p className="font-medium text-foreground">
@@ -2142,7 +2142,7 @@ const StudentAppointments = () => {
                                 <Button
                                   size="sm"
                                   variant="outline"
-                                  className="gap-1 border-primary/30 text-primary hover:bg-primary/10 text-xs"
+                                  className="gap-1 border-border bg-card text-foreground hover:bg-muted text-xs"
                                   onClick={() => {
                                     setSelectedCheckInAppointment(apt);
                                     setShowPreSessionModal(true);
@@ -2159,7 +2159,8 @@ const StudentAppointments = () => {
                               )}
                               <Button
                                 size="sm"
-                                variant="destructive"
+                                variant="outline"
+                                className="border-destructive-outline text-destructive-on-surface hover:bg-destructive-surface"
                                 onClick={() => openCancelDialog(apt)}
                               >
                                 Cancel
@@ -2168,7 +2169,7 @@ const StudentAppointments = () => {
                           );
                         })()}
                         {status === "completed" && (
-                          <p className="text-xs font-medium text-success">Session completed</p>
+                          <p className="text-xs font-medium text-success-on-surface">Session completed</p>
                         )}
                       </div>
                     </div>

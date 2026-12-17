@@ -115,27 +115,22 @@ export function PushNotificationPrompt() {
     <AlertDialog open={open} onOpenChange={setOpen}>
       <AlertDialogContent
         className={cn(
-          "max-w-md gap-5 border-destructive/45 bg-background p-0 text-foreground shadow-2xl",
+          "max-w-md gap-5 border-border bg-card p-0 text-foreground shadow-2xl",
           "data-[state=open]:animate-in data-[state=closed]:animate-out"
         )}
       >
-        <div className="h-1 w-full rounded-t-lg bg-gradient-to-r from-destructive via-destructive to-destructive" />
+        <div className="h-1 w-full rounded-t-lg bg-primary" />
         <div className="px-6 pb-2 pt-1">
           <AlertDialogHeader className="space-y-3 text-left">
             <div className="flex items-start gap-3">
-              <div
-                className={cn(
-                  "flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl",
-                  "border border-destructive/35 bg-destructive/15 text-destructive"
-                )}
-              >
+              <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl border border-primary/25 bg-primary/10 text-primary">
                 <Bell className="h-5 w-5" aria-hidden />
               </div>
               <div className="min-w-0 flex-1 space-y-1">
-                <AlertDialogTitle className="font-display text-lg font-bold tracking-tight text-white">
+                <AlertDialogTitle className="font-display text-lg font-bold tracking-tight text-foreground">
                   Stay in the loop
                 </AlertDialogTitle>
-                <p className="text-xs font-semibold uppercase tracking-[0.18em] text-destructive/90">
+                <p className="text-xs font-semibold uppercase tracking-[0.18em] text-primary">
                   Secure alerts
                 </p>
               </div>
@@ -147,13 +142,11 @@ export function PushNotificationPrompt() {
             </AlertDialogDescription>
           </AlertDialogHeader>
         </div>
-        <AlertDialogFooter className="flex-col gap-2 border-t border-border/80 bg-black/40 px-6 py-4 sm:flex-row sm:justify-end">
+        <AlertDialogFooter className="flex-col gap-2 border-t border-border bg-muted/40 px-6 py-4 sm:flex-row sm:justify-end">
           <AlertDialogCancel
             type="button"
             onClick={onNotNow}
-            className={cn(
-              "mt-0 gap-2 border-border bg-transparent text-muted-foreground hover:bg-card hover:text-white"
-            )}
+            className="mt-0 gap-2 border-border bg-card text-foreground hover:bg-muted"
           >
             <BellOff className="h-4 w-4" aria-hidden />
             Not now
@@ -162,10 +155,7 @@ export function PushNotificationPrompt() {
             type="button"
             disabled={busy}
             onClick={() => void onEnable()}
-            className={cn(
-              "border-0 bg-destructive font-semibold text-white shadow-md",
-              "hover:bg-destructive focus-visible:ring-destructive disabled:opacity-60"
-            )}
+            className="border-0 bg-primary font-semibold text-primary-foreground shadow-sm hover:bg-primary/90 focus-visible:ring-primary disabled:opacity-60"
           >
             {busy ? "Enabling…" : "Enable notifications"}
           </AlertDialogAction>

@@ -287,13 +287,11 @@ const StudentHistory = () => {
                             <Badge
                               variant="outline"
                               className={`capitalize ${
-                                session.status === "completed"
-                                  ? "border-success/40 bg-success/10 text-success"
+                                session.status === "completed" || session.status === "active" || session.status === "confirmed"
+                                  ? "pill-success"
                                   : session.status === "cancelled" || session.status === "inactive"
-                                  ? "border-destructive/40 bg-destructive/10 text-destructive"
-                                  : session.status === "active"
-                                  ? "border-success/40 bg-success/10 text-success"
-                                  : "border-warning/40 bg-warning/10 text-warning"
+                                  ? "pill-danger"
+                                  : "pill-info"
                               }`}
                             >
                               {session.status}

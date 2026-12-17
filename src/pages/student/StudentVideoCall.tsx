@@ -522,7 +522,7 @@ const StudentVideoCall = () => {
   const connectionPillClassName = cn(
     "rounded-full border px-3 py-1.5 text-[11px] font-medium backdrop-blur-md",
     isConnected
-      ? "border-success/30 bg-success/15 text-success"
+      ? "pill-success"
       : notice || isConnecting || isStartingMode
       ? "border-warning/20 bg-warning/12 text-warning"
       : "border-white/10 bg-white/10 text-white/80"
@@ -1343,8 +1343,8 @@ const StudentVideoCall = () => {
                                 className={cn(
                                   "inline-flex h-8 w-fit items-center gap-1.5 rounded-full px-3 text-xs font-medium backdrop-blur-md shadow-md transition-all",
                                   isCheckedIn
-                                    ? "border border-success/40 bg-success/20 hover:bg-success/30 text-success"
-                                    : "border border-warning/40 bg-warning/20 hover:bg-warning/30 text-warning"
+                                    ? "pill-success hover:bg-success/25"
+                                    : "pill-warning hover:bg-warning/25"
                                 )}
                               >
                                 {isCheckedIn ? (

@@ -35,11 +35,11 @@ const COUNSELOR_PHONE = resolveCounselorPhone() ?? "tel:+263774068265";
 const navItems = studentNavItems;
 
 const moodOptions = [
-  { value: "great", label: "Great", display: "Great" },
-  { value: "okay", label: "Okay", display: "Okay" },
-  { value: "low", label: "Low", display: "Low" },
-  { value: "stressed", label: "Stressed", display: "Stressed" },
-  { value: "tired", label: "Tired", display: "Tired" },
+  { value: "great", label: "Great", display: "\u{1F60A} Great" },
+  { value: "okay", label: "Okay", display: "\u{1F610} Okay" },
+  { value: "low", label: "Low", display: "\u{1F614} Low" },
+  { value: "stressed", label: "Stressed", display: "\u{1F62B} Stressed" },
+  { value: "tired", label: "Tired", display: "\u{1F634} Tired" },
 ] as const;
 
 type StudentMood = (typeof moodOptions)[number]["value"];

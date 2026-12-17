@@ -386,7 +386,7 @@ export function WalkInConsultationModal({
                   className={cn(
                     "p-2.5 rounded-xl border text-left flex flex-col gap-1 transition-all",
                     consultationMode === "physical_emergency"
-                      ? "border-destructive bg-destructive/15 text-destructive font-semibold shadow-sm"
+                      ? "border-destructive-outline bg-destructive-surface text-destructive-on-surface font-semibold shadow-sm"
                       : "border-border/40 bg-secondary/10 hover:bg-secondary/20 text-muted-foreground"
                   )}
                 >

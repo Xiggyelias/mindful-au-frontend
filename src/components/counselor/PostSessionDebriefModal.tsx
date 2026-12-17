@@ -183,7 +183,7 @@ export function PostSessionDebriefModal({
                   onClick={() => setDrainLevel("energized")}
                   className={`flex flex-col items-center gap-1.5 p-3 rounded-2xl border text-xs font-medium transition-all ${
                     drainLevel === "energized"
-                      ? "border-success-outline bg-success/10 text-success dark:text-success font-semibold shadow-sm"
+                      ? "pill-success font-semibold shadow-sm"
                       : "border-border/60 hover:bg-secondary/40 text-muted-foreground"
                   }`}
                 >
@@ -207,7 +207,7 @@ export function PostSessionDebriefModal({
                   onClick={() => setDrainLevel("depleted")}
                   className={`flex flex-col items-center gap-1.5 p-3 rounded-2xl border text-xs font-medium transition-all ${
                     drainLevel === "depleted"
-                      ? "border-warning-outline bg-warning/10 text-warning dark:text-warning font-semibold shadow-sm"
+                      ? "pill-warning font-semibold shadow-sm"
                       : "border-border/60 hover:bg-secondary/40 text-muted-foreground"
                   }`}
                 >
@@ -312,7 +312,7 @@ export function PostSessionDebriefModal({
 
         {step === "complete" && (
           <div className="p-8 flex flex-col items-center justify-center text-center space-y-5">
-            <div className="h-14 w-14 rounded-2xl bg-success/15 text-success dark:text-success flex items-center justify-center animate-in zoom-in-75 duration-300">
+            <div className="h-14 w-14 rounded-2xl bg-success-surface text-success-on-surface border border-success-outline flex items-center justify-center animate-in zoom-in-75 duration-300">
               <CheckCircle2 className="h-8 w-8" />
             </div>
             <div>

@@ -421,8 +421,8 @@ const AdminCounselors = () => {
                             variant="secondary"
                             className={
                               status === "approved"
-                                ? "capitalize border-success/40 bg-success/15 text-success"
-                                : "capitalize border-warning/40 bg-warning/15 text-warning"
+                                ? "capitalize pill-success"
+                                : "capitalize pill-warning"
                             }
                           >
                             {status}
@@ -431,8 +431,8 @@ const AdminCounselors = () => {
                             variant="secondary"
                             className={
                               presence === "online"
-                                ? "capitalize border-success/40 bg-success/15 text-success"
-                                : "capitalize border-muted bg-muted/60 text-muted-foreground"
+                                ? "capitalize pill-success"
+                                : "capitalize pill-neutral"
                             }
                           >
                             {presence}

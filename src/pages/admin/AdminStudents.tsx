@@ -598,9 +598,9 @@ const AdminStudents = () => {
   };
 
   const riskBadgeClass = (risk: string) => {
-    if (risk === "high") return "border-destructive/40 bg-destructive/15 text-destructive";
-    if (risk === "medium") return "border-warning/40 bg-warning/15 text-warning";
-    return "border-success/40 bg-success/15 text-success";
+    if (risk === "high") return "pill-danger";
+    if (risk === "medium") return "pill-warning";
+    return "pill-success";
   };
 
   return (
@@ -970,8 +970,8 @@ const AdminStudents = () => {
                                   className={cn(
                                     "text-[11px] font-medium py-0 px-2 rounded-md border",
                                     student.accountStatus === "active"
-                                      ? "border-success/40 bg-success/15 text-success"
-                                      : "border-warning/40 bg-warning/15 text-warning"
+                                      ? "pill-success"
+                                      : "pill-warning"
                                   )}
                                 >
                                   {student.accountStatus}

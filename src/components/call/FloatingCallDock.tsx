@@ -406,7 +406,7 @@ export function FloatingCallDock() {
           className="flex items-center justify-between gap-2 px-3 py-1.5 cursor-pointer bg-white/5 hover:bg-white/10 transition-colors"
         >
           <div className="flex items-center gap-2">
-            <div className="flex h-6 w-6 items-center justify-center rounded-full bg-success/20 text-success text-xs font-semibold">
+            <div className="flex h-6 w-6 items-center justify-center rounded-full bg-success-surface text-success-on-surface border border-success-outline text-xs font-semibold">
               {peerInitial}
             </div>
             <span className="text-[11px] font-medium tabular-nums text-white/90">

@@ -141,11 +141,11 @@ export const CounselorPreSessionCard = ({
 
   const getMoodBadge = (moodStr: string) => {
     switch (moodStr) {
-      case "great": return { label: "Great", variant: "default", cls: "bg-success/15 text-success border-success/30" };
-      case "calm": return { label: "Calm", variant: "default", cls: "bg-info/15 text-info border-info/30" };
-      case "okay": return { label: "Okay", variant: "outline", cls: "bg-muted/15 text-muted-foreground" };
-      case "down": return { label: "Down", variant: "default", cls: "bg-warning/15 text-warning border-warning/30" };
-      case "anxious": return { label: "Anxious", variant: "default", cls: "bg-warning/15 text-warning border-warning/30" };
+      case "great": return { label: "Great", variant: "default", cls: "pill-success" };
+      case "calm": return { label: "Calm", variant: "default", cls: "pill-info" };
+      case "okay": return { label: "Okay", variant: "outline", cls: "pill-neutral" };
+      case "down": return { label: "Down", variant: "default", cls: "pill-warning" };
+      case "anxious": return { label: "Anxious", variant: "default", cls: "pill-warning" };
       case "crisis": return { label: "Crisis", variant: "destructive", cls: "bg-destructive text-destructive-foreground" };
       default: return { label: moodStr, variant: "outline", cls: "" };
     }

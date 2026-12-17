@@ -445,8 +445,8 @@ const CounselorDashboard = () => {
                   className={cn(
                     "flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl shadow-inner",
                     clockedOutToday
-                      ? "bg-success/15 text-success"
-                      : "bg-primary/20 text-primary"
+                      ? "bg-success-surface text-success-on-surface border border-success-outline"
+                      : "bg-primary/15 text-primary border border-primary/25"
                   )}
                 >
                   {clockedOutToday ? <CheckCircle2 className="h-6 w-6" /> : <Clock className="h-6 w-6" />}
@@ -461,8 +461,8 @@ const CounselorDashboard = () => {
                       className={cn(
                         "text-[10px] font-bold uppercase tracking-wider",
                         clockedOutToday
-                          ? "border-success/30 bg-success/10 text-success"
-                          : "border-primary/30 bg-primary/10 text-primary"
+                          ? "pill-success"
+                          : "pill-brand"
                       )}
                     >
                       {clockedOutToday ? "Off Duty" : "On Duty"}
@@ -570,9 +570,11 @@ const CounselorDashboard = () => {
                         </div>
                         <span
                           className={`px-3 py-1 rounded-full text-xs font-medium ${
-                            apt.status === "completed"
-                              ? "bg-success/20 text-success"
-                              : "bg-warning/20 text-warning"
+                            apt.status === "completed" || apt.status === "confirmed"
+                              ? "pill-success"
+                              : apt.status === "cancelled"
+                              ? "pill-danger"
+                              : "pill-info"
                           }`}
                         >
                           {apt.status}
@@ -680,10 +682,10 @@ const CounselorDashboard = () => {
                   const byRisk = diagnosticsSummary?.by_risk_level || {};
 
                   return [
-                    { label: "Low", count: Number(byRisk.low || 0), color: "bg-success/20 text-success" },
-                    { label: "Medium", count: Number(byRisk.medium || 0), color: "bg-warning/20 text-warning" },
-                    { label: "High", count: Number(byRisk.high || 0), color: "bg-warning/20 text-warning" },
-                    { label: "Critical", count: Number(byRisk.critical || 0), color: "bg-destructive/20 text-destructive" },
+                    { label: "Low", count: Number(byRisk.low || 0), color: "pill-success" },
+                    { label: "Medium", count: Number(byRisk.medium || 0), color: "pill-warning" },
+                    { label: "High", count: Number(byRisk.high || 0), color: "pill-warning" },
+                    { label: "Critical", count: Number(byRisk.critical || 0), color: "pill-danger" },
                   ].map((item) => (
                     <Button
                       key={item.label}

@@ -539,7 +539,7 @@ export const ChatInput: React.FC<ChatInputProps> = React.memo(
                 {/* Lock gesture hint — appears above mic while swiping up */}
                 {isRecordingHold && (
                   <div className="pointer-events-none absolute -top-16 left-1/2 -translate-x-1/2 flex flex-col items-center gap-1 animate-in fade-in zoom-in-95 duration-200">
-                    <div className="flex items-center gap-1 rounded-full bg-card/80 px-2.5 py-1 text-[10px] font-semibold text-white shadow-lg backdrop-blur-sm">
+                    <div className="flex items-center gap-1 rounded-full border border-border bg-card/95 px-2.5 py-1 text-[10px] font-semibold text-foreground shadow-lg backdrop-blur-sm">
                       <Lock className="h-2.5 w-2.5" />
                       <span>Lock</span>
                     </div>

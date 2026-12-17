@@ -1358,9 +1358,9 @@ const CounselorVideo = () => {
                             className={cn(
                               "rounded-full px-3 py-1",
                               isConnected
-                                ? "border-success/30 bg-success/10 text-success"
+                                ? "pill-success"
                                 : isConnecting || isStartingActiveSession
-                                ? "border-warning/30 bg-warning/10 text-warning"
+                                ? "pill-warning"
                                 : "border-border/70 bg-background/70 text-muted-foreground"
                             )}
                           >
@@ -1471,7 +1471,7 @@ const CounselorVideo = () => {
                                 style={{ transform: "scaleX(-1)" }}
                               />
                             ) : (
-                              <div className="flex h-full flex-col items-center justify-center gap-2 bg-background/80 px-3 text-center text-white/75">
+                              <div className="flex h-full flex-col items-center justify-center gap-2 bg-slate-900/90 px-3 text-center text-white/85">
                                 {isVideoOff ? (
                                   <VideoOff className="h-6 w-6" />
                                 ) : isAudioOnly ? (

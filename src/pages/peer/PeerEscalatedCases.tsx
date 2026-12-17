@@ -23,10 +23,10 @@ type EscalationRow = {
 };
 
 const severityClass: Record<string, string> = {
-  low: "bg-success/15 text-success",
-  medium: "bg-warning/15 text-warning",
-  high: "bg-warning/15 text-warning",
-  critical: "bg-destructive/15 text-destructive",
+  low: "pill-success",
+  medium: "pill-warning",
+  high: "pill-warning",
+  critical: "pill-danger",
 };
 
 const PeerEscalatedCases = () => {
