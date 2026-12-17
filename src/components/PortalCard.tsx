@@ -1,5 +1,5 @@
 import { cn } from "@/lib/utils";
-import { LucideIcon } from "lucide-react";
+import { ArrowRight, LucideIcon } from "lucide-react";
 
 interface PortalCardProps {
   title: string;
@@ -10,11 +10,24 @@ interface PortalCardProps {
   delay?: number;
 }
 
+/** Motes that scatter off the card's edge on hover. Fixed offsets, so the effect is
+ *  identical on every render and on every machine — a random scatter per mount made the
+ *  four cards look like four different components. */
+const EMBERS = [
+  { top: "14%", dx: "22px", dy: "-18px", delay: "0ms", size: "3px" },
+  { top: "26%", dx: "30px", dy: "-6px", delay: "60ms", size: "2px" },
+  { top: "38%", dx: "26px", dy: "10px", delay: "120ms", size: "3.5px" },
+  { top: "52%", dx: "34px", dy: "-12px", delay: "40ms", size: "2px" },
+  { top: "64%", dx: "24px", dy: "16px", delay: "160ms", size: "2.5px" },
+  { top: "78%", dx: "30px", dy: "4px", delay: "100ms", size: "3px" },
+  { top: "88%", dx: "20px", dy: "-10px", delay: "200ms", size: "2px" },
+];
+
 export const PortalCard = ({
   title,
   description,
   icon: Icon,
-  // Kept in the props so existing callers compile unchanged; the portals now share one
+  // Kept in the props so existing callers compile unchanged; the portals share one
   // treatment, so nothing reads it. See the note below.
   color: _color,
   onClick,
@@ -22,52 +35,88 @@ export const PortalCard = ({
 }: PortalCardProps) => {
   /**
    * The four portals are peers: one door each, chosen by who you are, and any given person
-   * only ever uses one of them. Tinting each a different hue (red / blue / blue / purple)
-   * therefore carried no information — it made the set look like four unrelated products
-   * and spent the brand colour on whichever card happened to come first.
+   * only ever uses one of them. Tinting each a different hue carried no information — it
+   * made the set look like four unrelated products and spent the brand colour on whichever
+   * card happened to come first. They share one treatment, and the AU red appears on hover
+   * and focus, where it does mean "this is the one you are about to open".
    *
-   * They now share one neutral treatment, and the AU red appears on hover and focus, where
-   * it does mean something: "this is the one you are about to open". `color` stays in the
-   * props so callers need not all change, but it no longer drives the palette.
+   * The layout is vertical because the old one was not: icon, text and arrow sat in a
+   * single row, so at four-across each card gave its text barely half its width. Every
+   * title wrapped to three lines, every description was clipped mid-word ("Students and
+   * sta..."), and the arrow collided with the heading. Stacking them gives the copy the
+   * full card width, and the arrow its own row at the foot where nothing can run into it.
    */
 
   return (
+    // The entrance animation and the hover lift are on two different elements on purpose.
+    // slide-up runs with fill-mode: forwards, so its final transform keeps winning over any
+    // transform the button sets on hover — the card would change colour but never actually
+    // rise. The wrapper owns the entrance, the button owns the hover.
+    <div
+      className="h-full opacity-0 animate-slide-up"
+      style={{ animationDelay: `${delay}ms` }}
+    >
     <button
       onClick={onClick}
       className={cn(
-        "group portal-card w-full text-left opacity-0 animate-slide-up border",
-        "border-border/70 bg-card/40",
-        "hover:border-primary/45 hover:bg-primary/[0.04]",
-        "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/50"
+        "group/card relative h-full w-full overflow-hidden rounded-2xl border text-left",
+        "border-border/70 bg-card/50 p-5 backdrop-blur-sm",
+        "transition-[transform,border-color,background-color,box-shadow] duration-300 ease-out",
+        "hover:-translate-y-1.5 hover:border-primary/50 hover:bg-primary/[0.04] hover:shadow-lg",
+        "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/60 focus-visible:ring-offset-2 focus-visible:ring-offset-background"
       )}
-      style={{ animationDelay: `${delay}ms` }}
     >
-      <div className="flex items-start gap-4">
-        <div className="p-3 rounded-xl bg-muted text-muted-foreground transition-colors group-hover:bg-primary/10 group-hover:text-primary">
-          <Icon className="h-6 w-6" />
-        </div>
-        <div className="flex-1 min-w-0">
-          <h3 className="font-display font-semibold text-lg text-foreground mb-1">
-            {title}
-          </h3>
-          <p className="text-sm text-muted-foreground line-clamp-2">
-            {description}
-          </p>
-        </div>
-        <svg
-          className="h-5 w-5 text-muted-foreground mt-1 transition-transform group-hover:translate-x-1"
-          fill="none"
-          viewBox="0 0 24 24"
-          stroke="currentColor"
-        >
-          <path
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            strokeWidth={2}
-            d="M9 5l7 7-7 7"
+      {/* A brand wash that rises from the foot of the card on hover. Kept under 6% so it
+          reads as warmth rather than as a second background colour. */}
+      <span
+        aria-hidden
+        className="pointer-events-none absolute inset-x-0 bottom-0 h-24 translate-y-4 bg-gradient-to-t from-primary/[0.07] to-transparent opacity-0 transition-all duration-500 group-hover/card:translate-y-0 group-hover/card:opacity-100"
+      />
+
+      {/* Disintegration: the trailing edge sheds a few motes as the card lifts. */}
+      <span aria-hidden className="portal-embers pointer-events-none absolute inset-y-0 right-0 w-10">
+        {EMBERS.map((e, i) => (
+          <span
+            key={i}
+            className="portal-ember"
+            style={
+              {
+                top: e.top,
+                width: e.size,
+                height: e.size,
+                animationDelay: e.delay,
+                "--ember-dx": e.dx,
+                "--ember-dy": e.dy,
+              } as React.CSSProperties
+            }
           />
-        </svg>
+        ))}
+      </span>
+
+      <div className="relative flex h-full flex-col">
+        <span className="mb-4 inline-flex h-12 w-12 items-center justify-center rounded-xl bg-muted text-muted-foreground transition-colors duration-300 group-hover/card:bg-primary/12 group-hover/card:text-primary">
+          <Icon className="h-6 w-6" />
+        </span>
+
+        <h3 className="font-display text-base font-semibold leading-snug text-foreground">
+          {title}
+        </h3>
+
+        {/* No line-clamp. These sentences are short enough to show in full, and a portal
+            whose description stops at "System admini..." tells a first-time visitor
+            nothing about whether it is the door they want. */}
+        <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground">
+          {description}
+        </p>
+
+        {/* mt-auto pins this to the foot, so the four cards' action rows line up even
+            though their descriptions differ in length. */}
+        <span className="mt-auto flex items-center gap-1.5 pt-4 text-xs font-semibold uppercase tracking-wider text-muted-foreground transition-colors duration-300 group-hover/card:text-primary">
+          Enter
+          <ArrowRight className="h-3.5 w-3.5 transition-transform duration-300 group-hover/card:translate-x-1" />
+        </span>
       </div>
     </button>
+    </div>
   );
 };

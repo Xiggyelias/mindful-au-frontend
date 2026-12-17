@@ -256,14 +256,22 @@
     animation: fade-in 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards;
   }
 
-  .portal-card {
-    @apply glass-card cursor-pointer transform;
-    transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+  /* Portal card disintegration.
+     The trailing edge sheds a few motes as the card lifts, so the hover reads as the card
+     coming forward out of the page rather than as a rectangle changing colour. The motes
+     are decorative only: they are aria-hidden, they never carry information, and the
+     reduced-motion block at the end of this file removes them outright. */
+  .portal-ember {
+    position: absolute;
+    right: 10px;
+    border-radius: 9999px;
+    background: hsl(var(--primary));
+    opacity: 0;
+    transform: translate3d(0, 0, 0) scale(0.4);
   }
 
-  .portal-card:hover {
-    @apply -translate-y-2;
-    box-shadow: var(--shadow-glow);
+  .group\/card:hover .portal-ember {
+    animation: ember-drift 1.15s cubic-bezier(0.22, 0.61, 0.36, 1) infinite;
   }
 
   .input-glass {
@@ -442,6 +450,12 @@ html {
   }
 }
 
+@keyframes ember-drift {
+  0%   { opacity: 0;    transform: translate3d(0, 0, 0) scale(0.35); }
+  22%  { opacity: 0.85; }
+  100% { opacity: 0;    transform: translate3d(var(--ember-dx, 24px), var(--ember-dy, -12px), 0) scale(0); }
+}
+
 @keyframes slide-up {
   from {
     opacity: 0;
@@ -477,13 +491,12 @@ html {
 }
 
 .low-bandwidth .glass,
-.low-bandwidth .glass-card,
-.low-bandwidth .portal-card {
+.low-bandwidth .glass-card {
   backdrop-filter: none !important;
 }
 
 .low-bandwidth .glass-card:hover,
-.low-bandwidth .portal-card:hover {
+.low-bandwidth .group\/card:hover {
   transform: none !important;
   box-shadow: var(--shadow-sm) !important;
 }
@@ -527,5 +540,40 @@ html[data-overhead-active="true"] .sticky {
 @media (prefers-reduced-motion: no-preference) {
   body {
     transition: padding-top 180ms ease-out;
+  }
+}
+
+/* Reduced motion.
+   Respect the OS-level preference the same way the app respects its own low-bandwidth
+   switch. Content still appears — the entrance animations end in their final state, so
+   nothing is left stuck at opacity 0 — but nothing drifts, floats, pulses or loops. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+
+  .animate-float,
+  .animate-pulse-glow,
+  .portal-ember {
+    display: none !important;
+  }
+
+  /* Belt and braces. The entrance utilities pair `opacity-0` with an animation that fills
+     forwards, so shortening the animation is what reveals them. If anything ever stops
+     that animation from running, the content would be invisible rather than merely still
+     — so pin it visible here instead of relying on the animation to do it. */
+  .animate-slide-up,
+  .animate-fade-in {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+
+  .group\/card:hover {
+    transform: none !important;
   }
 }
