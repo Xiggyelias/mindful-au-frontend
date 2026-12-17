@@ -73,26 +73,26 @@ const Index = () => {
           onSignIn={() => navigate("/student/login")}
         />
 
-        <main className="flex flex-1 items-center justify-center px-4 py-4 sm:px-6 lg:py-5">
+        <main className="flex flex-1 items-center justify-center px-4 pb-5 pt-6 sm:px-6 sm:pb-6 sm:pt-7">
           <div className="w-full max-w-6xl">
             {/* Hero */}
             <div className="relative text-center">
-              <ParticleField className="absolute left-1/2 top-1/2 h-[260px] w-full max-w-3xl -translate-x-1/2 -translate-y-1/2 opacity-60" />
+              <ParticleField className="absolute left-1/2 top-1/2 h-[260px] w-full max-w-3xl -translate-x-1/2 -translate-y-1/2 opacity-65" />
 
               <div className="relative">
-                <span className="landing-badge-breathe inline-flex items-center gap-2 rounded-full border border-primary/25 bg-primary/[0.06] px-3.5 py-1 text-xs font-medium text-primary opacity-0 animate-fade-in backdrop-blur-md dark:border-[#f28482]/40 dark:bg-[#a62d3c]/25 dark:text-white/95 dark:shadow-[0_0_24px_-6px_rgba(236,92,102,0.6)]">
+                <span className="landing-badge-breathe inline-flex items-center gap-2 rounded-full border border-primary/30 bg-primary/10 px-4 py-1.5 text-xs font-medium text-foreground opacity-0 animate-fade-in backdrop-blur-md dark:border-[#f28482]/40 dark:bg-[#a62d3c]/25 dark:text-white/95 dark:shadow-[0_0_24px_-6px_rgba(236,92,102,0.6)]">
                   <Lock className="h-3 w-3 opacity-85" aria-hidden />
                   Confidential · {INSTITUTION_NAME}
                 </span>
 
-                <h1 className="mt-4 font-display text-3xl font-bold leading-[1.06] tracking-tight text-foreground opacity-0 animate-slide-up dark:text-white sm:text-5xl lg:text-[3.5rem]">
+                <h1 className="mt-4 font-display text-4xl font-bold leading-[1.06] tracking-tight text-foreground opacity-0 animate-slide-up dark:text-white sm:text-5xl lg:text-[3.5rem]">
                   Counseling{" "}
                   <span className="text-gradient-hero landing-hero-sheen">
                     Management System
                   </span>
                 </h1>
 
-                <p className="mx-auto mt-3 max-w-xl text-sm leading-relaxed text-muted-foreground opacity-0 animate-slide-up stagger-1 dark:text-white/75 sm:text-[15px]">
+                <p className="mx-auto mt-3 max-w-xl text-sm leading-relaxed text-muted-foreground opacity-0 animate-slide-up stagger-1 dark:text-white/75 sm:text-base">
                   Your mental health matters. Access confidential support, professional
                   counseling, and wellness resources with secure institutional sign-in.
                 </p>
@@ -139,14 +139,14 @@ const Index = () => {
             </div>
 
             {/* Compact Centered Emergency Helpline Capsule */}
-            <div id="support" className="mx-auto mt-6 max-w-[680px] scroll-mt-24 opacity-0 animate-fade-in stagger-4 sm:mt-7">
-              <div className="flex flex-col gap-3 rounded-2xl border border-border/55 bg-card/85 px-5 py-3 shadow-[0_10px_28px_-20px_rgba(120,24,42,0.18)] backdrop-blur-xl dark:border-white/[0.15] dark:bg-[#241317]/45 dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.12),0_18px_42px_-24px_rgba(0,0,0,0.72)] sm:flex-row sm:items-center sm:justify-between sm:gap-5 sm:px-6">
+            <div id="support" className="mx-auto mt-7 max-w-[680px] scroll-mt-24 opacity-0 animate-fade-in stagger-4 sm:mt-8">
+              <div className="flex flex-col gap-3.5 rounded-2xl border border-border/60 bg-card/75 px-5 py-3.5 backdrop-blur-xl dark:border-white/[0.15] dark:bg-[#241317]/45 dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.12),0_18px_42px_-24px_rgba(0,0,0,0.72)] sm:flex-row sm:items-center sm:justify-between sm:gap-6 sm:px-6">
                 <div className="min-w-0">
                   <p className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.08em] text-primary dark:text-[#f28482]">
                     <Siren className="h-3.5 w-3.5 shrink-0" aria-hidden />
                     In case of emergency
                   </p>
-                  <p className="mt-0.5 font-display text-base font-semibold leading-snug text-foreground dark:text-white sm:text-lg">
+                  <p className="mt-1 font-display text-lg font-semibold leading-snug text-foreground dark:text-white">
                     {crisisHeadline}
                   </p>
                   <p className="mt-0.5 text-xs leading-relaxed text-muted-foreground dark:text-white/65">
@@ -157,9 +157,9 @@ const Index = () => {
                 <a
                   href={crisisTel}
                   aria-label={crisisAriaLabel}
-                  className="inline-flex min-h-[38px] shrink-0 items-center justify-center gap-2 rounded-full bg-gradient-to-r from-[#c93748] via-[#b82d3f] to-[#9b1b30] px-5 text-sm font-semibold text-white shadow-[0_6px_18px_-6px_rgba(155,27,48,0.45)] transition-[transform,filter,box-shadow] duration-200 hover:-translate-y-px hover:brightness-110 dark:from-[#f0746e] dark:via-[#ea565c] dark:to-[#dc3d48] dark:shadow-[0_8px_24px_-8px_rgba(220,61,72,0.55)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/60 focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+                  className="inline-flex min-h-[42px] shrink-0 items-center justify-center gap-2 rounded-full bg-gradient-to-r from-[#f0746e] via-[#ea565c] to-[#dc3d48] px-5 text-sm font-semibold text-white shadow-[0_8px_24px_-8px_rgba(220,61,72,0.55)] transition-[transform,filter,box-shadow] duration-200 hover:-translate-y-px hover:brightness-110 hover:shadow-[0_10px_28px_-6px_rgba(220,61,72,0.65)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#f28482] focus-visible:ring-offset-2 focus-visible:ring-offset-background"
                 >
-                  <Phone className="h-3.5 w-3.5 shrink-0" aria-hidden />
+                  <Phone className="h-4 w-4 shrink-0" aria-hidden />
                   <span>{crisisLinkText}</span>
                 </a>
               </div>
@@ -168,7 +168,7 @@ const Index = () => {
         </main>
 
         {/* Compact Footer */}
-        <footer className="px-4 pb-3 pt-1 text-center">
+        <footer className="px-4 pb-4 pt-2 text-center">
           <nav
             id="resources"
             className="mb-1.5 flex scroll-mt-28 flex-wrap items-center justify-center gap-x-3 gap-y-1 text-xs"

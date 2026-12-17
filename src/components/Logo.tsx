@@ -1,3 +1,4 @@
+import auEmblemWhite from "@/assets/au-emblem-white.png";
 import { cn } from "@/lib/utils";
 import { resolveInstitutionName } from "@/lib/runtimeConfig";
 
@@ -11,15 +12,15 @@ interface LogoMarkProps {
 export const LogoMark = ({ className }: LogoMarkProps) => (
   <span
     className={cn(
-      "relative inline-flex shrink-0 items-center justify-center rounded-xl bg-gradient-primary p-[13%] shadow-[0_6px_18px_-6px_hsl(var(--primary)/0.65)] ring-1 ring-white/15",
+      "relative inline-flex shrink-0 items-center justify-center rounded-xl bg-gradient-primary p-[14%] shadow-[0_6px_18px_-6px_hsl(var(--primary)/0.65)] ring-1 ring-white/15",
       className
     )}
     aria-hidden
   >
     <img
-      src="/assets/icons/au-emblem-white.png"
+      src={auEmblemWhite}
       alt=""
-      className="h-full w-full object-contain"
+      className="block h-auto max-h-full w-full max-w-full object-contain"
       draggable={false}
     />
   </span>
@@ -43,10 +44,10 @@ export const Logo = ({ className, size = "md", variant = "compact" }: LogoProps)
       <div className={cn("flex min-w-0 items-center gap-2.5 sm:gap-3", className)}>
         <LogoMark className={sizes[size]} />
         <span className="flex min-w-0 flex-col leading-none">
-          <span className="truncate font-display text-sm font-bold tracking-tight text-foreground dark:text-white sm:text-[1.05rem]">
+          <span className="truncate font-display text-sm font-bold tracking-tight text-foreground dark:text-white sm:whitespace-nowrap sm:text-[1.05rem]">
             AU COUNSELING
           </span>
-          <span className="mt-1 hidden truncate text-[10px] font-medium uppercase tracking-[0.14em] text-muted-foreground dark:text-white/60 sm:block">
+          <span className="mt-1 hidden truncate text-[10px] font-medium uppercase tracking-[0.14em] text-muted-foreground dark:text-white/60 sm:block sm:whitespace-nowrap">
             {INSTITUTION_NAME}
           </span>
         </span>
