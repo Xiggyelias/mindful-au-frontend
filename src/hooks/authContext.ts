@@ -1,3 +1,8 @@
+import {
+  DEFAULT_LEGAL_CONSENT_STATE,
+  type LegalAgeAttestation,
+  type LegalConsentState,
+} from "@/types/legal";
 import { createContext, useContext } from "react";
 
 /**
@@ -34,10 +39,16 @@ export const DEFAULT_TWO_FACTOR_STATE = {
 
 export type TwoFactorState = typeof DEFAULT_TWO_FACTOR_STATE;
 
+export { DEFAULT_LEGAL_CONSENT_STATE };
+
 export interface User {
   id: number;
   email: string;
   needs_assessment?: boolean;
+  /** Outstanding legal agreements, as reported by /me. */
+  legal?: LegalConsentState;
+  legal_consent_required?: boolean;
+  age_attestation?: LegalAgeAttestation | null;
   profile?: {
     full_name?: string;
     id_number?: string;
@@ -62,6 +73,8 @@ export interface AuthContextType {
   user: User | null;
   role: AppRole | null;
   twoFactor: TwoFactorState;
+  /** Outstanding legal agreements for the signed-in user. */
+  legalConsent: LegalConsentState;
   isLoading: boolean;
   signInWithGoogle: (portal?: LoginPortal) => Promise<{ error: Error | null }>;
   signInWithEmail: (email: string, password: string) => Promise<AuthResult>;
@@ -70,7 +83,14 @@ export interface AuthContextType {
     password: string,
     fullName: string,
     idNumber: string,
-    role: AppRole
+    role: AppRole,
+    /** Accepted document versions and age attestation, collected on the form. */
+    legal?: {
+      accepted_documents: Array<{ type: string; version: string }>;
+      age_attestation?: LegalAgeAttestation;
+      guardian_name?: string;
+      guardian_email?: string;
+    }
   ) => Promise<AuthResult>;
   completeOAuthLogin: (token: string) => Promise<AuthResult>;
   completeOAuthLoginWithTicket: (ticket: string) => Promise<AuthResult>;
@@ -85,6 +105,8 @@ export interface AuthContextType {
     verified: boolean;
   }>;
   verifyTwoFactor: (code: string) => Promise<{ error: Error | null }>;
+  /** Re-reads consent state from the server (e.g. after the gate is cleared). */
+  refreshLegalConsent: () => Promise<LegalConsentState>;
   signOut: () => Promise<void>;
 }
 

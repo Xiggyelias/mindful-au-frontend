@@ -2,6 +2,7 @@ import { useState, useEffect, ReactNode, useRef } from "react";
 import { api, AUTH_EXPIRED_EVENT, getApiErrorMessage } from "@/lib/api";
 import {
   AuthContext,
+  DEFAULT_LEGAL_CONSENT_STATE,
   DEFAULT_TWO_FACTOR_STATE,
   useAuth,
   type AppRole,
@@ -11,6 +12,8 @@ import {
   type TwoFactorState,
   type User,
 } from "@/hooks/authContext";
+import { DEFAULT_LEGAL_CONSENT_STATE as LEGAL_DEFAULTS, type LegalConsentState } from "@/types/legal";
+import type { LegalConsentValue as LegalConsentPayload } from "@/components/legal/LegalConsentFields";
 
 const PRESENCE_PING_INTERVAL_MS = 20 * 1000;
 const PRESENCE_MIN_GAP_MS = 10 * 1000;
@@ -50,6 +53,30 @@ const resolveRole = (user: User | null) => {
 
 const toBool = (value: unknown): boolean => value === true || value === 1 || value === "1";
 
+/**
+ * Read the consent block out of a /me payload.
+ *
+ * Falls back to "nothing required" rather than "blocked" when the field is absent, so an
+ * older backend (or one whose legal tables are not migrated yet) can never lock everyone out.
+ */
+const parseLegalConsentState = (payload: any): LegalConsentState => {
+  const legal = payload?.legal;
+  if (!legal || typeof legal !== "object") {
+    return { ...LEGAL_DEFAULTS };
+  }
+
+  return {
+    enforced: legal.enforced === true,
+    required: legal.required === true,
+    pending_documents: Array.isArray(legal.pending_documents) ? legal.pending_documents : [],
+    accepted_versions:
+      legal.accepted_versions && typeof legal.accepted_versions === "object"
+        ? legal.accepted_versions
+        : {},
+    age_attestation_required: legal.age_attestation_required === true,
+  };
+};
+
 const parseTwoFactorState = (payload: any): TwoFactorState => {
   if (!payload || typeof payload !== "object") {
     return { ...DEFAULT_TWO_FACTOR_STATE };
@@ -74,6 +101,9 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   const [user, setUser] = useState<User | null>(null);
   const [role, setRole] = useState<AppRole | null>(null);
   const [twoFactor, setTwoFactor] = useState<TwoFactorState>({ ...DEFAULT_TWO_FACTOR_STATE });
+  const [legalConsent, setLegalConsent] = useState<LegalConsentState>({
+    ...DEFAULT_LEGAL_CONSENT_STATE,
+  });
   const [isLoading, setIsLoading] = useState(true);
   const presenceInFlightRef = useRef(false);
   const lastPresencePingAtRef = useRef(0);
@@ -83,6 +113,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
       setUser(null);
       setRole(null);
       setTwoFactor({ ...DEFAULT_TWO_FACTOR_STATE });
+      setLegalConsent({ ...DEFAULT_LEGAL_CONSENT_STATE });
       return;
     }
 
@@ -92,6 +123,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
       const userRole = resolveRole(userData);
       setRole(userRole);
       setTwoFactor(parseTwoFactorState(userData));
+      setLegalConsent(parseLegalConsentState(userData));
     } catch (error) {
       const status = Number((error as { response?: { status?: unknown } })?.response?.status);
       // Only sign the user out on genuine auth errors (401/403). Transient network or
@@ -100,8 +132,36 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
         setUser(null);
         setRole(null);
         setTwoFactor({ ...DEFAULT_TWO_FACTOR_STATE });
+        setLegalConsent({ ...DEFAULT_LEGAL_CONSENT_STATE });
         api.clearToken();
       }
+    }
+  };
+
+  /**
+   * Pull consent state straight from the dedicated endpoint.
+   *
+   * Used right after the gate is submitted: it is cheaper than a full /me and it is the same
+   * source the server middleware enforces against, so the client can never think it is clear
+   * while the API still refuses writes.
+   */
+  const refreshLegalConsent = async (): Promise<LegalConsentState> => {
+    if (!api.hasToken()) {
+      const cleared = { ...DEFAULT_LEGAL_CONSENT_STATE };
+      setLegalConsent(cleared);
+      return cleared;
+    }
+
+    try {
+      const state = await api.getLegalConsentStatus();
+      const parsed = parseLegalConsentState({ legal: state });
+      setLegalConsent(parsed);
+      setUser((prev) => (prev ? { ...prev, legal: parsed, legal_consent_required: parsed.required } : prev));
+      return parsed;
+    } catch {
+      // Leave the current state alone on a transient failure: optimistically clearing the
+      // gate here would let the UI through while the API still blocks every write.
+      return legalConsent;
     }
   };
 
@@ -151,6 +211,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
       setUser(null);
       setRole(null);
       setTwoFactor({ ...DEFAULT_TWO_FACTOR_STATE });
+      setLegalConsent({ ...DEFAULT_LEGAL_CONSENT_STATE });
     };
 
     window.addEventListener(AUTH_EXPIRED_EVENT, onAuthExpired);
@@ -283,6 +344,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
       setRole(userRole);
       const twoFactorState = parseTwoFactorState(userData);
       setTwoFactor(twoFactorState);
+      setLegalConsent(parseLegalConsentState(userData));
 
       if (!userRole) {
         api.clearToken();
@@ -351,6 +413,9 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
       setRole(userRole);
       const twoFactorState = parseTwoFactorState(data);
       setTwoFactor(twoFactorState);
+      // The login response carries no consent block, so ask for it directly rather than
+      // leaving the gate down until the next /me poll.
+      void refreshLegalConsent();
 
       return {
         error: null,
@@ -389,7 +454,8 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     password: string,
     fullName: string,
     idNumber: string,
-    role: AppRole
+    role: AppRole,
+    legal?: LegalConsentPayload
   ): Promise<AuthResult> => {
     try {
       const data = await api.register({
@@ -398,6 +464,9 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
         full_name: fullName,
         id_number: idNumber,
         role,
+        // The server refuses the registration outright unless every required agreement for
+        // this role is present at its current version.
+        ...(legal ?? {}),
       });
 
       if (data.access_token) {
@@ -413,6 +482,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
       const userRole = resolveRole(userData);
       setRole(userRole);
       setTwoFactor(parseTwoFactorState(data));
+      setLegalConsent(parseLegalConsentState(userData ?? data));
 
       return { error: null, user: userData, role: userRole };
     } catch (error: any) {
@@ -476,6 +546,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     setUser(null);
     setRole(null);
     setTwoFactor({ ...DEFAULT_TWO_FACTOR_STATE });
+    setLegalConsent({ ...DEFAULT_LEGAL_CONSENT_STATE });
     api.clearToken();
 
     void logoutRequest;
@@ -501,6 +572,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
       user,
       role,
       twoFactor,
+      legalConsent,
       isLoading,
       signInWithGoogle,
       signInWithEmail,
@@ -512,6 +584,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
       refreshTwoFactorStatus,
       setupTwoFactor,
       verifyTwoFactor,
+      refreshLegalConsent,
       signOut,
     }}>
       {children}

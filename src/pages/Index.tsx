@@ -1,4 +1,4 @@
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { GraduationCap, Stethoscope, Shield, Users } from "lucide-react";
 import { Logo } from "@/components/Logo";
 import { PortalCard } from "@/components/PortalCard";
@@ -129,8 +129,35 @@ const Index = () => {
 
         {/* Footer */}
         <footer className="p-6 text-center">
+          {/* Legal documents are reachable from the landing page, before sign-up — a consent
+              screen is not the only place the terms should appear. */}
+          <nav
+            className="mb-3 flex flex-wrap items-center justify-center gap-x-3 gap-y-1.5 text-xs"
+            aria-label="Legal"
+          >
+            {[
+              { to: "/legal/terms", label: "Terms of Use" },
+              { to: "/legal/privacy", label: "Privacy Notice" },
+              { to: "/legal/consent", label: "Informed Consent" },
+              { to: "/legal/ai", label: "AI & Automated Processing" },
+            ].map((item, index) => (
+              <span key={item.to} className="flex items-center gap-3">
+                {index > 0 && <span aria-hidden className="text-muted-foreground/40">·</span>}
+                <Link
+                  to={item.to}
+                  className="text-muted-foreground underline-offset-4 transition-colors hover:text-foreground hover:underline"
+                >
+                  {item.label}
+                </Link>
+              </span>
+            ))}
+          </nav>
           <p className="text-sm text-muted-foreground">
             © {new Date().getFullYear()} {INSTITUTION_NAME}. All rights reserved.
+          </p>
+          <p className="mx-auto mt-2 max-w-xl text-xs text-muted-foreground/80">
+            Mindful AU is not an emergency service and is not monitored around the clock. In an
+            emergency, contact emergency services or go to the nearest hospital.
           </p>
         </footer>
       </div>

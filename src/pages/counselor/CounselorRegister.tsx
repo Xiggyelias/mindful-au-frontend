@@ -9,6 +9,10 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Label } from "@/components/ui/label";
 import { toast } from "sonner";
 import { useAuth } from "@/hooks/useAuth";
+import {
+  LegalConsentFields,
+  type LegalConsentValue,
+} from "@/components/legal/LegalConsentFields";
 
 const CounselorRegister = () => {
   const navigate = useNavigate();
@@ -16,6 +20,10 @@ const CounselorRegister = () => {
   const { signUp, isLoading: authLoading } = useAuth();
   const [showPassword, setShowPassword] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
+  const [legalConsent, setLegalConsent] = useState<LegalConsentValue>({
+    accepted_documents: [],
+  });
+  const [legalComplete, setLegalComplete] = useState(false);
   const initialRole =
     searchParams.get("role") === "peer_counselor" ? "peer_counselor" : "counselor";
   const [role, setRole] = useState<"counselor" | "peer_counselor">(initialRole);
@@ -53,6 +61,11 @@ const CounselorRegister = () => {
       return;
     }
 
+    if (!legalComplete) {
+      toast.error("Please read and accept the agreements, and confirm your age, to continue");
+      return;
+    }
+
     setIsLoading(true);
 
     const { error } = await signUp(
@@ -60,7 +73,8 @@ const CounselorRegister = () => {
       formData.password,
       formData.fullName.trim(),
       formData.idNumber.trim(),
-      role
+      role,
+      legalConsent
     );
 
     if (error) {
@@ -213,12 +227,20 @@ const CounselorRegister = () => {
                   />
                 </div>
 
+                <LegalConsentFields
+                  role={role}
+                  onChange={(value, complete) => {
+                    setLegalConsent(value);
+                    setLegalComplete(complete);
+                  }}
+                />
+
                 <Button
                   type="submit"
                   variant="hero"
                   size="lg"
                   className="w-full"
-                  disabled={isLoading || authLoading}
+                  disabled={isLoading || authLoading || !legalComplete}
                 >
                   {isLoading ? (
                     <div className="flex items-center gap-2">

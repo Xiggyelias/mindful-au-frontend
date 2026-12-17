@@ -51,6 +51,7 @@ const preloadCriticalPages = () => {
 const Index = lazyWithRetry(() => import("./pages/Index"));
 const OAuthCallback = lazyWithRetry(() => import("./pages/auth/OAuthCallback"));
 const NotFound = lazyWithRetry(() => import("./pages/NotFound"));
+const LegalDocumentPage = lazyWithRetry(() => import("./pages/legal/LegalDocumentPage"));
 
 const StudentLogin = lazyWithRetry(() => import("./pages/student/StudentLogin"));
 const StudentDashboard = lazyWithRetry(() => import("./pages/student/StudentDashboard"));
@@ -175,6 +176,11 @@ const App = () => {
                 <Routes>
                 <Route path="/" element={<Index />} />
                 <Route path="/oauth/callback" element={<OAuthCallback />} />
+
+                {/* Legal documents are public and unauthenticated: they must be readable
+                    before anyone creates an account, and reachable from the consent gate. */}
+                <Route path="/legal" element={<Navigate to="/legal/terms" replace />} />
+                <Route path="/legal/:slug" element={<LegalDocumentPage />} />
 
                 <Route path="/student/login" element={<StudentLogin />} />
                 <Route

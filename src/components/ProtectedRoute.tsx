@@ -2,6 +2,7 @@ import { ReactNode, useEffect, useState } from "react";
 import { Navigate, useLocation } from "react-router-dom";
 import { useAuth } from "@/hooks/useAuth";
 import { ErrorBoundary } from "@/components/shared/ErrorBoundary";
+import { LegalConsentGate } from "@/components/legal/LegalConsentGate";
 
 type AppRole = "admin" | "counselor" | "peer_counselor" | "student";
 
@@ -16,7 +17,7 @@ export const ProtectedRoute = ({
   allowedRoles, 
   redirectTo = "/" 
 }: ProtectedRouteProps) => {
-  const { user, role, twoFactor, isLoading } = useAuth();
+  const { user, role, twoFactor, legalConsent, isLoading } = useAuth();
   const location = useLocation();
   
   // Track if this is the initial auth check - only show spinner on first load
@@ -69,6 +70,22 @@ export const ProtectedRoute = ({
   if (isCounselingRole && twoFactor.required && !isTwoFactorPage) {
     const twoFactorPath = role === "peer_counselor" ? "/peer/2fa" : "/counselor/2fa";
     return <Navigate to={twoFactorPath} replace />;
+  }
+
+  // Outstanding legal agreements block every protected page, for new accounts and for people
+  // who were already using the platform before a document existed or changed. Rendered in
+  // place rather than redirected to, so the user cannot simply navigate around it, and so the
+  // route they were heading for is still waiting once they agree. The API enforces the same
+  // rule server-side — this is not the only line of defence.
+  //
+  // It is deliberately sequenced AFTER two-factor: a counsellor should finish proving who
+  // they are before being asked to sign anything.
+  if (legalConsent.required && !(isCounselingRole && twoFactor.required)) {
+    return (
+      <ErrorBoundary inline>
+        <LegalConsentGate />
+      </ErrorBoundary>
+    );
   }
 
   return <ErrorBoundary inline>{children}</ErrorBoundary>;

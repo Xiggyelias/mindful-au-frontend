@@ -1,5 +1,11 @@
 import axios, { AxiosInstance, AxiosResponse } from 'axios';
 import { resolveApiBaseUrl } from '@/lib/runtimeConfig';
+import type {
+  LegalAcceptanceRecord,
+  LegalAgeAttestation,
+  LegalConsentState,
+  LegalDocument,
+} from '@/types/legal';
 
 const API_BASE_URL = resolveApiBaseUrl();
 const HAS_EXPLICIT_API_BASE_URL = String(import.meta.env.VITE_API_URL ?? '').trim() !== '';
@@ -82,7 +88,10 @@ const safeSessionStorage = (action: (storage: Storage) => void | string | null):
   }
 
   try {
-    return action(window.sessionStorage) ?? null;
+    // Callers either read a value or just write one; `?? null` on a void return is still
+    // typed `string | void`, so narrow on the value itself.
+    const result = action(window.sessionStorage);
+    return typeof result === 'string' ? result : null;
   } catch {
     return null;
   }
@@ -94,7 +103,10 @@ const safeLocalStorage = (action: (storage: Storage) => void | string | null): s
   }
 
   try {
-    return action(window.localStorage) ?? null;
+    // Callers either read a value or just write one; `?? null` on a void return is still
+    // typed `string | void`, so narrow on the value itself.
+    const result = action(window.localStorage);
+    return typeof result === 'string' ? result : null;
   } catch {
     return null;
   }
@@ -823,7 +835,18 @@ class ApiClient {
   }
 
   // Auth endpoints
-  async register(data: { email: string; password: string; full_name: string; id_number?: string; role: string }) {
+  async register(data: {
+    email: string;
+    password: string;
+    full_name: string;
+    id_number?: string;
+    role: string;
+    /** Exact versions of the legal documents the user was shown and ticked. */
+    accepted_documents?: Array<{ type: string; version: string }>;
+    age_attestation?: LegalAgeAttestation;
+    guardian_name?: string;
+    guardian_email?: string;
+  }) {
     const response = await this.client.post('/register', data);
     if (response.data.access_token) {
       this.setToken(response.data.access_token);
@@ -870,6 +893,68 @@ class ApiClient {
         ? Math.floor(params.timeout_ms) + 5000
         : DEFAULT_READ_TIMEOUT_MS;
     const response = await this.client.get('/me', { timeout: timeoutMs });
+    return response.data;
+  }
+
+  // ---------------------------------------------------------------------------
+  // Legal documents & consent
+  // ---------------------------------------------------------------------------
+
+  /** Public: every current legal document, body included. No token required. */
+  async getLegalDocuments(): Promise<{ documents: LegalDocument[]; types: string[] }> {
+    const response = await this.client.get('/legal/documents');
+    return response.data;
+  }
+
+  /** Public: one document, current version unless `version` is given. */
+  async getLegalDocument(type: string, version?: string): Promise<LegalDocument> {
+    const response = await this.client.get(`/legal/documents/${encodeURIComponent(type)}`, {
+      params: version ? { version } : undefined,
+    });
+    return response.data;
+  }
+
+  /** What the signed-in user still has to agree to. */
+  async getLegalConsentStatus(): Promise<LegalConsentState> {
+    const response = await this.client.get('/legal/status');
+    return response.data;
+  }
+
+  async submitLegalConsent(payload: {
+    documents: Array<{ type: string; version: string }>;
+    age_attestation?: LegalAgeAttestation;
+    guardian_name?: string;
+    guardian_email?: string;
+  }): Promise<{ message: string; recorded: string[]; consent: LegalConsentState }> {
+    const response = await this.client.post('/legal/consent', payload);
+    return response.data;
+  }
+
+  /**
+   * The user refuses the agreements.
+   *
+   * The server records the refusal against the versions shown and destroys every token the
+   * user holds, so this call is expected to be the last authenticated thing the session does.
+   */
+  async declineLegalConsent(documents?: string[]): Promise<{ message: string; signed_out: boolean }> {
+    const response = await this.client.post('/legal/decline', documents ? { documents } : {});
+    return response.data;
+  }
+
+  /** Take back consent previously given. Signs the user out; the gate meets them next time. */
+  async withdrawLegalConsent(): Promise<{ message: string; withdrawn: string[]; signed_out: boolean }> {
+    const response = await this.client.post('/legal/withdraw', {});
+    return response.data;
+  }
+
+  /** The user's own consent history — transparency promised by the Privacy Notice. */
+  async getMyLegalAcceptances(): Promise<{
+    acceptances: LegalAcceptanceRecord[];
+    age_attestation: LegalAgeAttestation | null;
+    age_attested_at: string | null;
+    guardian_consent_at: string | null;
+  }> {
+    const response = await this.client.get('/legal/acceptances');
     return response.data;
   }
 
@@ -1235,7 +1320,14 @@ class ApiClient {
         ? Math.floor(params.timeout_ms)
         : DEFAULT_READ_TIMEOUT_MS;
     const response = await this.client.post(`/sessions/${sessionId}/touch`, {}, { timeout: timeoutMs });
-    return response.data as { ok: boolean; session_id: number; updated_at: string; throttled?: boolean };
+    // Note this already unwraps the axios envelope: callers get the payload, not a response.
+    return response.data as {
+      ok: boolean;
+      session_id: number;
+      updated_at: string;
+      throttled?: boolean;
+      message?: string;
+    };
   }
 
   // Messages
