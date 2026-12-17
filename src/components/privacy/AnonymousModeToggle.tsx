@@ -21,16 +21,22 @@ export function AnonymousModeToggle({
   return (
     <div
       className={cn(
-        "inline-flex max-w-full items-center gap-1.5 rounded-full border border-destructive-outline bg-destructive/70 px-2.5 py-1",
+        "inline-flex items-center gap-2 rounded-full border px-2.5 py-1 transition-colors shrink-0",
+        checked
+          ? "border-destructive-outline bg-destructive-surface text-destructive-on-surface"
+          : "border-border bg-card text-foreground",
         className
       )}
     >
-      <Shield className="h-3.5 w-3.5 text-destructive" aria-hidden />
+      <Shield
+        className={cn("h-3.5 w-3.5 shrink-0", checked ? "text-destructive" : "text-muted-foreground")}
+        aria-hidden
+      />
       <Label
         htmlFor={id}
-        className="min-w-0 cursor-pointer truncate text-[10px] font-bold uppercase tracking-widest text-destructive"
+        className="cursor-pointer whitespace-nowrap text-[11px] font-semibold leading-normal"
       >
-        <span className="hidden sm:inline">Anonymous mode</span>
+        <span className="hidden sm:inline">Anonymous</span>
         <span className="sm:hidden">Anon</span>
       </Label>
       <Switch

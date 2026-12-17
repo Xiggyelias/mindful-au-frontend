@@ -149,7 +149,14 @@ export const ChatSidebar: React.FC<ChatSidebarProps> = ({
   };
 
   const getUserColor = (name: string) => {
-    const colors = ["bg-info", "bg-muted", "bg-success", "bg-warning", "bg-muted", "bg-info", "bg-info", "bg-destructive"];
+    const colors = [
+      "bg-info text-info-foreground",
+      "bg-primary text-primary-foreground",
+      "bg-success text-success-foreground",
+      "bg-warning text-warning-foreground",
+      "bg-muted text-foreground border border-border",
+      "bg-destructive text-destructive-foreground",
+    ];
     let hash = 0;
     for (let i = 0; i < name.length; i++) hash = name.charCodeAt(i) + ((hash << 5) - hash);
     return colors[Math.abs(hash) % colors.length];
@@ -272,9 +279,9 @@ export const ChatSidebar: React.FC<ChatSidebarProps> = ({
   const hasAvailableCounselors = filteredCounselors.length > 0;
 
   return (
-    <div className="flex h-full w-full flex-col bg-gradient-to-b from-muted/90 via-background to-success/40">
-      <div className="sticky top-0 z-20 border-b border-border/60 bg-background/80 px-4 pb-4 pt-4 backdrop-blur-xl">
-        <div className="mb-4 flex items-center justify-between">
+    <div className="flex h-full w-full flex-col bg-background">
+      <div className="sticky top-0 z-20 border-b border-border/60 bg-background/90 px-4 pb-4 pt-4 backdrop-blur-xl">
+        <div className="mb-3 flex items-center justify-between">
           <div>
             <h2 className="text-lg font-display font-bold tracking-tight text-foreground">Counseling Inbox</h2>
             <p className="text-xs text-muted-foreground">Safe, private and real-time support</p>
@@ -285,12 +292,12 @@ export const ChatSidebar: React.FC<ChatSidebarProps> = ({
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground group-focus-within:text-primary transition-colors duration-200" />
           <Input 
             placeholder="Search chats..." 
-            className="h-10 rounded-xl border-border/80 bg-white/90 pl-10 shadow-sm transition-all focus-visible:ring-2 focus-visible:ring-primary/20"
+            className="h-9 rounded-xl border-border bg-card pl-9 shadow-sm transition-all focus-visible:ring-2 focus-visible:ring-primary/20"
             value={searchQuery}
             onChange={(e) => onSearchChange(e.target.value)}
           />
         </div>
-        <div className="mt-3 flex items-center gap-1 rounded-xl border border-border/80 bg-white/80 p-1">
+        <div className="mt-2.5 grid grid-cols-4 gap-1 rounded-xl border border-border bg-muted/60 p-1">
           {[
             { id: "unread", label: "Unread" },
             { id: "active", label: "Active" },
@@ -302,10 +309,10 @@ export const ChatSidebar: React.FC<ChatSidebarProps> = ({
               type="button"
               onClick={() => setConversationFilter(tab.id as "unread" | "active" | "pinned" | "archived")}
               className={cn(
-                "rounded-lg px-2.5 py-1 text-[11px] font-semibold transition-colors",
+                "rounded-lg px-1.5 py-1 text-[11px] font-semibold transition-colors",
                 conversationFilter === tab.id
-                  ? "bg-success text-white shadow-sm"
-                  : "text-muted-foreground hover:bg-muted"
+                  ? "bg-primary text-primary-foreground shadow-sm"
+                  : "text-muted-foreground hover:bg-background/70 hover:text-foreground"
               )}
               aria-pressed={conversationFilter === tab.id}
             >
@@ -316,20 +323,17 @@ export const ChatSidebar: React.FC<ChatSidebarProps> = ({
 
         <div
           className={cn(
-            "mt-3 flex items-center justify-between rounded-xl border p-2.5 shadow-sm transition-colors relative z-10",
+            "mt-2.5 flex items-center justify-between rounded-xl border px-3 py-2 shadow-sm transition-colors relative z-10",
             anonymousStartMode
-              ? "border-destructive-outline bg-background text-white shadow-[inset_0_0_0_1px_hsl(var(--primary)/0.4)]"
-              : "border-success/80 bg-success/70"
+              ? "border-destructive-outline bg-destructive-surface text-destructive-on-surface"
+              : "border-border bg-card text-foreground"
           )}
         >
           <div className="flex items-center gap-2 min-w-0 flex-1">
-            <Shield className={cn("h-4 w-4 shrink-0", anonymousStartMode ? "text-destructive" : "text-primary")} />
+            <Shield className={cn("h-4 w-4 shrink-0", anonymousStartMode ? "text-destructive" : "text-muted-foreground")} />
             <Label
               htmlFor="anon-mode"
-              className={cn(
-                "cursor-pointer text-xs font-bold uppercase tracking-wider truncate",
-                anonymousStartMode ? "text-white" : ""
-              )}
+              className="cursor-pointer text-xs font-semibold truncate"
             >
               Anonymous mode
             </Label>
@@ -339,7 +343,7 @@ export const ChatSidebar: React.FC<ChatSidebarProps> = ({
             checked={anonymousStartMode} 
             onCheckedChange={onToggleAnonymous}
             disabled={anonymousToggleDisabled}
-            className="flex-shrink-0"
+            className="shrink-0"
           />
         </div>
       </div>
@@ -423,15 +427,15 @@ export const ChatSidebar: React.FC<ChatSidebarProps> = ({
                       "group w-full min-w-0 max-w-full overflow-hidden rounded-xl border p-2.5 text-left shadow-sm transition-all duration-200",
                       "cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/50",
                       isActive
-                        ? "border-primary/20 bg-gradient-to-r from-primary/95 to-primary text-primary-foreground"
+                        ? "border-primary/20 bg-primary text-primary-foreground"
                         : isAnon
-                        ? "border-destructive/80 bg-destructive/95 text-foreground hover:-translate-y-0.5 hover:border-destructive-outline hover:bg-destructive-surface"
-                        : "border-border/80 bg-white/90 text-foreground hover:-translate-y-0.5 hover:border-success-outline hover:bg-white"
+                        ? "border-destructive-outline bg-destructive-surface text-foreground hover:border-destructive/50"
+                        : "border-border bg-card text-foreground hover:border-border hover:bg-muted/40"
                     )}
                   >
                     <div className="flex min-w-0 items-center gap-2.5">
                       <div className={`h-10 w-10 rounded-full flex items-center justify-center shrink-0 font-bold text-sm shadow-sm ring-2 ring-white/50 ${
-                        isActive ? "bg-white/20" : getUserColor(name) + " text-white"
+                        isActive ? "bg-white/20 text-primary-foreground" : getUserColor(name)
                       }`}>
                         {getInitials(name)}
                       </div>
@@ -443,16 +447,16 @@ export const ChatSidebar: React.FC<ChatSidebarProps> = ({
                           )}>
                             {name}
                           </p>
-                          <span className={cn(
-                            "shrink-0 rounded-full px-1.5 py-0.5 text-[10px] font-semibold leading-none",
-                            isActive
-                              ? "bg-white/15 text-white/80"
-                              : isAnon
-                              ? "bg-destructive-surface text-destructive"
-                              : "bg-muted text-muted-foreground"
-                          )}>
-                            {totalSessions} {totalSessions === 1 ? "session" : "sessions"}
-                          </span>
+                          {totalSessions > 1 && (
+                            <span className={cn(
+                              "shrink-0 rounded-full px-1.5 py-0.5 text-[10px] font-semibold leading-none",
+                              isActive
+                                ? "bg-white/15 text-primary-foreground/85"
+                                : "bg-muted text-muted-foreground"
+                            )}>
+                              {totalSessions} sessions
+                            </span>
+                          )}
                         </div>
                         <p
                           className={cn(
@@ -508,7 +512,7 @@ export const ChatSidebar: React.FC<ChatSidebarProps> = ({
                 );
               })}
               {!hasRecentSupport && (
-                <div className="rounded-2xl border border-dashed border-border/70 bg-white/70 p-5 text-center shadow-sm">
+                <div className="rounded-2xl border border-dashed border-border bg-card p-5 text-center shadow-sm">
                   <div className="mx-auto mb-3 flex h-10 w-10 items-center justify-center rounded-2xl bg-success-surface text-success">
                     <MessageSquare className="h-5 w-5" />
                   </div>
@@ -555,7 +559,7 @@ export const ChatSidebar: React.FC<ChatSidebarProps> = ({
             <div className="space-y-1.5">
               {isCounselorsLoading ? (
                 counselorSkeletons.map((item) => (
-                  <div key={item} className="animate-pulse rounded-xl border border-border/70 bg-white/80 p-2.5 shadow-sm">
+                  <div key={item} className="animate-pulse rounded-xl border border-border bg-card p-2.5 shadow-sm">
                     <div className="flex items-center gap-3">
                       <div className="h-10 w-10 rounded-full bg-muted/80" />
                       <div className="flex-1 space-y-2">
@@ -570,9 +574,9 @@ export const ChatSidebar: React.FC<ChatSidebarProps> = ({
                 filteredCounselors.map((counselor) => {
                   const name = counselor.profile?.full_name || "Counselor";
                   return (
-                    <div key={counselor.id} className="group rounded-xl border border-border/70 bg-white/85 p-2.5 shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-success-outline hover:bg-white relative z-0">
+                    <div key={counselor.id} className="group rounded-xl border border-border bg-card p-2.5 shadow-sm transition-colors hover:bg-muted/40 relative z-0">
                       <div className="flex items-center gap-2.5">
-                        <div className={`h-10 w-10 rounded-full flex items-center justify-center shrink-0 font-bold text-xs text-white ${getUserColor(name)}`}>
+                        <div className={`h-10 w-10 rounded-full flex items-center justify-center shrink-0 font-bold text-xs ${getUserColor(name)}`}>
                           {getInitials(name)}
                         </div>
                         <div className="flex-1 min-w-0">
@@ -585,7 +589,7 @@ export const ChatSidebar: React.FC<ChatSidebarProps> = ({
                         <Button 
                           size="icon" 
                           variant="ghost" 
-                          className="h-8 w-8 rounded-full bg-success-surface text-success hover:bg-success hover:text-white transition-all flex-shrink-0"
+                          className="h-8 w-8 rounded-full bg-muted text-foreground hover:bg-primary hover:text-primary-foreground transition-colors shrink-0"
                           onClick={() => onStartSession(counselor.id, anonymousStartMode)}
                           aria-label={`Start session with ${counselor.profile?.full_name || "counselor"}`}
                         >
@@ -597,7 +601,7 @@ export const ChatSidebar: React.FC<ChatSidebarProps> = ({
                 })
               )}
               {!isCounselorsLoading && !hasAvailableCounselors && (
-                <div className="rounded-2xl border border-dashed border-border/70 bg-white/70 p-5 text-center text-xs text-muted-foreground">
+                <div className="rounded-2xl border border-dashed border-border bg-card p-5 text-center text-xs text-muted-foreground">
                   No counselors found for this filter.
                 </div>
               )}

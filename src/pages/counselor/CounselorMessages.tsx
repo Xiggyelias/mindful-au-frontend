@@ -279,9 +279,12 @@ const getInitials = (name: string) => {
 
 const getUserColor = (name: string) => {
   const colors = [
-    "bg-info", "bg-muted", "bg-success", 
-    "bg-warning", "bg-muted", "bg-info",
-    "bg-info", "bg-destructive"
+    "bg-info text-info-foreground",
+    "bg-primary text-primary-foreground",
+    "bg-success text-success-foreground",
+    "bg-warning text-warning-foreground",
+    "bg-muted text-foreground border border-border",
+    "bg-destructive text-destructive-foreground",
   ];
   let hash = 0;
   for (let i = 0; i < name.length; i++) {
@@ -1756,11 +1759,11 @@ const CounselorMessages = () => {
             className={cn(
               "flex h-10 w-10 shrink-0 items-center justify-center rounded-full shadow-sm ring-2 ring-background",
               chat.isAnonymous && chat.studentName === anonymousLabelForCounselor()
-                ? "bg-black ring-destructive/70"
+                ? "bg-foreground text-background ring-destructive/70"
                 : getUserColor(chat.studentName)
             )}
           >
-            <span className="text-[10px] font-bold tracking-tight text-white">
+            <span className="text-[10px] font-bold tracking-tight">
               {chat.isAnonymous && chat.studentName === anonymousLabelForCounselor()
                 ? "AU"
                 : getInitials(chat.studentName)}
@@ -1795,7 +1798,7 @@ const CounselorMessages = () => {
               <div className="flex shrink-0 items-center gap-1">
                 {chat.unreadCount > 0 && (
                   <span
-                    className="flex h-5 min-w-[1.25rem] shrink-0 items-center justify-center rounded-full bg-success px-1 text-[10px] font-bold text-white tabular-nums shadow-sm"
+                    className="flex h-5 min-w-[1.25rem] shrink-0 items-center justify-center rounded-full bg-success px-1 text-[10px] font-bold text-success-foreground tabular-nums shadow-sm"
                     aria-label={`${chat.unreadCount} unread message${chat.unreadCount === 1 ? "" : "s"}`}
                   >
                     {chat.unreadCount > 99 ? "99+" : chat.unreadCount}
@@ -1877,17 +1880,23 @@ const CounselorMessages = () => {
 
     const content = msg.decryptedContent || msg.content || "";
     if (typeof content === "string" && content.includes("Heart-to-Heart Spatial Lounge")) {
+      const cleanInviteText = content.replace(/^🌿\s*/, "").replace("Join Spatial Lounge", "Enter Spatial Lounge");
       return (
         <div className="space-y-2 py-0.5">
-          <p className="whitespace-pre-wrap break-words">{content}</p>
+          <p className="whitespace-pre-wrap break-words text-sm">{cleanInviteText}</p>
           <div className="pt-1">
             <Button
               type="button"
               size="sm"
-              className="inline-flex items-center gap-1.5 rounded-xl bg-success hover:bg-success/90 text-success-foreground font-semibold text-xs px-3.5 py-1.5 shadow-sm transition-all"
+              className={cn(
+                "inline-flex items-center gap-1.5 rounded-xl font-semibold text-xs px-3.5 py-1.5 shadow-sm transition-all",
+                isOutgoing
+                  ? "bg-primary-foreground text-primary hover:bg-primary-foreground/90"
+                  : "bg-primary text-primary-foreground hover:bg-primary/90"
+              )}
               onClick={() => navigate(`/peer/spatial-lounge?session_id=${selectedSessionId}`)}
             >
-              <Radio className="w-3.5 h-3.5 animate-pulse" />
+              <Radio className="w-3.5 h-3.5" />
               <span>Enter Spatial Lounge</span>
             </Button>
           </div>
@@ -1898,7 +1907,7 @@ const CounselorMessages = () => {
   }, [uploadProgress, handleRetryVoiceUpload, handleDeleteOptimistic, handleDeleteMessage, deletingMessageIds, canModerateChat, navigate, selectedSessionId]);
 
   return (
-    <div className="h-[100dvh] min-h-[100svh] overflow-hidden bg-gradient-to-br from-muted/60 via-background to-success/30">
+    <div className="h-[100dvh] min-h-[100svh] overflow-hidden bg-background">
       <DashboardSidebar
         items={navItems}
         userType={isPeerCounselor ? "peer" : "counselor"}
@@ -1934,12 +1943,12 @@ const CounselorMessages = () => {
                         ? "Search chats..."
                         : "Search conversations..."
                     }
-                    className="pl-9 rounded-xl border-border/80 bg-white/90 shadow-sm"
+                    className="pl-9 rounded-xl border-border bg-card shadow-sm"
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
                   />
                 </div>
-                <div className="mt-3 grid grid-cols-3 gap-1 rounded-xl border border-border/80 bg-white/80 p-1 shadow-sm">
+                <div className="mt-3 grid grid-cols-3 gap-1 rounded-xl border border-border bg-muted/60 p-1">
                   {([
                     ["active", "Active"],
                     ["pinned", "Pinned"],
@@ -1952,8 +1961,8 @@ const CounselorMessages = () => {
                       className={cn(
                         "rounded-lg px-2 py-1.5 text-xs font-semibold transition-all",
                         conversationFilter === id
-                          ? "bg-card text-white shadow-sm"
-                          : "text-muted-foreground hover:bg-muted"
+                          ? "bg-primary text-primary-foreground shadow-sm"
+                          : "text-muted-foreground hover:bg-background/70 hover:text-foreground"
                       )}
                     >
                       {label}
@@ -1961,19 +1970,19 @@ const CounselorMessages = () => {
                   ))}
                 </div>
                 {showSupervisionColumn && (
-                  <div className="mt-3 flex items-center gap-2 rounded-xl border border-border/80 bg-white/80 p-1 shadow-sm">
+                  <div className="mt-3 flex items-center gap-2 rounded-xl border border-border bg-muted/60 p-1">
                     <button
                       type="button"
                       onClick={() => setSidebarLane("direct")}
                       className={cn(
                         "flex-1 rounded-lg px-3 py-2 text-left transition-all",
                         sidebarLane === "direct"
-                          ? "bg-success text-white shadow"
-                          : "text-muted-foreground hover:bg-muted"
+                          ? "bg-primary text-primary-foreground shadow-sm"
+                          : "text-muted-foreground hover:bg-background/70 hover:text-foreground"
                       )}
                     >
                       <p className="text-[11px] font-bold">Direct Chats</p>
-                      <p className={cn("text-[10px]", sidebarLane === "direct" ? "text-white/85" : "text-muted-foreground")}>
+                      <p className={cn("text-[10px]", sidebarLane === "direct" ? "text-primary-foreground/85" : "text-muted-foreground")}>
                         You message students here
                       </p>
                     </button>
@@ -1983,12 +1992,12 @@ const CounselorMessages = () => {
                       className={cn(
                         "flex-1 rounded-lg px-3 py-2 text-left transition-all",
                         sidebarLane === "supervision"
-                          ? "bg-info text-white shadow"
-                          : "text-muted-foreground hover:bg-muted"
+                          ? "bg-info text-info-foreground shadow-sm"
+                          : "text-muted-foreground hover:bg-background/70 hover:text-foreground"
                       )}
                     >
                       <p className="text-[11px] font-bold">Supervision</p>
-                      <p className={cn("text-[10px]", sidebarLane === "supervision" ? "text-white/85" : "text-muted-foreground")}>
+                      <p className={cn("text-[10px]", sidebarLane === "supervision" ? "text-info-foreground/85" : "text-muted-foreground")}>
                         Join peer support
                       </p>
                     </button>
@@ -2095,11 +2104,11 @@ const CounselorMessages = () => {
                       className={cn(
                         "flex h-11 w-11 shrink-0 items-center justify-center rounded-full shadow-inner ring-2 ring-background",
                         selectedChat?.isAnonymous && selectedChat?.studentName === anonymousLabelForCounselor()
-                          ? "bg-black ring-destructive/70"
+                          ? "bg-foreground text-background ring-destructive/70"
                           : getUserColor(selectedChat?.studentName || "Student")
                       )}
                     >
-                      <span className="text-[11px] font-bold text-white">
+                      <span className="text-xs font-bold">
                         {selectedChat ? (selectedChat.isAnonymous && selectedChat.studentName === anonymousLabelForCounselor() ? "AU" : getInitials(selectedChat.studentName)) : <User className="h-4 w-4 text-muted-foreground" />}
                       </span>
                     </div>
@@ -2112,11 +2121,11 @@ const CounselorMessages = () => {
                           <AnonymousModeIndicator variant="badge" audience="counselor" />
                         )}
                         {selectedChatIsSharedPeerCase && (
-                          <span className="rounded-md border border-info-outline bg-info-surface px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-wide text-info dark:border-info/50 dark:bg-info/30 dark:text-info">
+                          <span className="pill-info rounded-md px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide leading-normal">
                             Shared Peer Case
                           </span>
                         )}
-                        <div className="hidden items-center gap-2 rounded-full border border-success-outline bg-success-surface px-2.5 py-1 text-[9px] font-bold uppercase tracking-widest text-success xl:flex">
+                        <div className="pill-success hidden items-center gap-1.5 rounded-full px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider leading-normal xl:flex">
                           <Shield className="h-3 w-3" />
                           <span>Active</span>
                         </div>
@@ -2140,15 +2149,15 @@ const CounselorMessages = () => {
                       </div>
                       {selectedChat && (
                         <div className="flex max-w-full flex-wrap items-center gap-1.5 pt-1 max-[380px]:hidden">
-                          <span className="hidden rounded-full border border-border bg-white/80 px-2 py-0.5 text-[10px] font-medium text-foreground dark:border-border dark:bg-card/70 dark:text-foreground min-[420px]:inline-flex">
+                          <span className="pill-neutral hidden rounded-full px-2.5 py-0.5 text-[11px] font-medium leading-normal min-[420px]:inline-flex">
                             Student: {selectedChat.studentName}
                           </span>
                           {activePeerParticipant && (
-                            <span className="rounded-full border border-info-outline bg-info-surface px-2 py-0.5 text-[10px] font-bold text-info dark:border-info/50 dark:bg-info/30 dark:text-info">
+                            <span className="pill-info rounded-full px-2.5 py-0.5 text-[11px] font-medium leading-normal">
                               Peer Counselor: {activePeerParticipant.name}
                             </span>
                           )}
-                          <span className="rounded-full border border-info-outline bg-info-surface px-2 py-0.5 text-[10px] font-semibold text-info dark:border-info/50 dark:bg-info/30 dark:text-info">
+                          <span className="pill-neutral rounded-full px-2.5 py-0.5 text-[11px] font-medium leading-normal">
                             Counselor: {selectedChat.counselorName}
                           </span>
                         </div>
@@ -2180,13 +2189,13 @@ const CounselorMessages = () => {
                           className={cn(
                             "h-9 shrink-0 gap-1.5 rounded-xl px-3 transition-all",
                             spatialLoungeActive
-                              ? "bg-success hover:bg-success/90 text-success-foreground shadow-sm animate-pulse"
-                              : "border-success/30 bg-success/10 text-success hover:bg-success/20 dark:text-success"
+                              ? "bg-primary hover:bg-primary/90 text-primary-foreground shadow-sm"
+                              : "border-border bg-card text-foreground hover:bg-muted"
                           )}
                           onClick={handleSpatialLoungeAction}
                           disabled={isRequestingLounge}
                         >
-                          <Radio className="h-3.5 w-3.5 shrink-0 text-success dark:text-success" />
+                          <Radio className="h-3.5 w-3.5 shrink-0" />
                           <span className="text-xs font-semibold">
                             {isRequestingLounge
                               ? "Opening..."
@@ -2224,7 +2233,7 @@ const CounselorMessages = () => {
                             {isPeerCounselor && (
                               <>
                                 <DropdownMenuItem onClick={() => void handleSpatialLoungeAction()} disabled={isRequestingLounge}>
-                                  <Radio className="mr-2 h-4 w-4 text-success" />
+                                  <Radio className="mr-2 h-4 w-4 text-primary" />
                                   {spatialLoungeActive ? "Enter Spatial Lounge" : "Request Spatial Lounge"}
                                 </DropdownMenuItem>
                                 {spatialLoungeActive && (
@@ -2259,24 +2268,7 @@ const CounselorMessages = () => {
                 </div>
               </CardHeader>
 
-              {/* Spatial Lounge Active Banner for Peer Counselor */}
-              {isPeerCounselor && spatialLoungeActive && (
-                <div className="flex items-center justify-between gap-3 border-b border-success/30 bg-success/20 px-4 py-2 text-xs">
-                  <div className="flex items-center gap-2 text-success dark:text-success">
-                    <Radio className="h-4 w-4 animate-pulse text-success" />
-                    <span>Heart-to-Heart Spatial Lounge is active for this session.</span>
-                  </div>
-                  <Button
-                    size="sm"
-                    className="h-7 text-xs bg-success hover:bg-success/90 text-success-foreground rounded-lg px-2.5 font-medium shadow-sm"
-                    onClick={() => navigate(`/peer/spatial-lounge?session_id=${selectedSessionId}`)}
-                  >
-                    Enter Meadow
-                  </Button>
-                </div>
-              )}
-
-              {/* â”€â”€ Session Prep Briefing Panel â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */}
+              {/* Session Prep Briefing Panel */}
               {briefOpen && !isPeerCounselor && selectedChat?.studentId && (
                 <div className="shrink-0 border-b border-border/60 bg-gradient-to-r from-info/80 via-background to-success/50 px-4 py-3 animate-in slide-in-from-top-1 duration-200">
                   {briefLoading && !briefData ? (

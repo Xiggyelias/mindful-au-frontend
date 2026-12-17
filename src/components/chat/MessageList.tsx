@@ -156,17 +156,23 @@ const MessageBubble = React.memo(
         const loungeUrl = isPeer
           ? `/peer/spatial-lounge?session_id=${sId}`
           : `/student/spatial-lounge?session_id=${sId}`;
+        const cleanInviteText = content.replace(/^🌿\s*/, "").replace("Join Spatial Lounge", "Enter Spatial Lounge");
         return (
           <div className="space-y-2 py-0.5">
-            <p className="whitespace-pre-wrap break-words">{content}</p>
+            <p className="whitespace-pre-wrap break-words text-sm">{cleanInviteText}</p>
             {sId && (
               <div className="pt-1">
                 <a
                   href={loungeUrl}
-                  className="inline-flex items-center gap-2 rounded-xl bg-success hover:bg-success/90 text-success-foreground font-semibold text-xs px-3.5 py-1.5 shadow-sm transition-all"
+                  className={cn(
+                    "inline-flex items-center gap-2 rounded-xl font-semibold text-xs px-3.5 py-1.5 shadow-sm transition-all",
+                    isMe
+                      ? "bg-primary-foreground text-primary hover:bg-primary-foreground/90"
+                      : "bg-primary text-primary-foreground hover:bg-primary/90"
+                  )}
                 >
-                  <Radio className="w-3.5 h-3.5 animate-pulse" />
-                  <span>Join Spatial Lounge</span>
+                  <Radio className="w-3.5 h-3.5" />
+                  <span>Enter Spatial Lounge</span>
                 </a>
               </div>
             )}
@@ -194,7 +200,7 @@ const MessageBubble = React.memo(
           {!isMe && (
             <div
               className={cn(
-                "flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-[10px] font-bold text-white shadow-sm ring-2 ring-background",
+                "flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-[10px] font-bold shadow-sm ring-2 ring-background",
                 chatAvatarClass(senderRole)
               )}
               title={`${senderName} (${roleLabel})`}

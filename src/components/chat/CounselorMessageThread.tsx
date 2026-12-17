@@ -139,7 +139,7 @@ const CounselorMessageRow = React.memo(
             {showAvatar ? (
               <div
                 className={cn(
-                  "flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-[10px] font-bold text-white shadow-sm ring-2 ring-background",
+                  "flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-[10px] font-bold shadow-sm ring-2 ring-background",
                   chatAvatarClass(senderRole)
                 )}
                 title={`${senderName} (${roleLabel})`}
@@ -427,7 +427,7 @@ export const CounselorMessageThread: React.FC<CounselorMessageThreadProps> = ({
                 <div className="flex items-end gap-2.5 motion-reduce:animate-none">
                   <div
                     className={cn(
-                      "flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-[10px] font-bold text-white shadow-sm ring-2 ring-background",
+                      "flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-[10px] font-bold shadow-sm ring-2 ring-background",
                       chatAvatarClass("student")
                     )}
                   >

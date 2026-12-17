@@ -47,8 +47,6 @@ export { SPATIAL_HEARING_RADIUS };
 
 /** Position broadcasts are coalesced to this interval (key-repeat fires far faster). */
 const MOVE_BROADCAST_INTERVAL_MS = 60;
-/** Presence track() updates are throttled so walking never floods Supabase Presence. */
-const PRESENCE_TRACK_INTERVAL_MS = 1000;
 /** Preserve a participant seen via broadcast even if presence hasn't propagated yet. */
 const BROADCAST_GRACE_MS = 12_000;
 
@@ -112,10 +110,8 @@ export const PeerSpatialLounge = () => {
   const livekitAudioPubRef = useRef<LocalTrackPublication | null>(null);
   /** Last time a move was pushed onto the wire, plus any trailing move still owed. */
   const lastMoveSentAtRef = useRef(0);
-  const lastPresenceTrackAtRef = useRef(0);
   const pendingMoveRef = useRef<{ x: number; y: number } | null>(null);
   const moveFlushTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const presenceFlushTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const participantUpdatedAtRef = useRef<Map<string, number>>(new Map());
   const participantLastSeenAtRef = useRef<Map<string, number>>(new Map());
   const seenEventIdsRef = useRef<Set<string>>(new Set());
@@ -627,20 +623,19 @@ export const PeerSpatialLounge = () => {
           localParticipantRef.current = mergedLocal;
           setLocalParticipant(mergedLocal);
 
-          // Re-track presence under the server's canonical identity once subscribed.
+          // Broadcast the server-verified profile over the channel (Presence stays static
+          // with just `{ id }` so Supabase never emits fake leave+join diffs on updates).
           if (supabaseChannelRef.current && supabaseStatusRef.current === "SUBSCRIBED") {
-            const presencePayload = {
+            const joinPayload = {
               ...verifiedUser,
               isTalking: mergedLocal.isTalking,
               isMuted: !isMicActiveRef.current,
               ts: Date.now(),
             };
-            lastPresenceTrackAtRef.current = Date.now();
-            void supabaseChannelRef.current.track(presencePayload);
             void supabaseChannelRef.current.send({
               type: "broadcast",
               event: "spatial-join",
-              payload: presencePayload,
+              payload: joinPayload,
             });
           }
         }
@@ -1360,6 +1355,29 @@ export const PeerSpatialLounge = () => {
     supabaseChannelRef.current = channel;
     supabaseStatusRef.current = "JOINING";
 
+    const isIdInPresenceState = (targetId: string): boolean => {
+      const state = channel.presenceState<any>();
+      return Object.entries(state).some(([key, presences]) => {
+        if (!Array.isArray(presences)) return false;
+        return presences.some((p: any) => canonicalId(p?.id || key) === targetId);
+      });
+    };
+
+    const removeRemoteParticipant = (pid: string) => {
+      participantLastSeenAtRef.current.delete(pid);
+      participantUpdatedAtRef.current.delete(pid);
+      setParticipants((prev) => prev.filter((p) => p.id !== pid));
+      audioManagerRef.current?.detachTrack(pid);
+      if (livekitRoomRef.current?.state !== "connected") {
+        handlersRef.current.resetPeerConnection();
+      }
+      const now = Date.now();
+      if (now - (lastLeaveToastTimeRef.current[pid] || 0) > 4000) {
+        lastLeaveToastTimeRef.current[pid] = now;
+        audioManagerRef.current?.playChime("leave");
+      }
+    };
+
     // Broadcast departure so partner immediately sees avatar vanish.
     // Note: intentionally do NOT cancel the session invitation here — StrictMode remounts
     // and F5 refreshes both fire cleanup/beforeunload, which wiped active student banners.
@@ -1384,18 +1402,21 @@ export const PeerSpatialLounge = () => {
       .on("broadcast", { event: "spatial-join" }, ({ payload }) => {
         const pid = canonicalId(payload?.id);
         if (!pid || pid === localParticipantRef.current.id) return;
+        const alreadyPresent = participantsRef.current.some((p) => p.id === pid);
         upsertRemoteParticipant(pid, payload);
 
-        const now = Date.now();
-        if (now - (lastJoinToastTimeRef.current[pid] || 0) > 4000) {
-          lastJoinToastTimeRef.current[pid] = now;
-          audioManagerRef.current?.playChime("join");
-          toast.success(`${payload.name || "Partner"} entered the Meadow!`, {
-            id: `join-${pid}`,
-          });
+        if (!alreadyPresent) {
+          const now = Date.now();
+          if (now - (lastJoinToastTimeRef.current[pid] || 0) > 4000) {
+            lastJoinToastTimeRef.current[pid] = now;
+            audioManagerRef.current?.playChime("join");
+            toast.success(`${payload.name || "Partner"} entered the Meadow!`, {
+              id: `join-${pid}`,
+            });
+          }
         }
 
-        // Reply back with our current position so newcomer sees us immediately
+        // Reply back with our full live state so newcomer gets our position/avatar/mic immediately
         if (supabaseStatusRef.current === "SUBSCRIBED") {
           void channel.send({
             type: "broadcast",
@@ -1412,21 +1433,7 @@ export const PeerSpatialLounge = () => {
         const pid = canonicalId(payload?.id);
         if (!pid || pid === localParticipantRef.current.id) return;
         if (isIdentityInLivekitRoom(pid)) return;
-        participantLastSeenAtRef.current.delete(pid);
-        participantUpdatedAtRef.current.delete(pid);
-        setParticipants((prev) => prev.filter((p) => p.id !== pid));
-        audioManagerRef.current?.detachTrack(pid);
-        if (livekitRoomRef.current?.state !== "connected") {
-          handlersRef.current.resetPeerConnection();
-        }
-        const now = Date.now();
-        if (now - (lastLeaveToastTimeRef.current[pid] || 0) > 4000) {
-          lastLeaveToastTimeRef.current[pid] = now;
-          audioManagerRef.current?.playChime("leave");
-          toast.info(`${payload.name || "Partner"} left the Meadow.`, {
-            id: `leave-${pid}`,
-          });
-        }
+        removeRemoteParticipant(pid);
       })
       .on("broadcast", { event: "spatial-move" }, ({ payload }) => {
         const pid = canonicalId(payload?.id);
@@ -1441,32 +1448,15 @@ export const PeerSpatialLounge = () => {
       .on("presence", { event: "join" }, ({ key, newPresences }) => {
         if (!Array.isArray(newPresences)) return;
 
+        // Presence is static ({ id }) and only signals online/offline membership.
+        // Live state (name, avatar, coords, talking, mic) always flows via broadcast.
         newPresences.forEach((p: any) => {
           const pid = canonicalId(p.id || key || p.key);
           if (!pid || pid === localParticipantRef.current.id) return;
+          const alreadyPresent = participantsRef.current.some((part) => part.id === pid);
 
-          upsertRemoteParticipant(pid, {
-            name: p.name,
-            role: p.role,
-            avatar: p.avatar,
-            x: typeof p.x === "number" ? p.x : undefined,
-            y: typeof p.y === "number" ? p.y : undefined,
-            isTalking: typeof p.isTalking === "boolean" ? p.isTalking : undefined,
-            isMuted: typeof p.isMuted === "boolean" ? p.isMuted : undefined,
-            ts: typeof p.ts === "number" ? p.ts : undefined,
-          });
+          upsertRemoteParticipant(pid, {});
 
-          const now = Date.now();
-          if (now - (lastJoinToastTimeRef.current[pid] || 0) > 4000) {
-            lastJoinToastTimeRef.current[pid] = now;
-            audioManagerRef.current?.playChime("join");
-            toast.success(
-              `${p.name || partnerInfoRef.current?.name || "Partner"} entered the Meadow!`,
-              { id: `join-${pid}` }
-            );
-          }
-
-          // Reply back with our current position immediately so newcomer sees us
           if (supabaseStatusRef.current === "SUBSCRIBED") {
             void channel.send({
               type: "broadcast",
@@ -1475,118 +1465,79 @@ export const PeerSpatialLounge = () => {
             });
           }
 
-          void handlersRef.current.ensureDirectOffer("join");
+          if (!alreadyPresent) {
+            void handlersRef.current.ensureDirectOffer("join");
+          }
         });
       })
       .on("presence", { event: "leave" }, ({ key, leftPresences }) => {
         const leftId = canonicalId(key || (leftPresences && leftPresences[0]?.id));
         if (!leftId || leftId === localParticipantRef.current.id) return;
 
-        // A presence drop is not authoritative while the same person is still in the
-        // LiveKit room — Realtime and LiveKit reconnect independently.
-        if (isIdentityInLivekitRoom(leftId)) return;
-
-        participantLastSeenAtRef.current.delete(leftId);
-        participantUpdatedAtRef.current.delete(leftId);
-        setParticipants((prev) => prev.filter((p) => p.id !== leftId));
-        audioManagerRef.current?.detachTrack(leftId);
-        if (livekitRoomRef.current?.state !== "connected") {
-          handlersRef.current.resetPeerConnection();
-        }
-        const now = Date.now();
-        if (now - (lastLeaveToastTimeRef.current[leftId] || 0) > 4000) {
-          lastLeaveToastTimeRef.current[leftId] = now;
-          toast.info("Partner is no longer in the Meadow.", { id: `leave-${leftId}` });
-        }
+        // Static presence only fires leave on real disconnects; still verify no other
+        // entry remains in LiveKit or presenceState() before tearing down audio.
+        if (isIdentityInLivekitRoom(leftId) || isIdInPresenceState(leftId)) return;
+        removeRemoteParticipant(leftId);
       })
       .on("presence", { event: "sync" }, () => {
         const state = channel.presenceState<any>();
         const myId = localParticipantRef.current.id;
         const now = Date.now();
-        const presenceById = new Map<string, any>();
+        const onlineIds = new Set<string>(livekitIdentities());
 
         Object.entries(state).forEach(([key, presences]) => {
           if (!Array.isArray(presences)) return;
           presences.forEach((p: any) => {
             const pid = canonicalId(p.id || key);
             if (!pid || pid === myId) return;
-            const prev = presenceById.get(pid);
-            if (!prev || (typeof p.ts === "number" && p.ts >= (prev.ts ?? 0))) {
-              presenceById.set(pid, p);
-            }
+            onlineIds.add(pid);
+            participantLastSeenAtRef.current.set(pid, now);
           });
         });
 
-        // Presence is only ONE transport; also keep anyone in LiveKit or seen via a
-        // recent broadcast so a delayed/throttled track() never detaches live audio.
-        const liveIds = new Set<string>([
-          ...presenceById.keys(),
-          ...livekitIdentities(),
-        ]);
         participantLastSeenAtRef.current.forEach((seenAt, pid) => {
           if (now - seenAt < BROADCAST_GRACE_MS) {
-            liveIds.add(pid);
+            onlineIds.add(pid);
           }
         });
+
+        const toDetach: string[] = [];
+        let sawNewOnlinePeer = false;
 
         setParticipants((prev) => {
           const map = new Map<string, LoungeParticipant>();
 
           prev.forEach((p) => {
-            if (liveIds.has(p.id)) {
+            if (onlineIds.has(p.id)) {
               map.set(p.id, p);
             } else {
-              audioManagerRef.current?.detachTrack(p.id);
+              toDetach.push(p.id);
             }
           });
 
-          presenceById.forEach((p, pid) => {
-            const existing = map.get(pid);
-            const presenceTs = typeof p.ts === "number" ? p.ts : 0;
-            const lastBroadcastTs = participantUpdatedAtRef.current.get(pid) ?? 0;
-            const usePresenceFields = !existing || presenceTs > lastBroadcastTs;
-            const fallbackRole =
-              localParticipantRef.current.role === "peer_counselor" ? "student" : "peer_counselor";
-
-            if (usePresenceFields && presenceTs > 0) {
-              participantUpdatedAtRef.current.set(pid, presenceTs);
-            }
-            participantLastSeenAtRef.current.set(pid, now);
-
-            const merged: LoungeParticipant = usePresenceFields
-              ? {
-                  id: pid,
-                  name:
-                    p.name ||
-                    existing?.name ||
-                    partnerInfoRef.current?.name ||
-                    (fallbackRole === "student" ? "Student" : "Peer Counselor"),
-                  role: p.role || existing?.role || fallbackRole,
-                  avatar: (p.avatar ||
-                    existing?.avatar ||
-                    (fallbackRole === "student" ? "dino-green" : "dino-blue")) as AvatarStyle,
-                  x: typeof p.x === "number" ? p.x : existing?.x ?? (fallbackRole === "student" ? 600 : 400),
-                  y: typeof p.y === "number" ? p.y : existing?.y ?? 320,
-                  isTalking:
-                    typeof p.isTalking === "boolean" ? p.isTalking : Boolean(existing?.isTalking),
-                  isMuted: typeof p.isMuted === "boolean" ? p.isMuted : existing?.isMuted ?? true,
-                  speechText: existing?.speechText,
-                  isLocal: false,
-                }
-              : existing!;
-
-            map.set(pid, merged);
-
-            if (!existing) {
-              remoteSenderIdRef.current = pid;
-              if (now - (lastJoinToastTimeRef.current[pid] || 0) > 4000) {
-                lastJoinToastTimeRef.current[pid] = now;
-                toast.success(`${merged.name} entered the Meadow!`, { id: `join-${pid}` });
-              }
-            }
+          // Never overwrite live broadcast fields from static presence — only seed a
+          // newly discovered online id until their broadcast state reply arrives.
+          const fallbackRole =
+            localParticipantRef.current.role === "peer_counselor" ? "student" : "peer_counselor";
+          onlineIds.forEach((pid) => {
+            if (map.has(pid)) return;
+            sawNewOnlinePeer = true;
+            remoteSenderIdRef.current = pid;
+            map.set(pid, {
+              id: pid,
+              name:
+                partnerInfoRef.current?.name ||
+                (fallbackRole === "student" ? "Student" : "Peer Counselor"),
+              role: fallbackRole,
+              avatar: (fallbackRole === "student" ? "dino-green" : "dino-blue") as AvatarStyle,
+              x: fallbackRole === "student" ? 600 : 400,
+              y: 320,
+              isTalking: false,
+              isMuted: true,
+              isLocal: false,
+            });
           });
 
-          // Re-seat the audio graph against our own position after reconciling.
           const me = localParticipantRef.current;
           map.forEach((p) => {
             audioManagerRef.current?.updateParticipantPosition(p.id, p.x, p.y, me.x, me.y);
@@ -1594,6 +1545,20 @@ export const PeerSpatialLounge = () => {
 
           return Array.from(map.values());
         });
+
+        if (sawNewOnlinePeer && supabaseStatusRef.current === "SUBSCRIBED") {
+          void channel.send({
+            type: "broadcast",
+            event: "spatial-move",
+            payload: buildMovePayload(),
+          });
+        }
+
+        if (toDetach.length > 0) {
+          toDetach.forEach((pid) => {
+            audioManagerRef.current?.detachTrack(pid);
+          });
+        }
       })
       .on("broadcast", { event: "spatial-offer" }, ({ payload }) => {
         if (payload?.senderId) remoteSenderIdRef.current = canonicalId(payload.senderId);
@@ -1629,13 +1594,13 @@ export const PeerSpatialLounge = () => {
 
         if (status === "SUBSCRIBED") {
           loggedDeadTransportRef.current = false;
-          const joinPayload = buildMovePayload();
-          lastPresenceTrackAtRef.current = Date.now();
-          void channel.track(joinPayload);
+          // Track ONLY the static identity once per channel lifetime so Supabase Presence
+          // never replaces the entry or emits synthetic leave+join diffs.
+          void channel.track({ id: localParticipantRef.current.id });
           void channel.send({
             type: "broadcast",
             event: "spatial-join",
-            payload: joinPayload,
+            payload: buildMovePayload(),
           });
           if (pendingDirectNegotiationRef.current) {
             void handlersRef.current.ensureDirectOffer("subscribed");
@@ -1662,12 +1627,9 @@ export const PeerSpatialLounge = () => {
     };
   }, [sessionId, authUserId, buildMovePayload, isIdentityInLivekitRoom, livekitIdentities, upsertRemoteParticipant]);
 
-  /** Push the current position/voice state onto both transports. */
+  /** Push the current position/voice/profile state onto broadcast + LiveKit data channels. */
   const publishPresenceState = useCallback(
-    (
-      override?: Partial<Pick<LoungeParticipant, "x" | "y" | "isTalking">>,
-      options?: { forceTrack?: boolean }
-    ) => {
+    (override?: Partial<Pick<LoungeParticipant, "x" | "y" | "isTalking">>) => {
       const payload = buildMovePayload(override);
       let delivered = false;
 
@@ -1678,30 +1640,6 @@ export const PeerSpatialLounge = () => {
           event: "spatial-move",
           payload,
         });
-
-        // Keep presence state synced without hammering track() on every 60ms walk step.
-        const now = Date.now();
-        const shouldTrackNow =
-          options?.forceTrack ||
-          (override && "isTalking" in override) ||
-          now - lastPresenceTrackAtRef.current >= PRESENCE_TRACK_INTERVAL_MS;
-
-        if (shouldTrackNow) {
-          lastPresenceTrackAtRef.current = now;
-          if (presenceFlushTimerRef.current !== null) {
-            clearTimeout(presenceFlushTimerRef.current);
-            presenceFlushTimerRef.current = null;
-          }
-          void supabaseChannelRef.current.track(payload);
-        } else if (presenceFlushTimerRef.current === null) {
-          presenceFlushTimerRef.current = setTimeout(() => {
-            presenceFlushTimerRef.current = null;
-            if (supabaseChannelRef.current && supabaseStatusRef.current === "SUBSCRIBED") {
-              lastPresenceTrackAtRef.current = Date.now();
-              void supabaseChannelRef.current.track(buildMovePayload());
-            }
-          }, PRESENCE_TRACK_INTERVAL_MS);
-        }
       }
 
       if (livekitRoomRef.current?.state === "connected") {
@@ -1796,10 +1734,6 @@ export const PeerSpatialLounge = () => {
         clearTimeout(moveFlushTimerRef.current);
         moveFlushTimerRef.current = null;
       }
-      if (presenceFlushTimerRef.current !== null) {
-        clearTimeout(presenceFlushTimerRef.current);
-        presenceFlushTimerRef.current = null;
-      }
     },
     []
   );
@@ -1887,7 +1821,7 @@ export const PeerSpatialLounge = () => {
         isMuted: true,
       };
       setLocalParticipant((prev) => ({ ...prev, isTalking: false, isMuted: true }));
-      publishPresenceState({ isTalking: false }, { forceTrack: true });
+      publishPresenceState({ isTalking: false });
       toast.info("Microphone muted.");
     } else {
       try {
@@ -1967,7 +1901,7 @@ export const PeerSpatialLounge = () => {
           isMuted: false,
         };
         setLocalParticipant((prev) => ({ ...prev, isTalking: false, isMuted: false }));
-        publishPresenceState({ isTalking: false }, { forceTrack: true });
+        publishPresenceState({ isTalking: false });
 
         toast.success("Audio active! Walk near your partner in the meadow to hear each other in 3D.");
       } catch (err: unknown) {
@@ -2166,7 +2100,7 @@ export const PeerSpatialLounge = () => {
         .catch(() => {});
     }
 
-    publishPresenceState(undefined, { forceTrack: true });
+    publishPresenceState();
     toast.success(`Appearance updated as ${newName}!`);
   };
 

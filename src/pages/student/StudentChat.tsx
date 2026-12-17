@@ -1074,57 +1074,36 @@ const StudentChat = () => {
                         <h2 className="truncate text-sm font-bold leading-tight sm:text-base">
                           {activeSupportName}
                         </h2>
-                        <p className="truncate text-[11px] text-muted-foreground sm:text-xs">
-                          {activeSupportSubtitle}
-                        </p>
                         <div className="mt-0.5 flex min-w-0 items-center gap-1.5">
                           <span className={cn("h-2 w-2 shrink-0 rounded-full", chatError ? "bg-destructive" : "bg-success")} />
-                          <span className="shrink-0 text-[10px] font-bold uppercase tracking-widest text-muted-foreground">
-                            {chatError ? "Chat error" : "Session active"}
+                          <span className="truncate text-[11px] font-medium text-muted-foreground">
+                            {chatError ? "Chat error" : activeSupportSubtitle}
                           </span>
-                          <span className="hidden truncate text-[10px] font-semibold text-muted-foreground/80 2xl:inline">Secure support channel</span>
                         </div>
                         <div className="mt-1.5 flex max-w-full flex-wrap items-center gap-1.5 max-[380px]:hidden">
-                          <span className="hidden max-w-full truncate rounded-full border border-border bg-white/80 px-2 py-0.5 text-[10px] font-medium text-foreground min-[420px]:inline-flex">
+                          <span className="pill-neutral hidden max-w-full truncate rounded-full px-2.5 py-0.5 text-[11px] font-medium leading-normal min-[420px]:inline-flex">
                             Student: You
                           </span>
                           {activePeerParticipant && (
-                            <span className="max-w-56 truncate rounded-full border border-border bg-muted px-2 py-0.5 text-[10px] font-semibold text-foreground md:max-w-80" title={`Peer: ${activePeerParticipant.name}`}>
+                            <span className="pill-neutral max-w-56 truncate rounded-full px-2.5 py-0.5 text-[11px] font-medium leading-normal md:max-w-80" title={`Peer: ${activePeerParticipant.name}`}>
                               Peer: {activePeerParticipant.name}
                             </span>
                           )}
                           {Number(activeSession.counselor_id) > 0 && (
-                            <span className="max-w-52 truncate rounded-full border border-info-outline bg-info-surface px-2 py-0.5 text-[10px] font-semibold text-info md:max-w-72" title={`Counselor: ${activeSession.counselor?.profile?.full_name || activeSession.counselor?.email || "Counselor"}`}>
+                            <span className="pill-info max-w-52 truncate rounded-full px-2.5 py-0.5 text-[11px] font-medium leading-normal md:max-w-72" title={`Counselor: ${activeSession.counselor?.profile?.full_name || activeSession.counselor?.email || "Counselor"}`}>
                               Counselor: {activeSession.counselor?.profile?.full_name || activeSession.counselor?.email || "Counselor"}
                             </span>
                           )}
                         </div>
                       </div>
                     </div>
-                    <div className="flex w-full min-w-0 shrink-0 items-center justify-between gap-1.5 sm:ml-auto sm:w-auto sm:justify-end sm:gap-2">
+                    <div className="flex w-full min-w-0 shrink-0 items-center justify-end gap-1.5 sm:ml-auto sm:w-auto sm:gap-2">
                       <AnonymousModeToggle
                         id="active-chat-anonymous"
                         checked={isAnonymousSessionFlag(activeSession.is_anonymous)}
                         onCheckedChange={(v) => void handleActiveChatAnonymityToggle(v)}
                         disabled={activeAnonymousToggleDisabled}
-                        className="min-w-0 flex-1 sm:max-w-[11.5rem] sm:flex-none"
                       />
-                      <div className="hidden items-center gap-2 rounded-full border border-success-outline bg-success-surface px-2.5 py-1 text-[9px] font-bold uppercase tracking-widest text-success 2xl:flex">
-                        <Shield className="h-3 w-3" />
-                        <span>Active</span>
-                      </div>
-                      {showSpatialLoungeBanner && (
-                        <Button
-                          variant="ghost"
-                          size="icon"
-                          className="h-8 w-8 rounded-full bg-muted text-muted-foreground hover:bg-accent hover:text-foreground animate-pulse"
-                          onClick={() => navigate(`/student/spatial-lounge?session_id=${sessionId}`)}
-                          title="Join Spatial Lounge"
-                          aria-label="Join Spatial Lounge"
-                        >
-                          <Radio className="h-4 w-4" />
-                        </Button>
-                      )}
                       <Button variant="ghost" size="icon" className="h-8 w-8 rounded-full hover:bg-primary/5 hover:text-primary" onClick={handleStartVideoCall} disabled={isPreparingCall} aria-label="Start video call">
                         {isPreparingCall ? <Loader2 className="h-4 w-4 animate-spin" /> : <Video className="h-4 w-4" />}
                       </Button>
@@ -1135,18 +1114,13 @@ const StudentChat = () => {
                   </div>
 
                   {showSpatialLoungeBanner && (
-                    <div className="shrink-0 flex items-center justify-between gap-3 border-b border-border bg-muted/40 px-3 sm:px-4 py-2.5 text-xs animate-in slide-in-from-top-1 duration-200">
+                    <div className="shrink-0 flex items-center justify-between gap-3 border-b border-border bg-muted/40 px-3 sm:px-4 py-2 text-xs">
                       <div className="flex items-center gap-2.5 text-foreground min-w-0">
-                        <Radio className="h-4 w-4 animate-pulse text-primary shrink-0" />
-                        <div className="min-w-0">
-                          <p className="font-bold truncate">
-                            {activePeerParticipant?.name ? `${activePeerParticipant.name} invited you to the ` : "Your peer counselor invited you to the "}
-                            Heart-to-Heart Meadow!
-                          </p>
-                          <p className="text-[11px] text-muted-foreground truncate hidden sm:block">
-                            Talk in our private 2D meadow with spatial 3D proximity voice and ambient radio.
-                          </p>
-                        </div>
+                        <Radio className="h-4 w-4 text-primary shrink-0" />
+                        <p className="font-medium truncate">
+                          {activePeerParticipant?.name ? `${activePeerParticipant.name} invited you to the ` : "Your peer counselor invited you to the "}
+                          Heart-to-Heart Meadow
+                        </p>
                       </div>
                       <Button
                         size="sm"
@@ -1154,7 +1128,7 @@ const StudentChat = () => {
                         onClick={() => navigate(`/student/spatial-lounge?session_id=${sessionId}`)}
                       >
                         <Radio className="h-3.5 w-3.5" />
-                        <span>Join Lounge</span>
+                        <span>Enter Spatial Lounge</span>
                       </Button>
                     </div>
                   )}
