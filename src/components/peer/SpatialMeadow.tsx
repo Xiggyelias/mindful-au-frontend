@@ -923,7 +923,7 @@ export const SpatialMeadow: React.FC<SpatialMeadowProps> = ({
                   </span>
                   <span className="truncate">{peer.name}</span>
                   <span
-                    className={`hidden sm:inline text-[9px] font-medium uppercase tracking-wider shrink-0 ${
+                    className={`text-[9px] font-medium uppercase tracking-wider shrink-0 ${
                       peer.isTalking ? "text-[#2f4a33]/75" : "text-white/75"
                     }`}
                   >
@@ -996,7 +996,16 @@ export const SpatialMeadow: React.FC<SpatialMeadowProps> = ({
                 }`}
               />
             </span>
-            <span className="tracking-wide truncate">{localParticipant.name} (You)</span>
+            <span
+              className={`shrink-0 rounded-full px-1.5 py-[1px] text-[8px] font-bold uppercase tracking-[0.08em] leading-[1.4] ${
+                localParticipant.isTalking
+                  ? "bg-[#2f4a33] text-[#fdfbe8]"
+                  : "bg-primary text-primary-foreground"
+              }`}
+            >
+              You
+            </span>
+            <span className="tracking-wide truncate">{localParticipant.name}</span>
           </div>
 
           {/* Local Avatar Sprite and Ground Shadow Container */}

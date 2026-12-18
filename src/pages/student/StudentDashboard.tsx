@@ -127,7 +127,7 @@ const StudentDashboard = () => {
       // Silently catch dismiss error
     }
     setActiveSpatialLounge(null);
-    toast.success("Meadow invitation dismissed");
+    toast.success("Invitation declined. Your counselor has been told.");
   };
 
   const userName = user?.profile?.full_name || user?.email?.split('@')[0] || "Student";
@@ -387,8 +387,8 @@ const StudentDashboard = () => {
                     size="icon"
                     onClick={handleDismissLoungeBanner}
                     className="text-muted-foreground hover:text-foreground hover:bg-accent rounded-2xl w-11 h-11 shrink-0 border border-border"
-                    title="Dismiss invitation"
-                    aria-label="Dismiss invitation"
+                    title="Decline invitation"
+                    aria-label="Decline invitation"
                   >
                     <X className="w-5 h-5" />
                   </Button>

@@ -1776,11 +1776,19 @@ class ApiClient {
     };
   }
 
+  /**
+   * Clear a session's spatial lounge invitation.
+   *
+   * Both sides use this endpoint, and the server reads intent from who called it: the
+   * counselor is withdrawing their invitation, the student is declining it. `declined`
+   * reports which of the two happened.
+   */
   async cancelSessionSpatialLounge(sessionId: number | string) {
     const response = await this.client.post(`/sessions/${sessionId}/spatial-lounge/cancel`);
     return response.data as {
       success: boolean;
       active: boolean;
+      declined?: boolean;
       session_id: number;
       message?: string;
     };
@@ -1802,6 +1810,8 @@ class ApiClient {
       session_id: number;
       active: boolean;
       requested_at?: string | null;
+      /** Set when the student cleared the invitation themselves. */
+      declined_at?: string | null;
       is_peer_assigned: boolean;
       can_request: boolean;
     };

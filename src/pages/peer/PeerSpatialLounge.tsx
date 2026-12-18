@@ -85,6 +85,19 @@ export const PeerSpatialLounge = () => {
   const [isSendingInvite, setIsSendingInvite] = useState(false);
   const [isCancellingInvite, setIsCancellingInvite] = useState(false);
 
+  /**
+   * State of the invitation this meadow is waiting on.
+   *
+   * Opening the meadow is not the same thing as asking someone into it. The counselor
+   * arrives alone and stays alone until they send an invitation, which lands in the
+   * session chat; `inviteActive` is the server's view of whether that invitation is
+   * still standing, and `declinedAt` is set when the student clears it themselves.
+   */
+  const [inviteActive, setInviteActive] = useState(false);
+  const [inviteDeclinedAt, setInviteDeclinedAt] = useState<string | null>(null);
+  /** Set when the server refuses a token because no invitation is open (students only). */
+  const [loungeClosed, setLoungeClosed] = useState(false);
+
   // Audio & LiveKit State
   const [isMicActive, setIsMicActive] = useState(false);
   const [audioInputDevices, setAudioInputDevices] = useState<MediaDeviceInfo[]>([]);
@@ -248,12 +261,17 @@ export const PeerSpatialLounge = () => {
 
         const fallbackRole =
           localParticipantRef.current.role === "peer_counselor" ? "student" : "peer_counselor";
+        // The server told us this session's partner's real name and chosen avatar when we
+        // fetched our token. Apply it the moment they actually turn up, so nobody is drawn
+        // as the wrong creature while we wait for their first broadcast — but never draw
+        // them before then: a known partner is not a present one.
+        const known = partnerInfoRef.current?.id === id ? partnerInfoRef.current : null;
         return [
           ...prev,
           {
-            name: partnerInfoRef.current?.name || (fallbackRole === "student" ? "Student" : "Peer Counselor"),
-            role: fallbackRole,
-            avatar: (fallbackRole === "student" ? "dino-green" : "dino-blue") as AvatarStyle,
+            name: known?.name || (fallbackRole === "student" ? "Student" : "Peer Counselor"),
+            role: known?.role || fallbackRole,
+            avatar: (known?.avatar || (fallbackRole === "student" ? "dino-green" : "dino-blue")) as AvatarStyle,
             x: fallbackRole === "student" ? 600 : 400,
             y: 320,
             isTalking: false,
@@ -276,22 +294,31 @@ export const PeerSpatialLounge = () => {
   const [floatingReactions, setFloatingReactions] = useState<FloatingReaction[]>([]);
 
   // Cancel active meadow invitation so it disappears from student dashboard
+  /**
+   * Withdraw a standing invitation without leaving.
+   *
+   * This used to bounce the counselor back to their dashboard, which conflated two
+   * separate things: taking back the invitation, and leaving the meadow. Withdrawing
+   * now simply closes the door again and leaves you where you are — "Back to Chat" is
+   * how you leave.
+   */
   const handleCancelInvite = useCallback(async () => {
     if (!sessionId) return;
     try {
       setIsCancellingInvite(true);
       await api.cancelSessionSpatialLounge(sessionId);
+      setInviteActive(false);
+      setInviteDeclinedAt(null);
       toast.success(
-        `Meadow invitation cancelled for ${partnerInfo?.name || "student"}.`,
+        `Invitation withdrawn. ${partnerInfo?.name || "The student"} can no longer join.`,
         { id: "meadow-cancel-invite" }
       );
-      navigate("/peer/dashboard");
     } catch (err: unknown) {
-      toast.error(getApiErrorMessage(err, "Failed to cancel invitation"), { id: "meadow-cancel-invite" });
+      toast.error(getApiErrorMessage(err, "Failed to withdraw invitation"), { id: "meadow-cancel-invite" });
     } finally {
       setIsCancellingInvite(false);
     }
-  }, [sessionId, partnerInfo?.name, navigate]);
+  }, [sessionId, partnerInfo?.name]);
 
   // Navigation back to chat
   const handleBackToChat = useCallback(() => {
@@ -391,10 +418,12 @@ export const PeerSpatialLounge = () => {
         const students = await api.getPeerAssignedStudents();
         setAssignedStudents(students);
 
-        // Auto-link silently when exactly 1 assigned student is present (header already displays Linked: name)
+        // Auto-link silently when exactly 1 assigned student is present (header already
+        // displays Linked: name). Linking only decides WHOSE meadow this is — it does not
+        // invite them. Opening the lounge used to fire the invitation off on your behalf,
+        // so a counselor who just wanted to look around had already pinged their student.
         if (autoLinkIfSingle && !sessionId && students.length === 1) {
           const single = students[0];
-          void api.requestSessionSpatialLounge(single.session_id).catch(() => {});
           navigate(`/peer/spatial-lounge?session_id=${single.session_id}`, { replace: true });
         } else if (autoLinkIfSingle && !sessionId && students.length > 1) {
           // If multiple students and none selected, open linker modal for choice
@@ -410,30 +439,31 @@ export const PeerSpatialLounge = () => {
   );
 
   // Link / Switch to an assigned student
-  const handleSelectStudent = async (student: AssignedStudentItem) => {
-    try {
-      toast.loading(`Linking with ${student.student_name}...`, { id: "link-student" });
-      await api.requestSessionSpatialLounge(student.session_id);
-      toast.success(`Linked with ${student.student_name}! Meadow invitation sent.`, { id: "link-student" });
-      navigate(`/peer/spatial-lounge?session_id=${student.session_id}`);
-      void fetchAssignedStudents(false);
-    } catch (err: unknown) {
-      toast.error(getApiErrorMessage(err, "Failed to link with student"), { id: "link-student" });
-    }
+  const handleSelectStudent = (student: AssignedStudentItem) => {
+    setInviteActive(false);
+    setInviteDeclinedAt(null);
+    setShowLinkerModal(false);
+    toast.success(`Meadow linked with ${student.student_name}.`, { id: "link-student" });
+    navigate(`/peer/spatial-lounge?session_id=${student.session_id}`);
+    void fetchAssignedStudents(false);
   };
 
-  // Resend meadow invitation ping to student
-  const handleResendInvite = async () => {
+  /** Send (or re-send) the in-chat invitation that lets the student into this meadow. */
+  const handleSendInvite = async (isReminder = false) => {
     if (!sessionId) return;
     try {
       setIsSendingInvite(true);
       await api.requestSessionSpatialLounge(sessionId);
+      setInviteActive(true);
+      setInviteDeclinedAt(null);
       toast.success(
-        `Invitation ping re-sent to ${partnerInfo?.name || "student"}.`,
-        { id: "meadow-resend-invite" }
+        isReminder
+          ? `Reminder sent to ${partnerInfo?.name || "your student"}.`
+          : `Invitation sent to ${partnerInfo?.name || "your student"} in your chat.`,
+        { id: "meadow-send-invite" }
       );
     } catch (err: unknown) {
-      toast.error(getApiErrorMessage(err, "Failed to send invitation ping"), { id: "meadow-resend-invite" });
+      toast.error(getApiErrorMessage(err, "Failed to send the invitation"), { id: "meadow-send-invite" });
     } finally {
       setIsSendingInvite(false);
     }
@@ -445,6 +475,40 @@ export const PeerSpatialLounge = () => {
       void fetchAssignedStudents(true);
     }
   }, [isPeerCounselor]);
+
+  /**
+   * Keep the invitation panel in step with the server.
+   *
+   * The counselor is sitting in an empty meadow waiting on someone else's decision, so
+   * the panel cannot be driven by local state alone: the student may accept, clear the
+   * invitation from their side, or let it lapse, and none of that reaches this tab.
+   */
+  useEffect(() => {
+    if (!isPeerCounselor || !sessionId) return;
+    let cancelled = false;
+
+    const readInviteStatus = async () => {
+      try {
+        const status = await api.getSessionSpatialLoungeStatus(sessionId);
+        if (cancelled) return;
+        setInviteActive(Boolean(status.active));
+        setInviteDeclinedAt(status.declined_at ?? null);
+      } catch {
+        // Background poll: a blip here must not interrupt a conversation.
+      }
+    };
+
+    void readInviteStatus();
+    const interval = setInterval(readInviteStatus, 8000);
+    const handleFocus = () => void readInviteStatus();
+    window.addEventListener("focus", handleFocus);
+
+    return () => {
+      cancelled = true;
+      clearInterval(interval);
+      window.removeEventListener("focus", handleFocus);
+    };
+  }, [isPeerCounselor, sessionId]);
 
   // Initialize Spatial Audio Manager & enumerate devices
   useEffect(() => {
@@ -588,11 +652,25 @@ export const PeerSpatialLounge = () => {
         }
 
         if (sessionId) {
-          // Session-bound 1-on-1 private lounge
-          res = await api.getSessionSpatialLoungeToken(sessionId, {
-            avatar: savedProfile?.avatar || localParticipantRef.current.avatar,
-            explicit_avatar: Boolean(savedProfile?.avatar),
-          });
+          // Session-bound 1-on-1 private lounge. The server refuses a student a token
+          // while no invitation is standing, so a stale link or a bookmarked URL cannot
+          // drop someone into a counselor's meadow unannounced.
+          try {
+            res = await api.getSessionSpatialLoungeToken(sessionId, {
+              avatar: savedProfile?.avatar || localParticipantRef.current.avatar,
+              explicit_avatar: Boolean(savedProfile?.avatar),
+            });
+            if (!isCancelled) setLoungeClosed(false);
+          } catch (tokenErr: any) {
+            if (tokenErr?.response?.status === 409) {
+              if (!isCancelled) {
+                setLoungeClosed(true);
+                setIsLoadingSession(false);
+              }
+              return;
+            }
+            throw tokenErr;
+          }
         } else if (isPeerCounselor) {
           // Generic lounge for peer counselor if no session specified
           res = await api.getSpatialLoungeToken({
@@ -649,22 +727,16 @@ export const PeerSpatialLounge = () => {
           });
           const partnerAvatar = (res.assigned_partner.avatar || (isPeerCounselor ? "dino-green" : "dino-blue")) as AvatarStyle;
 
-          // Seed the partner into the participant list from the server's record.
+          // The partner is NOT seeded into the participant list here.
           //
-          // Without this the partner only ever entered through a presence/broadcast event,
-          // whose creation branch guesses the avatar from the role (dino-green/dino-blue).
-          // Anyone who had chosen a different avatar therefore appeared to their partner as
-          // the wrong creature while seeing themselves as the right one — the two screens
-          // disagreed about who was who. The server knows the real avatar, so use it, and
-          // let later move payloads correct the position.
-          if (partnerId) {
-            upsertRemoteParticipant(partnerId, {
-              name: res.assigned_partner.name,
-              role: res.assigned_partner.role || (isPeerCounselor ? "student" : "peer_counselor"),
-              avatar: partnerAvatar,
-            });
-          }
-
+          // Knowing who a meadow is paired with is not the same as that person being in
+          // it. Seeding them drew a full avatar, name tag and all, for someone who had
+          // never arrived: the counselor opened the meadow and was shown their student
+          // standing on the grass, the status pill switched from "Waiting" to "Walk
+          // closer to hear", and the invite controls — which only render while the
+          // meadow is empty — never appeared at all. What the server gives us is their
+          // name and chosen avatar, which `upsertRemoteParticipant` now applies when
+          // they genuinely turn up.
           setChatMessages((prev) => [
             ...prev,
             {
@@ -672,7 +744,9 @@ export const PeerSpatialLounge = () => {
               senderId: "system",
               senderName: "Heart-to-Heart Meadow",
               avatar: partnerAvatar,
-              text: `Paired with ${res.assigned_partner.name}. Waiting for them to enter the meadow...`,
+              text: isPeerCounselor
+                ? `This meadow is paired with ${res.assigned_partner.name}. Invite them when you are ready to talk.`
+                : `${res.assigned_partner.name} opened this meadow. They will appear as soon as they walk in.`,
               timestamp: "Just now",
             },
           ]);
@@ -1519,13 +1593,15 @@ export const PeerSpatialLounge = () => {
             if (map.has(pid)) return;
             sawNewOnlinePeer = true;
             remoteSenderIdRef.current = pid;
+            const knownPartner = partnerInfoRef.current?.id === pid ? partnerInfoRef.current : null;
             map.set(pid, {
               id: pid,
               name:
-                partnerInfoRef.current?.name ||
+                knownPartner?.name ||
                 (fallbackRole === "student" ? "Student" : "Peer Counselor"),
-              role: fallbackRole,
-              avatar: (fallbackRole === "student" ? "dino-green" : "dino-blue") as AvatarStyle,
+              role: knownPartner?.role || fallbackRole,
+              avatar: (knownPartner?.avatar ||
+                (fallbackRole === "student" ? "dino-green" : "dino-blue")) as AvatarStyle,
               x: fallbackRole === "student" ? 600 : 400,
               y: 320,
               isTalking: false,
@@ -2101,6 +2177,9 @@ export const PeerSpatialLounge = () => {
   };
 
   // Calculate nearby participants within hearing circle
+  /** "Invite Ebubechi" reads better on a button than the student's full legal name. */
+  const partnerFirstName = partnerInfo?.name?.trim().split(/\s+/)[0] || "them";
+
   const nearbyPeers = useMemo(() => {
     return participants.filter((p) => {
       const d = Math.hypot(p.x - localParticipant.x, p.y - localParticipant.y);
@@ -2209,6 +2288,112 @@ export const PeerSpatialLounge = () => {
     </div>
   );
 
+  /**
+   * The invitation panel, shared by the standard and fullscreen layouts.
+   *
+   * It renders only while the meadow is genuinely empty, which is now a real
+   * condition rather than a cosmetic one: the partner is no longer drawn into the
+   * scene before they arrive.
+   */
+  const renderInvitePanel = (bottomClass = "bottom-3 sm:bottom-4") => (
+    <>
+      {/* Invitation panel.
+          Opening a meadow and asking someone into it are two separate acts, and the
+          panel only exists while the second has not happened: the moment the partner
+          actually walks in, `participants` is non-empty and this disappears. */}
+      {sessionId && partnerInfo && participants.length === 0 && !loungeClosed && (
+        <div className={`pointer-events-none absolute inset-x-0 z-30 flex justify-center px-3 ${bottomClass}`}>
+          <div className="pointer-events-auto w-full max-w-md rounded-2xl border border-white/15 bg-black/70 p-3.5 text-white shadow-2xl backdrop-blur-xl">
+            {isPeerCounselor ? (
+              <>
+                <p className="text-sm font-semibold">
+                  {inviteDeclinedAt
+                    ? `${partnerInfo.name} declined for now`
+                    : inviteActive
+                    ? `Waiting for ${partnerInfo.name}`
+                    : "Only you are in this meadow"}
+                </p>
+                <p className="mt-1 text-xs leading-relaxed text-white/70">
+                  {inviteDeclinedAt
+                    ? "They cleared the invitation. You can ask again whenever it suits."
+                    : inviteActive
+                    ? "The invitation is waiting in your chat with them. They appear here the moment they walk in."
+                    : `${partnerInfo.name} cannot enter until you invite them. The invitation goes to your chat.`}
+                </p>
+                <div className="mt-3 flex flex-wrap items-center gap-2">
+                  <Button
+                    size="sm"
+                    onClick={() => void handleSendInvite(inviteActive)}
+                    disabled={isSendingInvite}
+                    className="h-8 rounded-full bg-primary px-3.5 text-xs font-semibold text-primary-foreground hover:bg-primary/90"
+                  >
+                    {isSendingInvite ? (
+                      <Loader2 className="mr-1.5 h-3.5 w-3.5 animate-spin" />
+                    ) : (
+                      <Send className="mr-1.5 h-3.5 w-3.5" />
+                    )}
+                    {inviteActive
+                      ? "Send a reminder"
+                      : inviteDeclinedAt
+                      ? "Ask again"
+                      : `Invite ${partnerFirstName}`}
+                  </Button>
+                  {inviteActive && (
+                    <Button
+                      size="sm"
+                      variant="ghost"
+                      onClick={() => void handleCancelInvite()}
+                      disabled={isCancellingInvite}
+                      className="h-8 rounded-full px-3 text-xs font-medium text-white/70 hover:bg-white/10 hover:text-white"
+                    >
+                      Withdraw
+                    </Button>
+                  )}
+                </div>
+              </>
+            ) : (
+              <>
+                <p className="text-sm font-semibold">Waiting for {partnerInfo.name}</p>
+                <p className="mt-1 text-xs leading-relaxed text-white/70">
+                  You are the only one here. They appear as soon as they walk in.
+                </p>
+              </>
+            )}
+          </div>
+        </div>
+      )}
+    </>
+  );
+
+  const renderClosedNotice = () => (
+    <>
+    {/* A student who followed a stale or guessed link: the server refused a token
+          because no invitation is standing, so say so plainly instead of dropping
+          them into an empty field with a dead microphone. */}
+      {loungeClosed && (
+        <div className="absolute inset-0 z-40 flex items-center justify-center bg-background/80 p-4 backdrop-blur-sm">
+          <div className="w-full max-w-sm rounded-2xl border border-border bg-card p-5 text-center shadow-2xl">
+            <div className="mx-auto mb-3 flex h-11 w-11 items-center justify-center rounded-xl bg-muted text-muted-foreground">
+              <Shield className="h-5 w-5" />
+            </div>
+            <h2 className="text-sm font-bold text-foreground">This meadow is not open</h2>
+            <p className="mt-1.5 text-xs leading-relaxed text-muted-foreground">
+              Your peer counselor has not invited you in. When they do, an invitation
+              appears in your chat with them.
+            </p>
+            <Button
+              onClick={handleBackToChat}
+              size="sm"
+              className="mt-4 h-8 rounded-full px-4 text-xs font-semibold"
+            >
+              Back to chat
+            </Button>
+          </div>
+        </div>
+      )}
+    </>
+  );
+
   // Dedicated Fullscreen Layout: 100vw x 100dvh Edge-to-Edge Gaming / Lounge Experience
   if (isFullscreen) {
     return (
@@ -2231,6 +2416,8 @@ export const PeerSpatialLounge = () => {
                 {partnerInfo ? (
                   participants.length > 0 ? (
                     nearbyPeers.length > 0 ? "In hearing range" : "Walk closer to hear"
+                  ) : isPeerCounselor && !inviteActive ? (
+                    "Only you are here"
                   ) : (
                     `Waiting for ${partnerInfo.name}`
                   )
@@ -2238,28 +2425,6 @@ export const PeerSpatialLounge = () => {
                   "Private meadow"
                 )}
               </span>
-              {isPeerCounselor && sessionId && partnerInfo && participants.length === 0 && (
-                <div className="flex items-center gap-1 pl-1 border-l border-white/15 shrink-0">
-                  <button
-                    type="button"
-                    onClick={handleResendInvite}
-                    disabled={isSendingInvite}
-                    className="text-[11px] font-medium px-2 py-0.5 rounded-full bg-white/10 hover:bg-white/20 text-white transition-colors disabled:opacity-50"
-                    title="Re-send invitation ping"
-                  >
-                    {isSendingInvite ? "…" : "Ping"}
-                  </button>
-                  <button
-                    type="button"
-                    onClick={handleCancelInvite}
-                    disabled={isCancellingInvite}
-                    className="text-[11px] font-medium px-2 py-0.5 rounded-full hover:bg-destructive/30 text-white/75 hover:text-white transition-colors disabled:opacity-50"
-                    title="Cancel invitation"
-                  >
-                    Cancel
-                  </button>
-                </div>
-              )}
             </div>
           </div>
 
@@ -2335,7 +2500,9 @@ export const PeerSpatialLounge = () => {
             isFullscreen={true}
           />
 
+          {renderInvitePanel("bottom-44 sm:bottom-36 lg:bottom-28")}
 
+          {renderClosedNotice()}
         </div>
 
         {/* Floating Bottom Audio Controls Dock */}
@@ -2544,6 +2711,8 @@ export const PeerSpatialLounge = () => {
                       ) : (
                         <span>Walk closer to hear</span>
                       )
+                    ) : isPeerCounselor && !inviteActive ? (
+                      <span className="text-white/90">Only you are here</span>
                     ) : (
                       <span className="text-white/90">
                         Waiting for {partnerInfo.name}
@@ -2553,29 +2722,6 @@ export const PeerSpatialLounge = () => {
                     <span>Private meadow</span>
                   )}
                 </span>
-
-                {isPeerCounselor && sessionId && partnerInfo && participants.length === 0 && (
-                  <div className="flex items-center gap-1 pl-2 border-l border-white/15 shrink-0">
-                    <button
-                      type="button"
-                      onClick={handleResendInvite}
-                      disabled={isSendingInvite}
-                      className="text-[11px] font-medium px-2 py-0.5 rounded-full bg-white/10 hover:bg-white/20 text-white transition-colors disabled:opacity-50"
-                      title="Re-send invitation ping"
-                    >
-                      {isSendingInvite ? "…" : "Ping"}
-                    </button>
-                    <button
-                      type="button"
-                      onClick={handleCancelInvite}
-                      disabled={isCancellingInvite}
-                      className="text-[11px] font-medium px-2 py-0.5 rounded-full hover:bg-destructive/30 text-white/75 hover:text-white transition-colors disabled:opacity-50"
-                      title="Cancel invitation"
-                    >
-                      Cancel
-                    </button>
-                  </div>
-                )}
               </div>
 
               {audioPlaybackBlocked && (
@@ -2589,6 +2735,10 @@ export const PeerSpatialLounge = () => {
                 </Button>
               )}
             </div>
+
+            {renderInvitePanel()}
+
+            {renderClosedNotice()}
           </div>
 
           {/* Bottom Controls Bar */}

@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useLayoutEffect, useRef } from "react";
+import React, { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Virtuoso } from "react-virtuoso";
 import { Shield, Loader2, Trash2, MessageSquare, ArrowDown, AlertTriangle, RefreshCw, Check, CheckCheck, Lock, Radio } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -18,6 +18,91 @@ import {
 import { ChatMessage, ENCRYPTED_FALLBACK } from "@/hooks/useEncryptedChat";
 import { useVirtuosoFirstItemIndex } from "@/hooks/useVirtuosoFirstItemIndex";
 import { Session } from "@/hooks/useChatSession";
+import { api, getApiErrorMessage } from "@/lib/api";
+import { toast } from "sonner";
+
+/**
+ * The in-chat spatial lounge invitation.
+ *
+ * A counselor opening the meadow is only half of a join: the student has to agree to
+ * walk in. This bubble is where that decision is made, so it offers both answers —
+ * declining clears the invitation server-side, which both closes the door again and
+ * tells the waiting counselor what happened, instead of leaving them watching an
+ * empty field with no idea whether anyone is coming.
+ */
+const SpatialLoungeInvite: React.FC<{
+  text: string;
+  sessionId: string;
+  isPeer: boolean;
+  isMe: boolean;
+}> = ({ text, sessionId, isPeer, isMe }) => {
+  const [declined, setDeclined] = useState(false);
+  const [isDeclining, setIsDeclining] = useState(false);
+
+  const loungeUrl = isPeer
+    ? `/peer/spatial-lounge?session_id=${sessionId}`
+    : `/student/spatial-lounge?session_id=${sessionId}`;
+
+  const handleDecline = async () => {
+    try {
+      setIsDeclining(true);
+      await api.cancelSessionSpatialLounge(sessionId);
+      setDeclined(true);
+      toast.success("Invitation declined. Your counselor has been told.", {
+        id: "meadow-decline",
+      });
+    } catch (err: unknown) {
+      toast.error(getApiErrorMessage(err, "Could not decline the invitation"), {
+        id: "meadow-decline",
+      });
+    } finally {
+      setIsDeclining(false);
+    }
+  };
+
+  return (
+    <div className="space-y-2 py-0.5">
+      <p className="whitespace-pre-wrap break-words text-sm">{text}</p>
+      {sessionId && !declined && (
+        <div className="flex flex-wrap items-center gap-2 pt-1">
+          <a
+            href={loungeUrl}
+            className={cn(
+              "inline-flex items-center gap-2 rounded-xl font-semibold text-xs px-3.5 py-1.5 shadow-sm transition-all",
+              isMe
+                ? "bg-primary-foreground text-primary hover:bg-primary-foreground/90"
+                : "bg-primary text-primary-foreground hover:bg-primary/90"
+            )}
+          >
+            <Radio className="w-3.5 h-3.5" />
+            <span>{isPeer ? "Enter Spatial Lounge" : "Join the meadow"}</span>
+          </a>
+          {!isPeer && (
+            <button
+              type="button"
+              onClick={() => void handleDecline()}
+              disabled={isDeclining}
+              className={cn(
+                "inline-flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-medium transition-colors disabled:opacity-60",
+                isMe
+                  ? "text-primary-foreground/80 hover:bg-primary-foreground/15 hover:text-primary-foreground"
+                  : "text-muted-foreground hover:bg-muted hover:text-foreground"
+              )}
+            >
+              {isDeclining && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
+              <span>Not now</span>
+            </button>
+          )}
+        </div>
+      )}
+      {declined && (
+        <p className="text-xs italic text-muted-foreground pt-0.5">
+          You declined this invitation.
+        </p>
+      )}
+    </div>
+  );
+};
 
 /** Returns WhatsApp-style centered date headers: "Today", "Yesterday", or full formatted date. */
 const formatDateGroupLabel = (dateString: string): string => {
@@ -153,30 +238,14 @@ const MessageBubble = React.memo(
       if (typeof content === 'string' && content.includes('Heart-to-Heart Spatial Lounge')) {
         const isPeer = currentUserRole === 'peer_counselor';
         const sId = conversationKey || (msg.case_id ? String(msg.case_id) : '');
-        const loungeUrl = isPeer
-          ? `/peer/spatial-lounge?session_id=${sId}`
-          : `/student/spatial-lounge?session_id=${sId}`;
         const cleanInviteText = content.replace(/^🌿\s*/, "").replace("Join Spatial Lounge", "Enter Spatial Lounge");
         return (
-          <div className="space-y-2 py-0.5">
-            <p className="whitespace-pre-wrap break-words text-sm">{cleanInviteText}</p>
-            {sId && (
-              <div className="pt-1">
-                <a
-                  href={loungeUrl}
-                  className={cn(
-                    "inline-flex items-center gap-2 rounded-xl font-semibold text-xs px-3.5 py-1.5 shadow-sm transition-all",
-                    isMe
-                      ? "bg-primary-foreground text-primary hover:bg-primary-foreground/90"
-                      : "bg-primary text-primary-foreground hover:bg-primary/90"
-                  )}
-                >
-                  <Radio className="w-3.5 h-3.5" />
-                  <span>Enter Spatial Lounge</span>
-                </a>
-              </div>
-            )}
-          </div>
+          <SpatialLoungeInvite
+            text={cleanInviteText}
+            sessionId={sId}
+            isPeer={isPeer}
+            isMe={isMe}
+          />
         );
       }
       return <p className="whitespace-pre-wrap break-words">{content}</p>;
