@@ -5,6 +5,23 @@ Mindful AU is a counseling platform with role-based access for students, staff, 
 Full cross-repo manual: `../CMS_MANUAL.md`  
 If this repository sits next to `mindful-au-backend` under a shared parent, see also `../README.md` for a workspace overview.
 
+## Documentation
+
+Client documentation is in [`docs/`](docs/README.md). System, API, deployment,
+security and operational documentation lives in `mindful-au-backend/docs/`.
+
+| | |
+| --- | --- |
+| For students | [docs/USER-GUIDE-STUDENT.md](docs/USER-GUIDE-STUDENT.md) |
+| For peer counsellors | [docs/USER-GUIDE-PEER-COUNSELLOR.md](docs/USER-GUIDE-PEER-COUNSELLOR.md) |
+| For counsellors | [docs/USER-GUIDE-COUNSELLOR.md](docs/USER-GUIDE-COUNSELLOR.md) |
+| For administrators | [docs/USER-GUIDE-ADMIN.md](docs/USER-GUIDE-ADMIN.md) |
+| For developers | [docs/FRONTEND-GUIDE.md](docs/FRONTEND-GUIDE.md) · [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) · [docs/AI-WELLNESS-CHAT.md](docs/AI-WELLNESS-CHAT.md) |
+| Deploying | [deploy/DOKPLOY.md](deploy/DOKPLOY.md) |
+
+The sections below are a quick reference; the documents above are authoritative
+where the two differ.
+
 ## Portals
 
 - `Student Portal`: dashboard, chat, appointments, wellness check-ins, AI support, video sessions, diagnostic assessment, history.
