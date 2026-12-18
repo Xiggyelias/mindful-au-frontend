@@ -51,6 +51,19 @@ type PeerFilter = "all" | "assigned" | "unassigned";
 const readArrayResult = (result: PromiseSettledResult<unknown>) =>
   result.status === "fulfilled" && Array.isArray(result.value) ? result.value : [];
 
+/**
+ * The five summary cards share one neutral surface.
+ *
+ * Four of them used to carry a tinted wash — success, warning, info, muted — chosen so
+ * the cards differed from one another rather than to say anything about the figures.
+ * Two faults followed. The wash is also a `bg-*` class, so it overrode the `bg-card`
+ * surface beside it; and on "High Risk" an amber wash sat behind a destructive number
+ * and a destructive icon tile, so the card contradicted itself. The figure and its icon
+ * tile already carry the status hue, which is where the meaning belongs.
+ */
+const statCardClass =
+  "h-full rounded-2xl border border-border bg-card p-5 shadow-sm hover:shadow-md transition-all duration-300 flex flex-col justify-between relative overflow-hidden";
+
 const AdminStudents = () => {
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const { user } = useAuth();
@@ -635,7 +648,7 @@ const AdminStudents = () => {
 
           <div className="grid gap-4 grid-cols-1 sm:grid-cols-2 lg:grid-cols-5">
             {/* Card 1: Total Students */}
-            <div className="h-full rounded-2xl border border-border bg-card p-5 shadow-sm hover:shadow-md transition-all duration-300 flex flex-col justify-between relative overflow-hidden">
+            <div className={statCardClass}>
               <div className="flex items-start justify-between">
                 <div>
                   <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">Total Students</p>
@@ -647,7 +660,7 @@ const AdminStudents = () => {
               </div>
             </div>
             {/* Card 2: Active */}
-            <div className="h-full rounded-2xl border border-border bg-card p-5 shadow-sm hover:shadow-md transition-all duration-300 flex flex-col justify-between relative overflow-hidden bg-gradient-to-br from-success/20 to-transparent">
+            <div className={statCardClass}>
               <div className="flex items-start justify-between">
                 <div>
                   <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">Active</p>
@@ -659,7 +672,7 @@ const AdminStudents = () => {
               </div>
             </div>
             {/* Card 3: High Risk */}
-            <div className="h-full rounded-2xl border border-border bg-card p-5 shadow-sm hover:shadow-md transition-all duration-300 flex flex-col justify-between relative overflow-hidden bg-gradient-to-br from-warning/20 to-transparent">
+            <div className={statCardClass}>
               <div className="flex items-start justify-between">
                 <div>
                   <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">High Risk</p>
@@ -671,7 +684,7 @@ const AdminStudents = () => {
               </div>
             </div>
             {/* Card 4: Peer Supervised */}
-            <div className="h-full rounded-2xl border border-border bg-card p-5 shadow-sm hover:shadow-md transition-all duration-300 flex flex-col justify-between relative overflow-hidden bg-gradient-to-br from-info/20 to-transparent">
+            <div className={statCardClass}>
               <div className="flex items-start justify-between">
                 <div>
                   <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">Peer Supervised</p>
@@ -683,7 +696,7 @@ const AdminStudents = () => {
               </div>
             </div>
             {/* Card 5: Pending Approval */}
-            <div className="h-full rounded-2xl border border-border bg-card p-5 shadow-sm hover:shadow-md transition-all duration-300 flex flex-col justify-between relative overflow-hidden bg-gradient-to-br from-muted/20 to-transparent">
+            <div className={statCardClass}>
               <div className="flex items-start justify-between">
                 <div>
                   <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">Pending Approval</p>

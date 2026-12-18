@@ -7,6 +7,7 @@ import { Label } from "@/components/ui/label";
 import {
   AuthGlassCard,
   AuthPageShell,
+  authAccentPillClass,
   authCtaClass,
   authIconTileClass,
   authInputClass,
@@ -133,7 +134,7 @@ const CounselorRegister = () => {
                 className={cn(
                   "h-10 rounded-full border text-sm font-medium transition-all duration-200",
                   role === "counselor"
-                    ? "border-transparent bg-gradient-to-r from-[#f0746e] to-[#dc3d48] text-white shadow-[0_0_20px_-6px_rgba(240,104,104,0.7)]"
+                    ? authAccentPillClass
                     : "border-border/70 bg-background/50 text-muted-foreground hover:bg-muted dark:border-white/[0.16] dark:bg-white/[0.06] dark:text-white/75 dark:hover:bg-white/[0.12] dark:hover:text-white"
                 )}
               >
@@ -145,7 +146,7 @@ const CounselorRegister = () => {
                 className={cn(
                   "h-10 rounded-full border text-sm font-medium transition-all duration-200",
                   role === "peer_counselor"
-                    ? "border-transparent bg-gradient-to-r from-[#f0746e] to-[#dc3d48] text-white shadow-[0_0_20px_-6px_rgba(240,104,104,0.7)]"
+                    ? authAccentPillClass
                     : "border-border/70 bg-background/50 text-muted-foreground hover:bg-muted dark:border-white/[0.16] dark:bg-white/[0.06] dark:text-white/75 dark:hover:bg-white/[0.12] dark:hover:text-white"
                 )}
               >

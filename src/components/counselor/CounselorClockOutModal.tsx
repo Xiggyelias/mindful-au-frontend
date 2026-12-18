@@ -142,7 +142,7 @@ export function CounselorClockOutModal({
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="flex max-h-[90dvh] w-[calc(100vw-1.5rem)] max-w-lg flex-col gap-0 overflow-hidden rounded-2xl border-border bg-background p-0 shadow-2xl sm:rounded-3xl">
-        <DialogHeader className="shrink-0 border-b border-border/50 bg-gradient-to-br from-info/10 via-primary/5 to-transparent p-4 pr-12 text-left sm:p-6 sm:pr-14">
+        <DialogHeader className="shrink-0 border-b border-border/50 bg-gradient-to-br from-primary/10 via-primary/5 to-transparent p-4 pr-12 text-left sm:p-6 sm:pr-14">
           <div className="flex items-start gap-3 sm:items-center">
             <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-2xl bg-primary/15 text-primary shadow-inner sm:h-10 sm:w-10">
               <Moon className="h-4 w-4 sm:h-5 sm:w-5" />

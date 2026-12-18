@@ -25,8 +25,27 @@ export const authInputClass =
 export const authLabelClass =
   "text-xs font-medium uppercase tracking-[0.08em] text-foreground/85 dark:text-white/80";
 
+/**
+ * The one spelling of the auth accent.
+ *
+ * This warm red is the landing page's accent, carried into the auth screens so the
+ * two read as one product. It lived only inside `authCtaClass`, so anything else
+ * that wanted it — a selected segment, an inline action — re-typed the hex codes by
+ * hand and promptly drifted: the counselor register control had lost the middle
+ * stop and carried a different glow. Everything that needs the accent now composes
+ * it from here.
+ */
+const AUTH_ACCENT_GRADIENT = "bg-gradient-to-r from-[#f0746e] via-[#ea565c] to-[#dc3d48]";
+
+/** The accent on a small surface: a selected segment, an inline action button. */
+export const authAccentPillClass =
+  `border-transparent ${AUTH_ACCENT_GRADIENT} text-white shadow-[0_6px_18px_-8px_rgba(220,61,72,0.6)] transition-[filter,box-shadow] duration-200 hover:brightness-110`;
+
+/** Accent-coloured text and icons, matching `authLinkClass`. */
+export const authAccentTextClass = "text-primary dark:text-[#f6a5a0]";
+
 export const authCtaClass =
-  "h-11 w-full rounded-full border-0 bg-gradient-to-r from-[#f0746e] via-[#ea565c] to-[#dc3d48] px-5 text-sm font-semibold text-white shadow-[0_8px_24px_-8px_rgba(220,61,72,0.55)] transition-[transform,filter,box-shadow] duration-200 hover:-translate-y-px hover:brightness-110 hover:shadow-[0_10px_28px_-6px_rgba(220,61,72,0.65)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#f28482] focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:opacity-55 disabled:shadow-none disabled:hover:translate-y-0 disabled:hover:brightness-100";
+  `h-11 w-full rounded-full border-0 ${AUTH_ACCENT_GRADIENT} px-5 text-sm font-semibold text-white shadow-[0_8px_24px_-8px_rgba(220,61,72,0.55)] transition-[transform,filter,box-shadow] duration-200 hover:-translate-y-px hover:brightness-110 hover:shadow-[0_10px_28px_-6px_rgba(220,61,72,0.65)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#f28482] focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:opacity-55 disabled:shadow-none disabled:hover:translate-y-0 disabled:hover:brightness-100`;
 
 export const authSecondaryBtnClass =
   "h-10 w-full rounded-full border border-border/70 bg-background/50 text-sm font-medium text-foreground transition-colors hover:bg-muted dark:border-white/20 dark:bg-white/[0.07] dark:text-white/90 dark:hover:bg-white/[0.12]";

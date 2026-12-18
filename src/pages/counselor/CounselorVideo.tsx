@@ -1471,7 +1471,7 @@ const CounselorVideo = () => {
                                 style={{ transform: "scaleX(-1)" }}
                               />
                             ) : (
-                              <div className="flex h-full flex-col items-center justify-center gap-2 bg-slate-900/90 px-3 text-center text-white/85">
+                              <div className="flex h-full flex-col items-center justify-center gap-2 bg-black/80 px-3 text-center text-white/85">
                                 {isVideoOff ? (
                                   <VideoOff className="h-6 w-6" />
                                 ) : isAudioOnly ? (

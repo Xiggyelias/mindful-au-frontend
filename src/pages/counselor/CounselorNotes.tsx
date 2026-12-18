@@ -586,9 +586,9 @@ const CounselorNotes = () => {
                             <Badge
                               className={cn(
                                 "text-[10px] px-1.5 py-0 uppercase font-bold w-fit border",
-                                row.riskLevel === "critical"
+                                row.riskLevel === "critical" || row.riskLevel === "high"
                                   ? "pill-danger"
-                                  : row.riskLevel === "high"
+                                  : row.riskLevel === "medium"
                                     ? "pill-warning"
                                     : "pill-success"
                               )}
@@ -679,9 +679,10 @@ const CounselorNotes = () => {
                           variant="outline"
                           className={cn(
                             "uppercase text-[10px]",
-                            selectedSession.riskLevel === "critical"
+                            selectedSession.riskLevel === "critical" ||
+                            selectedSession.riskLevel === "high"
                               ? "border-destructive/40 text-destructive"
-                              : selectedSession.riskLevel === "high"
+                              : selectedSession.riskLevel === "medium"
                                 ? "border-warning/40 text-warning"
                                 : "border-success/40 text-success"
                           )}

@@ -277,20 +277,17 @@ const getInitials = (name: string) => {
   return `${parts[0][0] ?? ""}${parts[1][0] ?? ""}`.toUpperCase();
 };
 
-const getUserColor = (name: string) => {
-  const colors = [
-    "bg-info-surface text-info-on-surface border border-info-outline",
-    "bg-primary/15 text-primary border border-primary/25",
-    "bg-success-surface text-success-on-surface border border-success-outline",
-    "bg-warning-surface text-warning-on-surface border border-warning-outline",
-    "bg-muted text-foreground border border-border",
-  ];
-  let hash = 0;
-  for (let i = 0; i < name.length; i++) {
-    hash = name.charCodeAt(i) + ((hash << 5) - hash);
-  }
-  return colors[Math.abs(hash) % colors.length];
-};
+/**
+ * One neutral treatment for every student avatar.
+ *
+ * This used to hash the student's name into one of five tinted surfaces, two of which
+ * were warning amber and success green — the very hues this page uses a few pixels away
+ * to report risk level. A counselor scanning the conversation list saw an amber avatar
+ * beside a student whose risk was low, purely because of how their name hashed. The
+ * initials identify the student; the tint only misled, so there is no longer one.
+ */
+const getUserColor = (_name: string) =>
+  "bg-muted text-foreground border border-border";
 
 const CounselorMessages = () => {
   const { confirm, prompt } = useConfirm();
@@ -385,7 +382,7 @@ const CounselorMessages = () => {
 
     const riskColorMap: Record<string, string> = {
       critical: "text-destructive",
-      high: "text-warning",
+      high: "text-destructive",
       medium: "text-warning",
       elevated: "text-warning",
       low: "text-success",
@@ -2267,7 +2264,7 @@ const CounselorMessages = () => {
 
               {/* Session Prep Briefing Panel */}
               {briefOpen && !isPeerCounselor && selectedChat?.studentId && (
-                <div className="shrink-0 border-b border-border/60 bg-gradient-to-r from-info/80 via-background to-success/50 px-4 py-3 animate-in slide-in-from-top-1 duration-200">
+                <div className="shrink-0 border-b border-border/60 bg-muted/40 px-4 py-3 animate-in slide-in-from-top-1 duration-200">
                   {briefLoading && !briefData ? (
                     <div className="flex items-center gap-2 text-xs text-muted-foreground">
                       <Loader2 className="h-3.5 w-3.5 animate-spin" />
@@ -2362,8 +2359,8 @@ const CounselorMessages = () => {
                 <div className="min-h-0 flex-1 flex flex-col">
                   {!selectedSessionId ? (
                     <div className="h-full flex flex-col items-center justify-center text-sm text-muted-foreground p-8 text-center space-y-4">
-                      <div className="mb-4 flex h-24 w-24 items-center justify-center rounded-[2rem] border border-success/70 bg-gradient-to-br from-success via-white to-info shadow-lg ">
-                        <MessageSquare className="h-12 w-12 text-success/70" />
+                      <div className="mb-4 flex h-24 w-24 items-center justify-center rounded-[2rem] border border-border bg-muted shadow-sm">
+                        <MessageSquare className="h-12 w-12 text-muted-foreground" />
                       </div>
                       <h3 className="text-2xl font-bold text-foreground">Student Conversations</h3>
                       <p className="max-w-xs">

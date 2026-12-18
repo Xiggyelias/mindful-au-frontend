@@ -5,7 +5,10 @@ import { Button } from "@/components/ui/button";
 import { api, getApiErrorMessage } from "@/lib/api";
 import { cn } from "@/lib/utils";
 import { formatInDisplayZone } from "@/lib/displayTimezone";
-import { AnonymousModeIndicator } from "@/components/privacy/AnonymousModeIndicator";
+import {
+  AnonymousModeIndicator,
+  anonymousPrivacyShell,
+} from "@/components/privacy/AnonymousModeIndicator";
 import { anonymousLabelForCounselor, isAnonymousSessionFlag } from "@/lib/anonymousMode";
 import { effectiveWebRtcCallMode } from "@/lib/videoCall";
 import { toast } from "sonner";
@@ -223,7 +226,7 @@ export function CounselorIncomingCallBanner({
               className={cn(
                 "flex flex-col gap-3 rounded-2xl border px-4 py-3 backdrop-blur-md sm:flex-row sm:items-center sm:justify-between",
                 callAnonymous
-                  ? "border-destructive/90 bg-black text-white shadow-[0_0_0_1px_rgba(255,255,255,0.08)]"
+                  ? anonymousPrivacyShell
                   : "border-white/15 bg-black/20 text-primary-foreground"
               )}
             >

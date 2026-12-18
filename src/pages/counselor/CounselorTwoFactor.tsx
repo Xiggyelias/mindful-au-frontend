@@ -7,6 +7,8 @@ import { Label } from "@/components/ui/label";
 import {
   AuthGlassCard,
   AuthPageShell,
+  authAccentPillClass,
+  authAccentTextClass,
   authCtaClass,
   authInfoIconTileClass,
   authInputClass,
@@ -16,6 +18,7 @@ import {
 import { useAuth } from "@/hooks/useAuth";
 import { toast } from "sonner";
 import { resolveInstitutionName } from "@/lib/runtimeConfig";
+import { cn } from "@/lib/utils";
 
 const INSTITUTION_NAME = resolveInstitutionName();
 
@@ -124,7 +127,7 @@ const CounselorTwoFactor = () => {
             <div className="space-y-3 rounded-2xl border border-border/60 bg-background/40 p-4 dark:border-white/[0.14] dark:bg-white/[0.04]">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div className="flex items-center gap-2 text-sm font-medium text-foreground dark:text-white/90">
-                  <KeyRound className="h-4 w-4 text-primary dark:text-[#f6a5a0]" />
+                  <KeyRound className={cn("h-4 w-4", authAccentTextClass)} />
                   Setup Required
                 </div>
                 <Button
@@ -132,7 +135,7 @@ const CounselorTwoFactor = () => {
                   size="sm"
                   onClick={handleSetup}
                   disabled={isSettingUp}
-                  className="rounded-full bg-gradient-to-r from-[#f0746e] to-[#dc3d48] px-4 text-xs font-semibold text-white hover:brightness-110"
+                  className={cn("rounded-full px-4 text-xs font-semibold", authAccentPillClass)}
                 >
                   {isSettingUp ? "Generating..." : "Generate Secret"}
                 </Button>

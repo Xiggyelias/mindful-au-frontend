@@ -22,10 +22,14 @@ type EscalationRow = {
   created_at: string;
 };
 
+/**
+ * Severity shares the counselor side's risk scale: high escalates with critical rather
+ * than sitting in amber beside medium. The backend groups them the same way.
+ */
 const severityClass: Record<string, string> = {
   low: "pill-success",
   medium: "pill-warning",
-  high: "pill-warning",
+  high: "pill-danger",
   critical: "pill-danger",
 };
 

@@ -203,12 +203,19 @@ const CounselorAIDashboard = () => {
     }
   };
 
+  /*
+   * Risk runs success → warning → destructive across three hues for four levels, so one
+   * pair has to share. `high` and `medium` used to share amber, which hid the one
+   * distinction that matters: whether to act. High now escalates with critical, matching
+   * the rest of the counselor side and the backend, which selects
+   * `whereIn('risk_level', ['high', 'critical'])` wherever it reports an escalation.
+   */
   const getRiskColor = (riskLevel: string) => {
     return (
       {
         low: "text-success",
         medium: "text-warning",
-        high: "text-warning",
+        high: "text-destructive",
         critical: "text-destructive",
       } as Record<string, string>
     )[riskLevel] ?? "text-muted-foreground";
@@ -219,7 +226,7 @@ const CounselorAIDashboard = () => {
       {
         low: "bg-success/15",
         medium: "bg-warning/15",
-        high: "bg-warning/15",
+        high: "bg-destructive/15",
         critical: "bg-destructive/15",
       } as Record<string, string>
     )[riskLevel] ?? "bg-muted/40";
@@ -230,7 +237,7 @@ const CounselorAIDashboard = () => {
       {
         low: "bg-success",
         medium: "bg-warning",
-        high: "bg-warning",
+        high: "bg-destructive",
         critical: "bg-destructive",
       } as Record<string, string>
     )[riskLevel] ?? "";

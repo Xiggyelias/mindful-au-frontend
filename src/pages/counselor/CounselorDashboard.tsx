@@ -424,7 +424,7 @@ const CounselorDashboard = () => {
           )}
         >
           {/* Welcome Section */}
-          <div className="glass-card bg-gradient-to-br from-info/20 to-info/5 border-info/20">
+          <div className="glass-card bg-gradient-to-br from-muted/20 to-muted/5 border-border/20">
             <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
               <div>
                 <h2 className="text-2xl font-display font-bold text-foreground mb-2">
