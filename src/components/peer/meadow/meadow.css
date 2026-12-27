@@ -1,0 +1,200 @@
+/*
+ * Heart-to-Heart Meadow.
+ *
+ * One garden, two times of day: late golden light in the light theme, a moonlit glade in
+ * the dark theme. The scenery is drawn entirely from these variables, so the two are the
+ * same drawing under different light rather than two drawings to keep in step.
+ */
+.mdw {
+  --mdw-edge: #4f7f61;
+  --mdw-ground-1: #e6efc0;
+  --mdw-ground-2: #b9d698;
+  --mdw-ground-3: #7fb083;
+  --mdw-ground-4: #558868;
+  --mdw-lawn-ring: #fffbe0;
+  --mdw-lawn-ring-strength: 1;
+  --mdw-tuft: #5d9468;
+  --mdw-shade: #2c5140;
+
+  --mdw-leaf-1: #3f7355;
+  --mdw-leaf-2: #569069;
+  --mdw-leaf-3: #78b07e;
+  --mdw-leaf-4: #a5cf97;
+  --mdw-bloom-1: #d9829d;
+  --mdw-bloom-2: #eda5ba;
+  --mdw-bloom-3: #f9cdd8;
+  --mdw-bloom-4: #fff0f3;
+
+  --mdw-stone-1: #fbf3e4;
+  --mdw-stone-2: #f0e2cb;
+  --mdw-stone-3: #e4d2b5;
+  --mdw-grout: #c9b28e;
+  --mdw-step: #efe3cd;
+  --mdw-inlay-rose: #d8697f;
+  --mdw-inlay-gold: #e0ab58;
+  --mdw-inlay-soft: #f3bfc6;
+
+  --mdw-water-1: #d5f1ee;
+  --mdw-water-2: #86c9cf;
+  --mdw-water-3: #4c97a6;
+  --mdw-water-light: #ffffff;
+
+  --mdw-lamp: #ffe6a6;
+  --mdw-lamp-core: #fffaf0;
+  --mdw-lamp-strength: 0.5;
+  --mdw-wire: #7c6a4d;
+  --mdw-sky: #fff3c4;
+  --mdw-sky-strength: 0.55;
+  --mdw-firefly: 0;
+
+  --mdw-aura-core: #fffdf0;
+  --mdw-aura-line: #ffffff;
+  --mdw-aura-rose: #c22f4d;
+  --mdw-aura-gold: #f0b75a;
+
+  background: var(--mdw-edge);
+}
+
+.dark .mdw {
+  --mdw-edge: #0d1f29;
+  --mdw-ground-1: #3d6e69;
+  --mdw-ground-2: #29524f;
+  --mdw-ground-3: #193841;
+  --mdw-ground-4: #0f2530;
+  --mdw-lawn-ring: #9fe0cf;
+  --mdw-lawn-ring-strength: 0.32;
+  --mdw-tuft: #3c6f68;
+  --mdw-shade: #050f16;
+
+  --mdw-leaf-1: #0f2a33;
+  --mdw-leaf-2: #17393f;
+  --mdw-leaf-3: #234e50;
+  --mdw-leaf-4: #356b66;
+  --mdw-bloom-1: #6d4470;
+  --mdw-bloom-2: #96618d;
+  --mdw-bloom-3: #c58cab;
+  --mdw-bloom-4: #f0c6d6;
+
+  --mdw-stone-1: #6c7894;
+  --mdw-stone-2: #59657f;
+  --mdw-stone-3: #4b566f;
+  --mdw-grout: #2f3a50;
+  --mdw-step: #55627a;
+  --mdw-inlay-rose: #f08a9d;
+  --mdw-inlay-gold: #f6cd86;
+  --mdw-inlay-soft: #b87f97;
+
+  --mdw-water-1: #5d9cb8;
+  --mdw-water-2: #27597a;
+  --mdw-water-3: #12324c;
+  --mdw-water-light: #dceeff;
+
+  --mdw-lamp: #ffc56b;
+  --mdw-lamp-core: #fff4d6;
+  --mdw-lamp-strength: 0.95;
+  --mdw-wire: #8a7a5c;
+  --mdw-sky: #b9d6ff;
+  --mdw-sky-strength: 0.26;
+  --mdw-firefly: 1;
+
+  --mdw-aura-core: #ffe9c9;
+  --mdw-aura-line: #ffe7cf;
+  --mdw-aura-rose: #ff9db0;
+  --mdw-aura-gold: #ffd38a;
+}
+
+/* Sizes inside the scene follow the scene, not the browser window: the canvas is a very
+   different width in the page, in fullscreen and on a phone. */
+.mdw-canvas {
+  container-type: inline-size;
+}
+.mdw-sprite {
+  width: 44px;
+  width: clamp(40px, 6.8cqw, 76px);
+  aspect-ratio: 1;
+}
+.mdw-radio {
+  width: 52px;
+  width: clamp(38px, 7.4cqw, 82px);
+}
+
+.mdw-aura {
+  background: radial-gradient(
+    circle closest-side,
+    color-mix(in srgb, var(--mdw-aura-core) 42%, transparent) 0%,
+    color-mix(in srgb, var(--mdw-aura-core) 18%, transparent) 55%,
+    color-mix(in srgb, var(--mdw-aura-gold) 16%, transparent) 86%,
+    color-mix(in srgb, var(--mdw-aura-rose) 32%, transparent) 100%
+  );
+}
+.mdw-halo { background: radial-gradient(circle closest-side, color-mix(in srgb, var(--mdw-aura-core) 60%, transparent), transparent); }
+.mdw-still { will-change: transform; }
+.mdw-glow {
+  width: 8%;
+  aspect-ratio: 1;
+  margin: -4%;
+  border-radius: 9999px;
+  background: radial-gradient(circle, var(--mdw-lamp) 0%, transparent 65%);
+  opacity: 0;
+}
+.dark .mdw-glow { opacity: 0.6; }
+
+.mdw-origin {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.mdw-spin { animation: mdw-spin 90s linear infinite; }
+.mdw-spin-back { animation: mdw-spin 140s linear infinite reverse; }
+.mdw-koi { animation: mdw-spin 34s linear infinite; }
+.mdw-koi-late { animation: mdw-spin 46s linear infinite reverse; }
+.mdw-breathe { animation: mdw-breathe 7s ease-in-out infinite; }
+.dark .mdw-twinkle { animation: mdw-twinkle 4.5s ease-in-out infinite; }
+.mdw-ring { animation: mdw-ring 7s ease-out infinite; }
+.mdw-wave { animation: mdw-wave 2.4s cubic-bezier(0.2, 0.6, 0.35, 1) infinite; }
+.mdw-flow { animation: mdw-flow 1.6s linear infinite; }
+.mdw-step-ripple { animation: mdw-step-ripple 0.8s ease-out forwards; }
+.mdw-blink { transform-box: fill-box; transform-origin: center; animation: mdw-blink 5.2s linear infinite; }
+.mdw-talk { transform-box: fill-box; transform-origin: center; animation: mdw-talk 0.42s ease-in-out infinite alternate; }
+.mdw-idle { transform-origin: 50% 90%; animation: mdw-idle 3.6s ease-in-out infinite; }
+.mdw-walk { transform-origin: 50% 90%; animation: mdw-walk 0.34s ease-in-out infinite; }
+.mdw-eq { transform-origin: bottom; animation: mdw-eq 0.9s ease-in-out infinite alternate; }
+.mdw-petal { opacity: 0; animation: mdw-petal 17s linear infinite; }
+.mdw-fly { animation: mdw-fly 9s ease-in-out infinite; }
+
+@keyframes mdw-spin { from { rotate: 0deg; } to { rotate: 360deg; } }
+@keyframes mdw-breathe { 0%, 100% { scale: 0.9; opacity: 0.65; } 50% { scale: 1.04; opacity: 1; } }
+@keyframes mdw-twinkle { 0%, 100% { opacity: 0.6; } 50% { opacity: 0.15; } }
+@keyframes mdw-ring { 0% { scale: 0.2; opacity: 0; } 20% { opacity: 0.6; } 100% { scale: 1; opacity: 0; } }
+@keyframes mdw-wave { 0% { scale: 0.22; opacity: 0.85; } 100% { scale: 1; opacity: 0; } }
+@keyframes mdw-flow { to { stroke-dashoffset: -32; } }
+@keyframes mdw-step-ripple { from { transform: translate(-50%, -50%) scale(0.3); opacity: 0.95; } to { transform: translate(-50%, -50%) scale(1.35); opacity: 0; } }
+@keyframes mdw-blink { 0%, 94%, 100% { transform: scaleY(1); } 97% { transform: scaleY(0.08); } }
+@keyframes mdw-talk { from { transform: scale(0.75, 0.45); } to { transform: scale(1.05, 1.15); } }
+@keyframes mdw-idle { 0%, 100% { transform: scale(1, 1); } 50% { transform: scale(0.985, 1.025); } }
+@keyframes mdw-walk { 0%, 100% { transform: translateY(0) rotate(-3deg); } 50% { transform: translateY(-7%) rotate(3deg); } }
+@keyframes mdw-eq { from { transform: scaleY(0.3); } to { transform: scaleY(1); } }
+@keyframes mdw-petal {
+  0% { transform: translate3d(0, -10px, 0) rotate(0deg); opacity: 0; }
+  12% { opacity: 0.9; }
+  80% { opacity: 0.75; }
+  100% { transform: translate3d(-150px, 260px, 0) rotate(420deg); opacity: 0; }
+}
+@keyframes mdw-fly {
+  0%, 100% { transform: translate3d(0, 0, 0); opacity: 0.25; }
+  30% { transform: translate3d(14px, -18px, 0); opacity: 1; }
+  65% { transform: translate3d(-10px, -30px, 0); opacity: 0.45; }
+}
+
+/* Slow device: keep the people and the sound cues, drop the ornament. */
+.mdw-calm :is(.mdw-petal, .mdw-fly, .mdw-koi, .mdw-koi-late, .mdw-spin, .mdw-spin-back, .mdw-breathe, .mdw-twinkle, .mdw-idle, .mdw-blink) {
+  animation: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mdw *,
+  .mdw *::before,
+  .mdw *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}

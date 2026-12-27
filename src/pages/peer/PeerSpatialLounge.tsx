@@ -130,9 +130,12 @@ export const PeerSpatialLounge = () => {
   const seenEventIdsRef = useRef<Set<string>>(new Set());
 
   // Local user state
-  const defaultName =
-    user?.profile?.full_name ||
-    (user?.email ? user.email.split("@")[0] : isPeerCounselor ? "Peer Counselor" : "Student");
+  // A student's own name is never a starting point here. The channel announces whoever joins
+  // before the token arrives, and only the token knows whether this session is anonymous, so
+  // starting from the profile name told the counselor who an anonymous student was.
+  const defaultName = isPeerCounselor
+    ? user?.profile?.full_name || user?.email?.split("@")[0] || "Peer Counselor"
+    : "Student";
 
   const [localParticipant, setLocalParticipant] = useState<LoungeParticipant>({
     // Replaced by the server's canonical lounge identity as soon as the token arrives.
@@ -1161,7 +1164,8 @@ export const PeerSpatialLounge = () => {
           } catch {
             // Fall through and resend existing localDescription below
           }
-          if (pc.signalingState === "stable") {
+          // Re-read: the rollback above changes this, which the type checker cannot see.
+          if ((pc.signalingState as RTCSignalingState) === "stable") {
             await sendDirectOffer(pc, { iceRestart: true });
             return;
           }
@@ -2397,7 +2401,7 @@ export const PeerSpatialLounge = () => {
   // Dedicated Fullscreen Layout: 100vw x 100dvh Edge-to-Edge Gaming / Lounge Experience
   if (isFullscreen) {
     return (
-      <div className="fixed inset-0 z-50 w-screen h-[100dvh] bg-background flex flex-col overflow-hidden select-none">
+      <div className="fixed inset-x-0 bottom-0 top-[var(--overhead-banner-height,0px)] z-50 bg-background flex flex-col overflow-hidden select-none">
         {/* Floating Top HUD */}
         <div className="absolute top-3 left-3 right-3 sm:top-4 sm:left-4 sm:right-4 z-40 flex flex-wrap items-center justify-between gap-2 pointer-events-none">
           {/* Left: Meadow Title & single compact live status pill */}
@@ -2444,6 +2448,7 @@ export const PeerSpatialLounge = () => {
             {isPeerCounselor && (
               <Button
                 onClick={() => setShowLinkerModal(true)}
+                aria-label={partnerInfo ? `Switch student (${partnerInfo.name})` : "Link student"}
                 variant="outline"
                 size="sm"
                 className="bg-black/60 backdrop-blur-xl border-white/15 text-white/90 hover:text-white hover:bg-primary/90 text-xs gap-1.5 rounded-full font-medium h-8 px-2.5 sm:px-3 shadow-xl max-w-[160px]"
@@ -2455,6 +2460,8 @@ export const PeerSpatialLounge = () => {
 
             <Button
               onClick={() => setShowChatHistory(!showChatHistory)}
+              aria-label="Meadow chat"
+              aria-expanded={showChatHistory}
               variant="outline"
               size="sm"
               className={`backdrop-blur-xl rounded-full text-xs gap-1.5 font-medium shadow-xl h-8 px-2.5 sm:px-3 transition-all ${
@@ -2486,7 +2493,7 @@ export const PeerSpatialLounge = () => {
         </div>
 
         {/* Fullscreen Meadow Viewport */}
-        <div className="relative w-full h-full flex-1 min-h-0 flex items-center justify-center overflow-hidden pb-44 sm:pb-36 lg:pb-28 pt-14 sm:pt-16 px-2 sm:px-6">
+        <div className="relative w-full h-full flex-1 min-h-0 flex items-center justify-center overflow-hidden">
           <SpatialMeadow
             participants={participants}
             localParticipant={localParticipant}
@@ -2500,7 +2507,7 @@ export const PeerSpatialLounge = () => {
             isFullscreen={true}
           />
 
-          {renderInvitePanel("bottom-44 sm:bottom-36 lg:bottom-28")}
+          {renderInvitePanel("bottom-44 sm:bottom-40")}
 
           {renderClosedNotice()}
         </div>
@@ -2623,6 +2630,7 @@ export const PeerSpatialLounge = () => {
                 variant="outline"
                 size="sm"
                 className="text-xs gap-1.5 rounded-xl font-medium px-2 sm:px-3 max-w-[140px] sm:max-w-[190px] xl:max-w-[230px]"
+                aria-label={partnerInfo ? `Linked: ${partnerInfo.name}` : "Link Student"}
                 title={partnerInfo ? `Linked: ${partnerInfo.name}` : "Link Student"}
               >
                 <Users className="w-3.5 h-3.5 shrink-0" />
@@ -2680,7 +2688,7 @@ export const PeerSpatialLounge = () => {
           </div>
         </header>
 
-        <main className={`mx-auto w-full min-w-0 max-w-7xl p-2.5 sm:p-3 lg:p-4 space-y-2.5 sm:space-y-3 ${isFullscreen ? "flex h-[100dvh] flex-col justify-between" : "lg:flex lg:h-[calc(100dvh-4rem)] lg:flex-col"}`}>
+        <main className={`mx-auto w-full min-w-0 max-w-7xl p-2.5 sm:p-3 lg:p-4 space-y-2.5 sm:space-y-3 ${isFullscreen ? "flex h-[100dvh] flex-col justify-between" : "lg:flex lg:h-[calc(100dvh-4rem-var(--overhead-banner-height,0px))] lg:flex-col"}`}>
           {/* Main Spatial Audio Meadow Canvas */}
           <div className="relative min-w-0 lg:flex lg:min-h-0 lg:flex-1 lg:items-center lg:justify-center">
             <SpatialMeadow

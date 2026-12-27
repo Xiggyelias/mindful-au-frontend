@@ -63,7 +63,7 @@ export const PeerStudentLinkerModal: React.FC<PeerStudentLinkerModalProps> = ({
     <Dialog open={isOpen} onOpenChange={onClose}>
       <DialogContent className="sm:max-w-[540px] bg-background border border-success/30 text-foreground shadow-2xl">
         <DialogHeader className="space-y-1">
-          <div className="flex items-center justify-between">
+          <div className="flex items-center justify-between pr-8">
             <DialogTitle className="text-lg font-bold flex items-center gap-2 text-success">
               <Users className="w-5 h-5 text-success" />
               Link Assigned Student to Meadow
@@ -183,7 +183,7 @@ export const PeerStudentLinkerModal: React.FC<PeerStudentLinkerModalProps> = ({
                             onSelectStudent(student);
                             onClose();
                           }}
-                          className="bg-success hover:bg-success/90 text-foreground text-xs h-8 px-3 rounded-xl gap-1 shadow-sm font-semibold"
+                          className="bg-success hover:bg-success/90 text-success-foreground text-xs h-8 px-3 rounded-xl gap-1 shadow-sm font-semibold"
                         >
                           <span>Connect</span>
                           <ArrowRight className="w-3.5 h-3.5" />

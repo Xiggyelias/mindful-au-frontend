@@ -87,13 +87,13 @@ export const SpatialAudioControls: React.FC<SpatialAudioControlsProps> = ({
   // Keyboard shortcut: Spacebar to toggle mic if not typing in text input
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
-      if (
-        document.activeElement?.tagName === "INPUT" ||
-        document.activeElement?.tagName === "TEXTAREA"
-      ) {
+      // Space belongs to whatever control has focus. Taking it from a focused button meant
+      // someone pressing "Leave" or "Chat" by keyboard opened their microphone instead.
+      const focused = document.activeElement as HTMLElement | null;
+      if (focused?.closest("input, textarea, select, button, a, [role='dialog'], [contenteditable='true']")) {
         return;
       }
-      if (e.code === "Space") {
+      if (e.code === "Space" && !e.repeat) {
         e.preventDefault();
         onToggleMic();
       }
@@ -112,16 +112,18 @@ export const SpatialAudioControls: React.FC<SpatialAudioControlsProps> = ({
       <div className="flex items-center gap-2 border-b border-border/70 pb-2.5 min-w-0">
         <form onSubmit={handleChatSubmit} className="flex-1 min-w-0 flex items-center gap-2">
           <div className="relative flex-1 min-w-0 flex items-center">
-            <MessageCircle className="absolute left-3 w-4 h-4 text-muted-foreground pointer-events-none" />
+            <MessageCircle className="absolute left-3 z-10 w-4 h-4 text-muted-foreground pointer-events-none" />
             <Input
               value={chatText}
               onChange={(e) => setChatText(e.target.value)}
               placeholder="Share a thought..."
+              aria-label="Share a thought"
               className="bg-card/90 border-border text-foreground placeholder:text-muted-foreground text-xs h-9 pl-9 pr-3 rounded-xl focus-visible:ring-primary/30 focus-visible:border-border min-w-0"
             />
           </div>
           <Button
             type="submit"
+            aria-label="Send message"
             size="sm"
             variant="default"
             className="h-9 px-3 sm:px-4 bg-primary hover:bg-primary/90 text-primary-foreground text-xs font-semibold rounded-xl gap-1.5 shadow-sm shrink-0"
@@ -161,6 +163,7 @@ export const SpatialAudioControls: React.FC<SpatialAudioControlsProps> = ({
                   }}
                   className="p-1.5 hover:scale-125 transition-transform active:scale-95 text-base hover:bg-muted rounded-lg shrink-0"
                   title={`Express ${label} (${emoji})`}
+                  aria-label={`Send ${label} reaction`}
                 >
                   {emoji}
                 </button>
@@ -178,6 +181,7 @@ export const SpatialAudioControls: React.FC<SpatialAudioControlsProps> = ({
             <Mic className="w-3.5 h-3.5 text-foreground shrink-0" />
             <select
               value={selectedAudioDeviceId}
+              aria-label="Microphone"
               onChange={(e) => onSelectAudioDevice(e.target.value)}
               className="bg-transparent text-foreground border-none outline-none cursor-pointer truncate text-xs w-full min-w-0 font-medium"
             >
@@ -256,6 +260,8 @@ export const SpatialAudioControls: React.FC<SpatialAudioControlsProps> = ({
                 : "border-border bg-card/90 text-muted-foreground hover:text-foreground"
             }`}
             title="Toggle Zen Radio"
+            aria-label="Zen Radio"
+            aria-pressed={isAmbientPlaying}
           >
             {isAmbientPlaying ? (
               <>

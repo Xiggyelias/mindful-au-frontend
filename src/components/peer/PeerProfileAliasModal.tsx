@@ -5,6 +5,8 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { User, Sparkles } from "lucide-react";
+import { MeadowAvatar } from "./meadow/MeadowAvatar";
+import "./meadow/meadow.css";
 
 interface PeerProfileAliasModalProps {
   isOpen: boolean;
@@ -22,15 +24,6 @@ const AVATAR_OPTIONS: Array<{ id: AvatarStyle; label: string; desc: string; colo
   { id: "owl-violet", label: "Violet Owl", desc: "Wise & Attentive", color: "bg-muted/20 border-border" },
   { id: "panda-emerald", label: "Zen Panda", desc: "Peaceful & Grounded", color: "bg-success/20 border-success-outline" },
 ];
-
-const AVATAR_SWATCH: Record<AvatarStyle, string> = {
-  "dino-green": "bg-emerald-500",
-  "dino-blue": "bg-blue-500",
-  "dino-red": "bg-red-500",
-  "fox-amber": "bg-amber-500",
-  "owl-violet": "bg-violet-500",
-  "panda-emerald": "bg-slate-700",
-};
 
 export const PeerProfileAliasModal: React.FC<PeerProfileAliasModalProps> = ({
   isOpen,
@@ -75,7 +68,7 @@ export const PeerProfileAliasModal: React.FC<PeerProfileAliasModalProps> = ({
               Display Name or Peer Alias
             </Label>
             <div className="relative">
-              <User className="w-4 h-4 text-muted-foreground absolute left-3 top-3" />
+              <User className="w-4 h-4 text-muted-foreground absolute left-3 top-3 z-10" />
               <Input
                 id="alias"
                 value={name}
@@ -101,6 +94,7 @@ export const PeerProfileAliasModal: React.FC<PeerProfileAliasModalProps> = ({
                   <button
                     key={opt.id}
                     type="button"
+                    aria-pressed={isSelected}
                     onClick={() => setSelectedAvatar(opt.id)}
                     className={`flex items-center gap-3 p-2.5 rounded-xl border text-left transition-all ${
                       isSelected
@@ -108,9 +102,7 @@ export const PeerProfileAliasModal: React.FC<PeerProfileAliasModalProps> = ({
                         : "bg-card/60 border-border hover:border-border"
                     }`}
                   >
-                    <div className="w-8 h-8 rounded-full bg-muted flex items-center justify-center shrink-0">
-                      <span className={`w-4 h-4 rounded-full ${AVATAR_SWATCH[opt.id]} ring-2 ring-white/40`} />
-                    </div>
+                    <MeadowAvatar avatar={opt.id} className="h-12 w-12 shrink-0" />
                     <div>
                       <p className="text-xs font-semibold text-foreground">{opt.label}</p>
                       <p className="text-[10px] text-muted-foreground">{opt.desc}</p>
@@ -128,7 +120,7 @@ export const PeerProfileAliasModal: React.FC<PeerProfileAliasModalProps> = ({
           </Button>
           <Button
             onClick={handleSave}
-            className="bg-success hover:bg-success/90 text-foreground font-semibold"
+            className="bg-success hover:bg-success/90 text-success-foreground font-semibold"
           >
             Save & Enter Meadow
           </Button>
