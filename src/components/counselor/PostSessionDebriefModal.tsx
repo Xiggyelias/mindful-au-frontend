@@ -157,6 +157,8 @@ export function PostSessionDebriefModal({
                       key={star}
                       type="button"
                       onClick={() => setAllianceRating(star)}
+                      aria-label={`Rate ${star} out of 5`}
+                      aria-pressed={star === allianceRating}
                       className="p-1 text-muted-foreground hover:text-warning transition-colors"
                     >
                       <Star

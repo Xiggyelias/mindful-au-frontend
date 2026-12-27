@@ -468,7 +468,7 @@ export function GlobalOverheadNotificationHost() {
               className={cn(
                 "border-current/30 text-[10px] font-bold uppercase tracking-wider px-1.5 py-0.5",
                 cat.isEmergency
-                  ? "bg-current/15"
+                  ? "border-white/50 bg-black/15 text-current"
                   : cat.isCallInvite
                   ? "bg-warning-surface text-warning"
                   : cat.isAppointmentCompleted
@@ -543,9 +543,9 @@ export function GlobalOverheadNotificationHost() {
               className={cn(
                 "h-7 px-3 text-xs font-bold shadow-md transition-all rounded-full",
                 cat.isEmergency
-                  ? "bg-destructive-foreground text-destructive hover:bg-destructive-foreground/90"
+                  ? "bg-destructive-foreground text-destructive-fill hover:bg-destructive-foreground/90"
                   : cat.isCallInvite
-                  ? "bg-warning-foreground text-warning hover:bg-warning-foreground/90"
+                  ? "bg-warning-foreground text-warning-fill hover:bg-warning-foreground/90"
                   : cat.isAppointmentCompleted
                   ? "bg-success-foreground text-success hover:bg-success-foreground/90"
                   : "bg-primary text-primary-foreground hover:bg-primary/90"
@@ -569,7 +569,7 @@ export function GlobalOverheadNotificationHost() {
               type="button"
               variant="ghost"
               size="sm"
-              className="h-7 px-2 text-[11px] opacity-80 hover:bg-current/10 hover:opacity-100 rounded-full hidden md:inline-flex"
+              className="h-7 px-2 text-[11px] hover:bg-black/10 hover:text-current rounded-full hidden md:inline-flex"
               onClick={handleDismissAll}
             >
               <CheckCheck className="mr-1 h-3 w-3" />

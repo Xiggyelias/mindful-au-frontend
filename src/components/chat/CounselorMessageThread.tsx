@@ -210,7 +210,7 @@ const CounselorMessageRow = React.memo(
             ) : null}
           </div>
           <div className="flex items-center gap-1.5 px-0.5 select-none">
-            <span className="text-[10px] font-medium text-muted-foreground/70">{formatMessageTime(msg.created_at)}</span>
+            <span className="text-[10px] font-medium text-muted-foreground">{formatMessageTime(msg.created_at)}</span>
             {isMine && (
               <span
                 className={cn(

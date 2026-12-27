@@ -198,7 +198,7 @@ const Index = () => {
           <p className="text-xs text-muted-foreground dark:text-white/65">
             © {new Date().getFullYear()} {INSTITUTION_NAME}. All rights reserved.
           </p>
-          <p className="mx-auto mt-1 max-w-xl text-[11px] text-muted-foreground/80 dark:text-white/45">
+          <p className="mx-auto mt-1 max-w-xl text-xs text-muted-foreground dark:text-white/65">
             Mindful AU is not an emergency service and is not monitored around the clock. In an
             emergency, contact emergency services or go to the nearest hospital.
           </p>

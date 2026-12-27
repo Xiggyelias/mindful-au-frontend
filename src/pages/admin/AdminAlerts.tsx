@@ -525,7 +525,7 @@ const AdminAlerts = () => {
 
                     return (
                       <div
-                        key={alert.id}
+                        key={`${alert.type}-${alert.id}`}
                         className={`p-4 rounded-xl border-l-4 ${
                           isAlertActive(alert)
                             ? alert.type === "panic" || alert.type === "emergency" || alert.type === "escalation"

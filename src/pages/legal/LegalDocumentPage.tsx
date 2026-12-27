@@ -78,6 +78,7 @@ export const LegalDocumentPage = () => {
       onBack={() => navigate(-1)}
     >
       <div className="w-full max-w-4xl space-y-4">
+        <h1 className="sr-only">{LEGAL_DOCUMENT_LABELS[type] ?? "Legal document"}</h1>
         {/* Crisis signposting sits cleanly above the document */}
         <div className="flex items-start gap-3 rounded-2xl border border-destructive-outline bg-destructive-surface p-3.5 text-sm text-destructive-on-surface backdrop-blur-md">
           <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" />

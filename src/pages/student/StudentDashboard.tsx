@@ -1,3 +1,4 @@
+import { panicReachedStaff, PANIC_NOT_DELIVERED } from "@/lib/panicAlert";
 import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import {
@@ -265,8 +266,12 @@ const StudentDashboard = () => {
     try {
       const location = await getEmergencyLocation();
 
-      await api.createPanicLog({ location });
-      toast.success("Emergency alert sent! A counselor will contact you shortly.");
+      const response = await api.createPanicLog({ location });
+      if (panicReachedStaff(response)) {
+        toast.success("Emergency alert sent! A counselor will contact you shortly.");
+      } else {
+        toast.warning(PANIC_NOT_DELIVERED, { duration: 20_000 });
+      }
     } catch (error: any) {
       if (import.meta.env.DEV) {
         console.error('Panic button error:', error);

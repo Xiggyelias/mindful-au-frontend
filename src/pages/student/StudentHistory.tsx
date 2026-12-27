@@ -34,7 +34,6 @@ type SessionItem = {
   session_type?: string | null;
   scheduled_at?: string | null;
   duration_minutes?: number | null;
-  notes?: string | null;
   counselor?: {
     id?: number;
     email?: string;
@@ -51,14 +50,6 @@ const formatSessionType = (type?: string | null) => {
   if (raw === "video") return "Video";
   if (raw === "voice") return "Voice";
   return raw.charAt(0).toUpperCase() + raw.slice(1);
-};
-
-// Booking metadata stored in notes — not meaningful to show students.
-const BOOKING_NOTES_RE = /^(online|physical|audio|video)\b/i;
-
-const isUserFacingNote = (notes: string | null | undefined): boolean => {
-  const raw = String(notes ?? "").trim();
-  return raw.length > 0 && !BOOKING_NOTES_RE.test(raw);
 };
 
 const StudentHistory = () => {
@@ -311,11 +302,6 @@ const StudentHistory = () => {
                           </span>
                         </div>
                       </div>
-                      {isUserFacingNote(session.notes) && (
-                        <p className="text-sm text-muted-foreground line-clamp-2">
-                          {session.notes}
-                        </p>
-                      )}
                       <div className="flex gap-2 flex-wrap">
                         <Button
                           variant="outline"
@@ -416,12 +402,6 @@ const StudentHistory = () => {
                     : "—"}
                 </span>
               </div>
-              {isUserFacingNote(selectedSession.notes) && (
-                <div className="rounded-lg bg-secondary/40 p-3">
-                  <p className="text-xs uppercase tracking-wide text-muted-foreground mb-1">Notes</p>
-                  <p className="text-foreground">{selectedSession.notes}</p>
-                </div>
-              )}
               <Button className="w-full mt-2" onClick={() => openSessionFollowUp(selectedSession)}>
                 {String(selectedSession.session_type || "").toLowerCase() === "chat"
                   ? "Open chat"

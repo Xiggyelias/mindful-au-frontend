@@ -135,7 +135,9 @@ const StudentAppointments = () => {
         const arr = JSON.parse(raw);
         if (Array.isArray(arr)) return new Set(arr.map(Number));
       }
-    } catch {}
+    } catch {
+      // Storage can be unavailable (private browsing); the server still knows.
+    }
     return new Set<number>();
   });
   const [appointments, setAppointments] = useState<Appointment[]>([]);
@@ -309,7 +311,9 @@ const StudentAppointments = () => {
             }
             try {
               sessionStorage.setItem("pre_session_checked_in_apt_ids", JSON.stringify(Array.from(next)));
-            } catch {}
+            } catch {
+              // Best effort: this only saves a refetch.
+            }
             return next;
           });
           setAppointmentTotalPages(nextTotalPages);
@@ -2208,7 +2212,9 @@ const StudentAppointments = () => {
               const next = new Set(prev).add(checkedId);
               try {
                 sessionStorage.setItem("pre_session_checked_in_apt_ids", JSON.stringify(Array.from(next)));
-              } catch {}
+              } catch {
+                // Best effort: this only saves a refetch.
+              }
               return next;
             });
             setAppointments((prev) =>

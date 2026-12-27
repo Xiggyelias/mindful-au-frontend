@@ -1,4 +1,4 @@
-import { AlertCircle, ClipboardCheck, Loader2, Sparkles } from "lucide-react";
+import { AlertCircle, ClipboardCheck, ClipboardList, HeartPulse, Loader2, Sparkles, Zap, type LucideIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
@@ -6,28 +6,28 @@ export type AssessmentMode = "quick" | "full_university" | "clinical_intake";
 
 const ASSESSMENT_MODE_OPTIONS: {
   id: AssessmentMode;
-  emoji: string;
+  icon: LucideIcon;
   title: string;
   badge: string;
   description: string;
 }[] = [
   {
     id: "quick",
-    emoji: "",
+    icon: Zap,
     title: "Quick Campus Check-in",
     badge: "10 questions · ~2 min",
     description: "One focused question across each campus wellness area for a fast pulse check.",
   },
   {
     id: "full_university",
-    emoji: "",
+    icon: ClipboardCheck,
     title: "Full Campus Assessment",
     badge: "30 questions · ~5 min",
     description: "Complete 10-domain university check-in covering academics, sleep, mood, and social life.",
   },
   {
     id: "clinical_intake",
-    emoji: "",
+    icon: ClipboardList,
     title: "Pre-Counselling Intake",
     badge: "Comprehensive · ~7 min",
     description: "Multi-format intake with scales, checklists, and reflection prompts for your counselor.",
@@ -62,7 +62,7 @@ export function WellnessCheckInIntro({
   return (
     <div
       className={cn(
-        "relative mx-auto flex min-h-[min(720px,calc(100dvh-8rem))] w-full max-w-lg flex-col justify-center",
+        "relative mx-auto flex overflow-hidden min-h-[min(720px,calc(100dvh-8rem))] w-full max-w-lg flex-col justify-center",
         "rounded-[2rem] border border-border/80 bg-gradient-to-b from-accent/40 via-card to-background",
         "px-6 py-10 shadow-[0_24px_60px_-24px_hsl(var(--foreground)/0.18)] animate-fade-in"
       )}
@@ -71,13 +71,14 @@ export function WellnessCheckInIntro({
       <div className="pointer-events-none absolute -bottom-10 -left-10 h-36 w-36 rounded-full bg-primary/10 blur-2xl" />
 
       <div className="relative z-10 flex flex-col items-center text-center">
-        <div className="mb-6 flex h-20 w-20 items-center justify-center rounded-3xl bg-primary text-4xl shadow-lg shadow-primary/25 animate-scale-in">
+        <div className="mb-6 flex h-20 w-20 items-center justify-center rounded-3xl bg-primary text-primary-foreground shadow-lg shadow-primary/25 animate-scale-in" aria-hidden>
+          <HeartPulse className="h-10 w-10" />
         </div>
 
         <p className="text-sm font-semibold uppercase tracking-[0.2em] text-primary">Wellness check-in</p>
-        <h1 className="mt-3 font-sans text-2xl font-bold leading-tight text-foreground sm:text-3xl">
+        <h2 className="mt-3 font-sans text-2xl font-bold leading-tight text-foreground sm:text-3xl">
           Let&apos;s see how you&apos;re doing
-        </h1>
+        </h2>
         <p className="mt-3 max-w-sm text-base leading-relaxed text-muted-foreground">
           Choose the mode of assessment that fits your time today — one gentle question at a time.
         </p>
@@ -108,8 +109,8 @@ export function WellnessCheckInIntro({
                     : "border-border bg-card hover:border-primary/40 hover:bg-accent/40"
                 )}
               >
-                <span className="mt-0.5 flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-background text-2xl shadow-sm" aria-hidden>
-                  {mode.emoji}
+                <span className="mt-0.5 flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-background text-primary shadow-sm" aria-hidden>
+                  <mode.icon className="h-5 w-5" />
                 </span>
                 <div className="min-w-0 flex-1">
                   <div className="flex flex-wrap items-center justify-between gap-2">

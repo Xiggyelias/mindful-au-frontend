@@ -744,7 +744,7 @@ const CounselorAppointments = () => {
           </div>
 
           <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 px-1">
-            <span className="text-xs font-bold uppercase tracking-widest text-muted-foreground/60">
+            <span className="text-xs font-bold uppercase tracking-widest text-muted-foreground">
               Showing {filteredAppointments.length} of {appointments.length} on this page
               {appointmentTotalItems > appointments.length ? ` (${appointmentTotalItems} total)` : ""}
             </span>
@@ -822,7 +822,7 @@ const CounselorAppointments = () => {
                                 <AnonymousModeIndicator variant="badge" audience="counselor" />
                               </div>
                             )}
-                            <p className="text-[10px] font-black uppercase tracking-[0.2em] text-muted-foreground/60 mt-0.5">
+                            <p className="text-[10px] font-black uppercase tracking-[0.2em] text-muted-foreground mt-0.5">
                               {isPhysical ? 'In-person' : 'Online Session'}
                             </p>
                           </div>
@@ -850,6 +850,8 @@ const CounselorAppointments = () => {
                                 size="sm"
                                 variant="outline"
                                 className="text-success"
+                                aria-label="Confirm appointment"
+                                title="Confirm appointment"
                                 disabled={isUpdating}
                                 onClick={() => updateAppointmentStatus(apt.id, "confirmed")}
                               >
@@ -859,6 +861,8 @@ const CounselorAppointments = () => {
                                 size="sm"
                                 variant="outline"
                                 className="text-destructive"
+                                aria-label="Cancel appointment"
+                                title="Cancel appointment"
                                 disabled={isUpdating}
                                 onClick={() => updateAppointmentStatus(apt.id, "cancelled")}
                               >

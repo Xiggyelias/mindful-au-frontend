@@ -431,7 +431,7 @@ const StudentAISupport = () => {
                 <div className="flex items-center gap-3">
                   <AICompanion isThinking={isLoading} />
                   <div>
-                    <h1 className="text-base font-semibold text-foreground tracking-tight">AI Wellness Assistant</h1>
+                    <h2 className="text-base font-semibold text-foreground tracking-tight">AI Wellness Assistant</h2>
                     <div className="flex items-center gap-2 mt-0.5">
                       <span className="relative flex h-2 w-2">
                         <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-success opacity-75"></span>
@@ -452,6 +452,7 @@ const StudentAISupport = () => {
                     className="rounded-full h-8 w-8 hover:bg-destructive/10 text-destructive"
                     onClick={() => { void handleResetChat(); }}
                     title="Reset Conversation"
+                    aria-label="Reset conversation"
                   >
                     <Zap className="h-4 w-4" />
                   </Button>
@@ -459,6 +460,7 @@ const StudentAISupport = () => {
                     variant="ghost"
                     size="icon"
                     className="rounded-full h-8 w-8 hover:bg-muted/50"
+                    aria-label="About your privacy"
                     onClick={() => toast.info("Your conversation is private and handled securely.")}
                   >
                     <Heart className="h-4 w-4 text-muted-foreground" />
@@ -629,6 +631,7 @@ const StudentAISupport = () => {
                       <Button
                         type="submit"
                         size="icon"
+                        aria-label="Send message"
                         disabled={!message.trim() || isLoading}
                         className={cn(
                           "h-9 w-9 rounded-xl transition-all duration-300",

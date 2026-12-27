@@ -192,7 +192,7 @@ export const OpenRouterChat: React.FC<OpenRouterChatProps> = ({
         <div className="p-4 h-full flex flex-col w-64">
           <div className="flex items-center justify-between mb-4">
             <h3 className="font-semibold">Conversations</h3>
-            <Button size="sm" onClick={createNewConversation}>
+            <Button size="sm" onClick={createNewConversation} aria-label="New conversation">
               <Plus className="h-4 w-4" />
             </Button>
           </div>
@@ -222,7 +222,8 @@ export const OpenRouterChat: React.FC<OpenRouterChatProps> = ({
                       size="sm"
                       variant="ghost"
                       onClick={(e) => deleteConversation(conversation.id, e)}
-                      className="opacity-0 hover:opacity-100 transition-opacity"
+                      aria-label="Delete conversation"
+                      className="opacity-60 hover:opacity-100 focus-visible:opacity-100 transition-opacity"
                     >
                       <Trash2 className="h-3 w-3" />
                     </Button>
@@ -247,6 +248,7 @@ export const OpenRouterChat: React.FC<OpenRouterChatProps> = ({
                 variant="ghost"
                 size="sm"
                 onClick={() => setShowConversations(!showConversations)}
+                aria-label={showConversations ? "Hide conversations" : "Show conversations"}
               >
                 <MessageSquare className="h-4 w-4" />
               </Button>

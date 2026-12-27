@@ -504,9 +504,10 @@ export function NotificationProvider({ children }: { children: ReactNode }) {
 
 export function useNotifications(): NotificationsContextType {
   const context = useContext(NotificationsContext);
-  if (context) {
-    return context;
+  if (!context) {
+    // Falling back to a private copy here would open a second set of polls and sounds.
+    throw new Error("useNotifications must be used inside NotificationProvider");
   }
-  return useNotificationsInternal();
+  return context;
 }
 

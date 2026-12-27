@@ -1500,6 +1500,8 @@ const CounselorVideo = () => {
                     size="lg"
                     className="h-11 w-11 sm:h-14 sm:w-14 rounded-full"
                     onClick={handleToggleMute}
+                    aria-label={isMuted ? "Unmute microphone" : "Mute microphone"}
+                    title={isMuted ? "Unmute microphone" : "Mute microphone"}
                     disabled={!localStream}
                   >
                     {isMuted ? <MicOff className="h-5 w-5" /> : <Mic className="h-5 w-5" />}
@@ -1509,6 +1511,8 @@ const CounselorVideo = () => {
                     size="lg"
                     className="h-11 w-11 sm:h-14 sm:w-14 rounded-full"
                     onClick={handleToggleVideo}
+                    aria-label={isVideoOff ? "Turn camera on" : "Turn camera off"}
+                    title={isVideoOff ? "Turn camera on" : "Turn camera off"}
                     disabled={!localStream || activeSessionAudioOnly}
                   >
                     {isVideoOff ? <VideoOff className="h-5 w-5" /> : <Video className="h-5 w-5" />}
@@ -1623,7 +1627,7 @@ const CounselorVideo = () => {
                               Saved
                             </span>
                           ) : (
-                            <span className="text-muted-foreground/60">Ready</span>
+                            <span className="text-muted-foreground">Ready</span>
                           )}
                         </span>
                         <Button
@@ -1672,7 +1676,7 @@ const CounselorVideo = () => {
                       maxLength={5000}
                       onChange={(e) => setNoteText(e.target.value)}
                     />
-                    <div className="flex items-center justify-between text-[10px] text-muted-foreground/60 px-0.5">
+                    <div className="flex items-center justify-between text-[10px] text-muted-foreground px-0.5">
                       <span>Encrypted & auto-saved to session record</span>
                       <span className={`tabular-nums ${noteText.length > 4500 ? (noteText.length >= 5000 ? "text-destructive font-bold" : "text-warning font-semibold") : ""}`}>
                         {noteText.length}/5000

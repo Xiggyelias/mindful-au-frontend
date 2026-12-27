@@ -351,7 +351,7 @@ export const ChatSidebar: React.FC<ChatSidebarProps> = ({
         <div className="w-full min-w-0 max-w-full space-y-5 px-3 pb-6 pt-3">
           <div className="min-w-0 space-y-2">
             <div className="flex items-center justify-between px-3">
-              <h3 className="text-[10px] font-black uppercase tracking-[0.2em] text-muted-foreground/70">Recent Support</h3>
+              <h3 className="text-[10px] font-black uppercase tracking-[0.14em] text-muted-foreground">Recent Support</h3>
               {sessionTotalPages > 1 && (
                 <div className="flex gap-1">
                   <Button variant="ghost" size="icon" className="h-6 w-6 rounded-lg" onClick={onPrevSessionPage} disabled={sessionPage === 1} aria-label="Previous sessions page"><ChevronLeft className="h-3 w-3" /></Button>
@@ -546,7 +546,7 @@ export const ChatSidebar: React.FC<ChatSidebarProps> = ({
 
           <div className="space-y-3">
             <div className="px-3 flex items-center justify-between">
-              <h3 className="text-[10px] font-black uppercase tracking-[0.2em] text-muted-foreground/70">Available Now</h3>
+              <h3 className="text-[10px] font-black uppercase tracking-[0.14em] text-muted-foreground">Available Now</h3>
               {counselorTotalPages > 1 && (
                 <div className="flex gap-1">
                   <Button variant="ghost" size="icon" className="h-6 w-6 rounded-lg" onClick={onPrevCounselorPage} disabled={counselorPage === 1} aria-label="Previous counselors page"><ChevronLeft className="h-3 w-3" /></Button>

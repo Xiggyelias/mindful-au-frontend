@@ -14,7 +14,13 @@ import {
   ArrowRight,
   ArrowLeft,
   Check,
+  CloudRain,
+  Laugh,
+  Leaf,
+  LifeBuoy,
   Loader2,
+  Meh,
+  Wind,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 
@@ -28,12 +34,12 @@ export interface PreSessionPulseModalProps {
 }
 
 const MOODS = [
-  { id: "great", label: "Great / Hopeful", emoji: "", score: 5, color: "hover:border-success/50 hover:bg-success/10" },
-  { id: "calm", label: "Calm / Balanced", emoji: "", score: 4, color: "hover:border-info/50 hover:bg-info/10" },
-  { id: "okay", label: "Okay / Neutral", emoji: "", score: 3, color: "hover:border-border/50 hover:bg-muted/10" },
-  { id: "down", label: "Down / Drained", emoji: "", score: 2, color: "hover:border-warning/50 hover:bg-warning/10" },
-  { id: "anxious", label: "Anxious / Overwhelmed", emoji: "", score: 2, color: "hover:border-warning/50 hover:bg-warning/10" },
-  { id: "crisis", label: "In Crisis / Struggling", emoji: "", score: 1, color: "hover:border-destructive/50 hover:bg-destructive/10 text-destructive" },
+  { id: "great", label: "Great / Hopeful", icon: Laugh, score: 5, color: "hover:border-success/50 hover:bg-success/10" },
+  { id: "calm", label: "Calm / Balanced", icon: Leaf, score: 4, color: "hover:border-info/50 hover:bg-info/10" },
+  { id: "okay", label: "Okay / Neutral", icon: Meh, score: 3, color: "hover:border-border/50 hover:bg-muted/10" },
+  { id: "down", label: "Down / Drained", icon: CloudRain, score: 2, color: "hover:border-warning/50 hover:bg-warning/10" },
+  { id: "anxious", label: "Anxious / Overwhelmed", icon: Wind, score: 2, color: "hover:border-warning/50 hover:bg-warning/10" },
+  { id: "crisis", label: "In Crisis / Struggling", icon: LifeBuoy, score: 1, color: "hover:border-destructive/50 hover:bg-destructive/10 text-destructive" },
 ];
 
 const CONCERN_TAGS = [
@@ -215,6 +221,7 @@ export const PreSessionPulseModal = ({
                       <button
                         key={m.id}
                         type="button"
+                        aria-pressed={isSelected}
                         onClick={() => handleSelectMood(m)}
                         className={cn(
                           "flex items-center gap-2.5 p-3 rounded-xl border text-left text-sm transition-all",
@@ -224,7 +231,7 @@ export const PreSessionPulseModal = ({
                           m.color
                         )}
                       >
-                        <span className="text-xl">{m.emoji}</span>
+                        <m.icon className="h-5 w-5 shrink-0" aria-hidden />
                         <span className="text-xs leading-tight">{m.label}</span>
                       </button>
                     );

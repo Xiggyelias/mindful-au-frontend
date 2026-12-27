@@ -1523,6 +1523,8 @@ const StudentVideoCall = () => {
                                   size="icon"
                                   className="h-16 w-16 rounded-full shadow-[0_0_30px_hsl(var(--destructive)/0.45)] hover:scale-105 active:scale-95"
                                   onClick={handleEndCall}
+                                  aria-label="End call"
+                                  title="End call"
                                 >
                                   <Phone className="h-7 w-7 rotate-[135deg]" />
                                 </Button>

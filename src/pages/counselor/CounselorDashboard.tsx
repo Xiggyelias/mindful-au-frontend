@@ -538,7 +538,7 @@ const CounselorDashboard = () => {
                     todaysAppointments.map((apt) => (
                       <div
                         key={apt.id}
-                        className="flex items-center gap-4 p-4 rounded-xl bg-secondary/30 hover:bg-secondary/50 glide-hover tap-spring transition-all duration-200"
+                        className="flex flex-wrap items-center gap-x-4 gap-y-3 sm:flex-nowrap p-4 rounded-xl bg-secondary/30 hover:bg-secondary/50 glide-hover tap-spring transition-all duration-200"
                       >
                         <div className="text-center min-w-[90px]">
                           <p className="text-sm font-medium text-foreground tabular-nums">
@@ -555,7 +555,7 @@ const CounselorDashboard = () => {
                               : "—"}
                           </p>
                         </div>
-                        <div className="flex-1">
+                        <div className="min-w-0 flex-1 basis-40">
                           <p className="font-medium text-foreground">
                             {resolveCounselorStudentDisplayName(apt)}
                           </p>

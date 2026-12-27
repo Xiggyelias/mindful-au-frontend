@@ -221,6 +221,9 @@ const CounselorAIDashboard = () => {
     )[riskLevel] ?? "text-muted-foreground";
   };
 
+  const getRiskPill = (riskLevel: string) =>
+    (({ low: "pill-success", medium: "pill-warning", high: "pill-danger", critical: "pill-danger" }) as Record<string, string>)[riskLevel] ?? "pill-neutral";
+
   const getRiskBgColor = (riskLevel: string) => {
     return (
       {
@@ -368,7 +371,7 @@ const CounselorAIDashboard = () => {
                               )}
                             </div>
                             <div className="flex items-center gap-2">
-                              <span className={`px-3 py-1 rounded-full text-xs font-medium ${getRiskColor(observation.risk_level)} ${getRiskBgColor(observation.risk_level)}`}>
+                              <span className={`px-3 py-1 rounded-full text-xs font-medium ${getRiskPill(observation.risk_level)}`}>
                                 {observation.risk_level.toUpperCase()}
                               </span>
                               <span className="text-xs text-muted-foreground">
@@ -503,7 +506,7 @@ const CounselorAIDashboard = () => {
                 <Card variant="glass" className="border-primary">
                   <CardHeader className="flex flex-row items-center justify-between">
                     <CardTitle className="text-lg">Assessment Details</CardTitle>
-                    <Button variant="ghost" size="sm" onClick={() => setSelectedDiagnostic(null)}>
+                    <Button variant="ghost" size="sm" onClick={() => setSelectedDiagnostic(null)} aria-label="Close assessment details">
                       <X className="h-4 w-4" />
                     </Button>
                   </CardHeader>

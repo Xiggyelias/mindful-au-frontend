@@ -80,7 +80,7 @@ const isSecureChatPath = (path: string) =>
       {/* Sidebar */}
       <aside
         className={cn(
-          "fixed left-0 top-0 z-50 h-[100dvh] max-h-[100dvh] w-72 border-r border-sidebar-border bg-sidebar transition-transform duration-300 lg:translate-x-0",
+          "fixed left-0 top-[var(--overhead-banner-height,0px)] z-50 h-[calc(100dvh-var(--overhead-banner-height,0px))] w-72 border-r border-sidebar-border bg-sidebar transition-transform duration-300 lg:translate-x-0",
           isOpen ? "translate-x-0" : "-translate-x-full",
           className
         )}
@@ -94,6 +94,7 @@ const isSecureChatPath = (path: string) =>
               size="icon"
               className="lg:hidden"
               onClick={onClose}
+              aria-label="Close navigation"
             >
               <X className="h-5 w-5" />
             </Button>

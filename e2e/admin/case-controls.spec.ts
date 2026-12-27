@@ -31,8 +31,9 @@ test.describe("admin case controls", () => {
       }
       cleanupSessionIds.add(Number(peerSession.id));
 
-      expect(Number(peerSession.student_id ?? 0)).toBe(0);
-      expect(peerSession.is_anonymous).toBe(true);
+      // A peer room follows the anonymity of the case it came from.
+      expect(peerSession.is_anonymous).toBe(directSession.is_anonymous);
+      expect(Number(peerSession.student_id ?? 0)).toBe(directSession.is_anonymous ? 0 : ids.studentId);
       expect(peerSession.counselor_id).toBe(ids.counselorId);
       expect(peerSession.peer_counselor_id).toBe(ids.peerCounselorId);
       expect(peerSession.assigned_role).toBe("peer_counselor");

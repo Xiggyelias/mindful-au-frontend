@@ -91,6 +91,34 @@ export default {
           ring: "hsl(var(--sidebar-ring))",
         },
       },
+      /* A brand or status hue cannot be both a button fill (dark enough for white text)
+         and readable text on a dark page. So `bg-*` and `border-*` keep the fill colour
+         above, and `text-*` resolves to a per-theme shade that passes contrast. For text
+         on a light pill inside a coloured bar, use `text-<name>-fill`. */
+      textColor: {
+        primary: {
+          DEFAULT: "hsl(var(--primary-text))",
+          fill: "hsl(var(--primary))",
+          foreground: "hsl(var(--primary-foreground))",
+          glow: "hsl(var(--primary-glow))",
+        },
+        destructive: {
+          DEFAULT: "hsl(var(--destructive-text))",
+          fill: "hsl(var(--destructive))",
+          foreground: "hsl(var(--destructive-foreground))",
+          surface: "hsl(var(--destructive-surface))",
+          "on-surface": "hsl(var(--destructive-on-surface))",
+          outline: "hsl(var(--destructive-outline))",
+        },
+        warning: {
+          DEFAULT: "hsl(var(--warning-text))",
+          fill: "hsl(var(--warning))",
+          foreground: "hsl(var(--warning-foreground))",
+          surface: "hsl(var(--warning-surface))",
+          "on-surface": "hsl(var(--warning-on-surface))",
+          outline: "hsl(var(--warning-outline))",
+        },
+      },
       borderRadius: {
         lg: "var(--radius)",
         md: "calc(var(--radius) - 2px)",

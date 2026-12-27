@@ -345,6 +345,7 @@ const AdminCounselors = () => {
             </p>
             <div className="flex flex-wrap gap-3 items-center">
             <Checkbox
+              aria-label="Select all visible staff accounts"
               checked={
                 allVisibleCounselorIds.length > 0 &&
                 allVisibleCounselorIds.every((id) => selectedIds.has(id))
@@ -398,6 +399,7 @@ const AdminCounselors = () => {
                       >
                         <div className="flex items-center gap-4">
                           <Checkbox
+                            aria-label={`Select ${name}`}
                             checked={isChecked}
                             onCheckedChange={() => toggleSelect(counselor.id)}
                             disabled={isSaving}
@@ -407,12 +409,12 @@ const AdminCounselors = () => {
                               {name.split(" ").map((n: string) => n[0]).join("").slice(0, 2).toUpperCase()}
                             </span>
                           </div>
-                          <div>
+                          <div className="min-w-0">
                             <p className="font-medium text-foreground">{name}</p>
-                            <p className="text-sm text-muted-foreground">{email}</p>
+                            <p className="break-all text-sm text-muted-foreground">{email}</p>
                           </div>
                         </div>
-                        <div className="flex items-center gap-4">
+                        <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
                           <span className="text-sm text-muted-foreground">ID: {counselor.id}</span>
                           <Badge variant="outline" className="capitalize">
                             {roleLabel}

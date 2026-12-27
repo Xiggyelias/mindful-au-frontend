@@ -1,3 +1,4 @@
+import { panicReachedStaff } from "@/lib/panicAlert";
 import { useState, useEffect, useRef, useMemo, useCallback, useDeferredValue } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import {
@@ -1488,12 +1489,16 @@ const CounselorMessages = () => {
 
     try {
       setIsTriggeringEmergency(true);
-      await api.panicEscalateSession(selectedSessionId, {
+      const escalated = await api.panicEscalateSession(selectedSessionId, {
         reason: isPeerCounselor
           ? "Peer counselor emergency escalation"
           : "Counselor emergency escalation",
       });
-      toast.success("Emergency escalation sent.");
+      if (panicReachedStaff(escalated)) {
+        toast.success("Emergency escalation sent.");
+      } else {
+        toast.warning("Escalation saved, but nobody was notified. Contact the crisis team directly.", { duration: 20_000 });
+      }
       if (isPeerCounselor) {
         setSelectedChatId(null);
         activeSessionIdRef.current = null;
@@ -1779,7 +1784,7 @@ const CounselorMessages = () => {
                 </p>
                 {chat.isAnonymous && <AnonymousModeIndicator variant="inline" />}
                 {chat.isPeerAssigned && (
-                  <span className="shrink-0 rounded-full border border-info-outline bg-info-surface px-1.5 py-0.5 text-[8px] font-black uppercase tracking-wide text-info dark:border-info/50 dark:bg-info/30 dark:text-info">
+                  <span className="shrink-0 rounded-full border border-info-outline bg-info-surface px-1.5 py-0.5 text-[10px] font-bold uppercase leading-none tracking-wide text-info-on-surface">
                     Peer
                   </span>
                 )}
@@ -1887,7 +1892,7 @@ const CounselorMessages = () => {
               className={cn(
                 "inline-flex items-center gap-1.5 rounded-xl font-semibold text-xs px-3.5 py-1.5 shadow-sm transition-all",
                 isOutgoing
-                  ? "bg-primary-foreground text-primary hover:bg-primary-foreground/90"
+                  ? "bg-primary-foreground text-primary-fill hover:bg-primary-foreground/90"
                   : "bg-primary text-primary-foreground hover:bg-primary/90"
               )}
               onClick={() => navigate(`/peer/spatial-lounge?session_id=${selectedSessionId}`)}
@@ -1992,7 +1997,7 @@ const CounselorMessages = () => {
                       )}
                     >
                       <p className="text-[11px] font-bold">Supervision</p>
-                      <p className={cn("text-[10px]", sidebarLane === "supervision" ? "text-info-foreground/85" : "text-muted-foreground")}>
+                      <p className={cn("text-[10px]", sidebarLane === "supervision" ? "text-info-foreground" : "text-muted-foreground")}>
                         Join peer support
                       </p>
                     </button>
@@ -2151,6 +2156,8 @@ const CounselorMessages = () => {
                           size="sm"
                           className="h-9 shrink-0 gap-1.5 rounded-xl px-3"
                           onClick={() => setBriefOpen((v) => !v)}
+                          aria-label={briefOpen ? "Close student brief" : "Open student brief"}
+                          aria-expanded={briefOpen}
                         >
                           <Brain className="h-3.5 w-3.5 shrink-0" />
                           <span className="text-xs font-semibold hidden sm:inline">
@@ -2319,7 +2326,7 @@ const CounselorMessages = () => {
                             </div>
                           )}
                           {briefData.wellnessUpdatedAt && (
-                            <span className="text-[10px] text-muted-foreground/60 self-center">
+                            <span className="text-[10px] text-muted-foreground self-center">
                               checked in {formatChatListTime(briefData.wellnessUpdatedAt)}
                             </span>
                           )}
@@ -2329,7 +2336,7 @@ const CounselorMessages = () => {
                       {/* Row 3: Focus areas */}
                       {briefData.focusAreas.length > 0 && (
                         <div className="flex flex-wrap gap-1.5">
-                          <span className="text-[10px] font-semibold uppercase tracking-widest text-muted-foreground/70 self-center mr-1">Focus:</span>
+                          <span className="text-[10px] font-semibold uppercase tracking-widest text-muted-foreground self-center mr-1">Focus:</span>
                           {briefData.focusAreas.map((area) => (
                             <span key={area} className="rounded-full bg-primary/10 px-2 py-0.5 text-[10px] font-medium text-primary capitalize">
                               {area.replace(/_/g, " ")}

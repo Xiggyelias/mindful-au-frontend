@@ -357,8 +357,14 @@ const AdminSettings = () => {
                   <div>
                     <Label>Panic Button Alerts</Label>
                     <p className="text-sm text-muted-foreground">Receive immediate alerts</p>
+                    {!isLoading && !settings.panic_alerts && (
+                      <p role="alert" className="mt-1 text-sm font-medium text-destructive">
+                        Off: staff are not notified when a student presses the panic button.
+                      </p>
+                    )}
                   </div>
                   <Switch
+                    aria-label="Panic Button Alerts"
                     checked={!!settings.panic_alerts}
                     onCheckedChange={(v) => void handleSwitchChange("panic_alerts", v)}
                     disabled={isLoading || savingSwitchKey !== null}
@@ -370,6 +376,7 @@ const AdminSettings = () => {
                     <p className="text-sm text-muted-foreground">Get notified of high-risk cases</p>
                   </div>
                   <Switch
+                    aria-label="AI Risk Alerts"
                     checked={!!settings.ai_risk_alerts}
                     onCheckedChange={(v) => void handleSwitchChange("ai_risk_alerts", v)}
                     disabled={isLoading || savingSwitchKey !== null}
@@ -381,6 +388,7 @@ const AdminSettings = () => {
                     <p className="text-sm text-muted-foreground">Receive daily summary email</p>
                   </div>
                   <Switch
+                    aria-label="Daily Reports"
                     checked={!!settings.daily_reports}
                     onCheckedChange={(v) => void handleSwitchChange("daily_reports", v)}
                     disabled={isLoading || savingSwitchKey !== null}
@@ -392,6 +400,7 @@ const AdminSettings = () => {
                     <p className="text-sm text-muted-foreground">Alert on new counselor registrations</p>
                   </div>
                   <Switch
+                    aria-label="New Registrations"
                     checked={!!settings.new_registrations}
                     onCheckedChange={(v) => void handleSwitchChange("new_registrations", v)}
                     disabled={isLoading || savingSwitchKey !== null}
@@ -415,6 +424,7 @@ const AdminSettings = () => {
                     <p className="text-sm text-muted-foreground">Require 2FA for all admins</p>
                   </div>
                   <Switch
+                    aria-label="Two-Factor Authentication"
                     checked={!!settings.two_factor_auth}
                     onCheckedChange={(v) => void handleSwitchChange("two_factor_auth", v)}
                     disabled={isLoading || savingSwitchKey !== null}
@@ -426,6 +436,7 @@ const AdminSettings = () => {
                     <p className="text-sm text-muted-foreground">Auto-logout after inactivity</p>
                   </div>
                   <Switch
+                    aria-label="Session Timeout"
                     checked={!!settings.session_timeout}
                     onCheckedChange={(v) => void handleSwitchChange("session_timeout", v)}
                     disabled={isLoading || savingSwitchKey !== null}
@@ -437,6 +448,7 @@ const AdminSettings = () => {
                     <p className="text-sm text-muted-foreground">Track all admin actions</p>
                   </div>
                   <Switch
+                    aria-label="Audit Logging"
                     checked={!!settings.audit_logging}
                     onCheckedChange={(v) => void handleSwitchChange("audit_logging", v)}
                     disabled={isLoading || savingSwitchKey !== null}
@@ -448,6 +460,7 @@ const AdminSettings = () => {
                     <p className="text-sm text-muted-foreground">At-rest clinical note & 2FA encryption (AES-256)</p>
                   </div>
                   <Switch
+                    aria-label="Data Encryption"
                     checked={!!settings.data_encryption}
                     onCheckedChange={(v) => void handleSwitchChange("data_encryption", v)}
                     disabled={isLoading || savingSwitchKey !== null}
@@ -469,6 +482,7 @@ const AdminSettings = () => {
                 <div>
                   <Label>Admin Email</Label>
                   <Input
+                    aria-label="Admin Email"
                     value={settings.admin_email ?? ""}
                     onChange={(e) => updateLocalSetting("admin_email", e.target.value)}
                     className="mt-2"
@@ -478,6 +492,7 @@ const AdminSettings = () => {
                 <div>
                   <Label>Support Email</Label>
                   <Input
+                    aria-label="Support Email"
                     value={settings.support_email ?? ""}
                     onChange={(e) => updateLocalSetting("support_email", e.target.value)}
                     className="mt-2"
@@ -487,6 +502,7 @@ const AdminSettings = () => {
                 <div>
                   <Label>Crisis Hotline</Label>
                   <Input
+                    aria-label="Crisis Hotline"
                     value={settings.crisis_hotline ?? ""}
                     onChange={(e) => updateLocalSetting("crisis_hotline", e.target.value)}
                     className="mt-2"
@@ -514,6 +530,7 @@ const AdminSettings = () => {
                     <p className="text-sm text-muted-foreground">Default student anonymity</p>
                   </div>
                   <Switch
+                    aria-label="Anonymous Mode Default"
                     checked={!!settings.anonymous_mode_default}
                     onCheckedChange={(v) => void handleSwitchChange("anonymous_mode_default", v)}
                     disabled={isLoading || savingSwitchKey !== null}
@@ -525,6 +542,7 @@ const AdminSettings = () => {
                     <p className="text-sm text-muted-foreground">Automatic session analysis</p>
                   </div>
                   <Switch
+                    aria-label="AI Auto-Analysis"
                     checked={!!settings.ai_auto_analysis}
                     onCheckedChange={(v) => void handleSwitchChange("ai_auto_analysis", v)}
                     disabled={isLoading || savingSwitchKey !== null}
@@ -536,6 +554,7 @@ const AdminSettings = () => {
                     <p className="text-sm text-muted-foreground">Daily database backup</p>
                   </div>
                   <Switch
+                    aria-label="Auto Backup"
                     checked={!!settings.auto_backup}
                     onCheckedChange={(v) => void handleSwitchChange("auto_backup", v)}
                     disabled={isLoading || savingSwitchKey !== null}
@@ -556,6 +575,7 @@ const AdminSettings = () => {
                       type="button"
                       variant="ghost"
                       size="sm"
+                      aria-label="Refresh backup history"
                       onClick={() => void loadBackupRuns()}
                       disabled={isLoadingBackups}
                     >
@@ -597,6 +617,7 @@ const AdminSettings = () => {
                   <div>
                     <Label>Optional Drill Backup Path</Label>
                     <Input
+                      aria-label="Optional Drill Backup Path"
                       value={drillPath}
                       onChange={(event) => setDrillPath(event.target.value)}
                       placeholder="backups/system-backup-YYYYmmdd-HHMMSS.json.enc"
@@ -680,6 +701,7 @@ const AdminSettings = () => {
                     <div className="sm:col-span-2">
                       <Label>Title</Label>
                       <Input
+                        aria-label="Title"
                         value={tipDraft.title}
                         onChange={(event) => updateTipDraft("title", event.target.value)}
                         className="mt-2"
@@ -689,6 +711,7 @@ const AdminSettings = () => {
                     <div>
                       <Label>Category</Label>
                       <Input
+                        aria-label="Category"
                         value={tipDraft.category}
                         onChange={(event) => updateTipDraft("category", event.target.value)}
                         placeholder="Stress Management"
@@ -718,6 +741,7 @@ const AdminSettings = () => {
                     <div className="sm:col-span-2">
                       <Label>Tip Content</Label>
                       <Textarea
+                        aria-label="Tip Content"
                         value={tipDraft.content}
                         onChange={(event) => updateTipDraft("content", event.target.value)}
                         placeholder="Take 5 slow breaths and let your shoulders relax before your next task."
@@ -728,6 +752,7 @@ const AdminSettings = () => {
                     <div>
                       <Label>Mood Tags</Label>
                       <Input
+                        aria-label="Mood Tags"
                         value={tipDraft.mood_tags}
                         onChange={(event) => updateTipDraft("mood_tags", event.target.value)}
                         placeholder="stressed, tired, low"
@@ -738,6 +763,7 @@ const AdminSettings = () => {
                     <div>
                       <Label>Priority</Label>
                       <Input
+                        aria-label="Priority"
                         type="number"
                         min={0}
                         max={100}
@@ -753,6 +779,7 @@ const AdminSettings = () => {
                         <p className="text-sm text-muted-foreground">Inactive tips stay in the library but stop rotating.</p>
                       </div>
                       <Switch
+                        aria-label="Active"
                         checked={tipDraft.is_active}
                         onCheckedChange={(value) => updateTipDraft("is_active", value)}
                         disabled={isSavingTip}

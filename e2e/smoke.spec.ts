@@ -12,7 +12,8 @@ test.describe("landing", () => {
 
     await expect(page.getByText(/Youth Advocates Helpline/i)).toBeVisible();
 
-    const call = page.getByRole("link", { name: /Call 393/i });
+    // The helpline is offered in the header and again in the page body.
+    const call = page.getByRole("link", { name: /Call 393/i }).first();
     await expect(call).toBeVisible();
     await expect(call).toHaveAttribute("href", "tel:393");
   });

@@ -20,18 +20,20 @@
     --primary: 351 70% 38%;
     --primary-foreground: 0 0% 100%;
     --primary-glow: 351 70% 50%;
+    --primary-text: 351 70% 38%;
 
     --secondary: 0 0% 96%;
     --secondary-foreground: 0 0% 10%;
 
     --muted: 0 0% 92%;
-    --muted-foreground: 0 0% 45%;
+    --muted-foreground: 0 0% 39%;
 
     --accent: 351 60% 95%;
     --accent-foreground: 351 70% 30%;
 
     --destructive: 0 74% 46%;
     --destructive-foreground: 0 0% 100%;
+    --destructive-text: 0 74% 40%;
 
     --border: 0 0% 88%;
     --input: 0 0% 92%;
@@ -58,6 +60,7 @@
 
     --warning: 38 92% 45%;
     --warning-foreground: 38 95% 12%;
+    --warning-text: 32 92% 29%;
     --warning-surface: 38 92% 94%;
     --warning-on-surface: 32 90% 24%;
     --warning-outline: 38 70% 76%;
@@ -111,6 +114,7 @@
     --primary: 351 70% 38%;
     --primary-foreground: 0 0% 100%;
     --primary-glow: 351 70% 50%;
+    --primary-text: 351 88% 72%;
 
     --secondary: 0 0% 12%;
     --secondary-foreground: 0 0% 98%;
@@ -121,8 +125,9 @@
     --accent: 351 60% 25%;
     --accent-foreground: 0 0% 98%;
 
-    --destructive: 0 84% 60%;
-    --destructive-foreground: 0 0% 98%;
+    --destructive: 0 70% 46%;
+    --destructive-foreground: 0 0% 100%;
+    --destructive-text: 0 88% 70%;
 
     --border: 0 0% 18%;
     --input: 0 0% 15%;
@@ -139,6 +144,7 @@
 
     --warning: 38 92% 55%;
     --warning-foreground: 38 95% 10%;
+    --warning-text: 38 92% 58%;
     --warning-surface: 38 50% 12%;
     --warning-on-surface: 38 85% 68%;
     --warning-outline: 38 45% 28%;

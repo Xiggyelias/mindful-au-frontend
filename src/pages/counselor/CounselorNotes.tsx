@@ -789,6 +789,8 @@ const CounselorNotes = () => {
                           type="button"
                           className="h-12 w-12 shrink-0 shadow-lg shadow-destructive/20 sm:ml-auto"
                           onClick={() => selectedSessionId && void deleteNote(selectedSessionId)}
+                          aria-label="Delete note"
+                          title="Delete note"
                           disabled={
                             !canEditNotes ||
                             selectedSession.notes.trim() === "" ||

@@ -1,3 +1,4 @@
+import { panicReachedStaff, PANIC_NOT_DELIVERED } from "@/lib/panicAlert";
 import { useState, useEffect, useRef, useCallback, useDeferredValue, useMemo } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import {
@@ -704,11 +705,19 @@ const StudentChat = () => {
 
       if (sessionId) {
         // Active conversation: escalate to counselors and mark this session as panic.
-        await api.panicEscalateSession(sessionId, {
+        const escalated = await api.panicEscalateSession(sessionId, {
           reason: "Student-triggered emergency from active chat",
           location,
         });
-        toast.success("Emergency alert sent to professional counseling staff. Please stay on the line.");
+        if (panicReachedStaff(escalated)) {
+          toast.success("Emergency alert sent to professional counseling staff. Please stay on the line.");
+        } else {
+          toast.warning(PANIC_NOT_DELIVERED, { duration: 20_000 });
+        }
+        // A peer room closes in an emergency, so continue where the counselor will answer.
+        if (escalated?.handover_session_id) {
+          navigate(`/student/chat?session=${escalated.handover_session_id}`, { replace: true });
+        }
       } else {
         // No active session: log a generic panic alert for the crisis team.
         const response = await api.createPanicLog({ location });

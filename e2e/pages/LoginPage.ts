@@ -25,7 +25,7 @@ export class LoginPage {
 
     await this.goto(role);
     await this.page.getByLabel(/email/i).fill(credentials.email);
-    await this.page.getByLabel(/password/i).fill(credentials.password);
+    await this.page.getByLabel("Password", { exact: true }).fill(credentials.password);
     await this.page.getByRole("button", { name: /sign in/i }).click();
   }
 

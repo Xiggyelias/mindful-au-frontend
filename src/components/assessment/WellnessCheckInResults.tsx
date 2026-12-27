@@ -1,4 +1,4 @@
-import { AlertCircle, Calendar, CheckCircle, Heart, LayoutDashboard, RotateCcw, TrendingUp } from "lucide-react";
+import { AlertCircle, Calendar, CheckCircle, CloudSun, Heart, HeartHandshake, LayoutDashboard, LifeBuoy, RotateCcw, Smile, TrendingUp, type LucideIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
@@ -19,11 +19,11 @@ export type CheckInResult = {
   created_at: string;
 };
 
-const RISK_STYLES: Record<string, { label: string; emoji: string; ring: string; bg: string }> = {
-  low: { label: "You're doing okay", emoji: "", ring: "text-success", bg: "from-success to-success" },
-  medium: { label: "Some bumps — that's normal", emoji: "", ring: "text-warning", bg: "from-warning to-warning" },
-  high: { label: "A lot on your plate", emoji: "", ring: "text-warning", bg: "from-warning to-destructive" },
-  critical: { label: "You deserve support now", emoji: "", ring: "text-destructive", bg: "from-destructive to-destructive" },
+const RISK_STYLES: Record<string, { label: string; icon: LucideIcon; ring: string; bg: string }> = {
+  low: { label: "You're doing okay", icon: Smile, ring: "text-success", bg: "from-success-surface to-card border-success-outline" },
+  medium: { label: "Some bumps — that's normal", icon: CloudSun, ring: "text-warning", bg: "from-warning-surface to-card border-warning-outline" },
+  high: { label: "A lot on your plate", icon: HeartHandshake, ring: "text-warning", bg: "from-warning-surface to-card border-warning-outline" },
+  critical: { label: "You deserve support now", icon: LifeBuoy, ring: "text-destructive", bg: "from-destructive-surface to-card border-destructive-outline" },
 };
 
 function riskStyle(level: string) {
@@ -56,13 +56,13 @@ export function WellnessCheckInResults({
     <div className="mx-auto max-w-lg space-y-6 animate-fade-in">
       <div
         className={cn(
-          "overflow-hidden rounded-[2rem] border border-white/70 bg-gradient-to-b p-6 shadow-lg sm:p-8",
+          "overflow-hidden rounded-[2rem] border bg-gradient-to-b p-6 shadow-lg sm:p-8",
           style.bg
         )}
       >
         <div className="text-center">
-          <span className="text-5xl" aria-hidden>
-            {style.emoji}
+          <span className={cn("mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-card shadow-sm", style.ring)} aria-hidden>
+            <style.icon className="h-8 w-8" />
           </span>
           <h2 className="mt-4 font-sans text-2xl font-bold text-foreground">Thanks for checking in</h2>
           <p className="mt-2 text-muted-foreground">{style.label}</p>

@@ -70,7 +70,7 @@ const SpatialLoungeInvite: React.FC<{
             className={cn(
               "inline-flex items-center gap-2 rounded-xl font-semibold text-xs px-3.5 py-1.5 shadow-sm transition-all",
               isMe
-                ? "bg-primary-foreground text-primary hover:bg-primary-foreground/90"
+                ? "bg-primary-foreground text-primary-fill hover:bg-primary-foreground/90"
                 : "bg-primary text-primary-foreground hover:bg-primary/90"
             )}
           >
@@ -345,7 +345,7 @@ const MessageBubble = React.memo(
         {isMe ? (
           <div className="mt-1 flex w-full max-w-[85%] lg:max-w-[70%] justify-end pr-1 select-none">
             <div className="flex items-center gap-1.5 px-0.5">
-              <span className="text-[10px] font-medium text-muted-foreground/70">
+              <span className="text-[10px] font-medium text-muted-foreground">
                 {formatMessageTimestamp(msg.created_at)}
               </span>
               <span
@@ -379,7 +379,7 @@ const MessageBubble = React.memo(
           </div>
         ) : (
           <div className="mt-1 flex w-full max-w-[85%] lg:max-w-[70%] justify-start pl-1 select-none">
-            <span className="text-[10px] font-medium text-muted-foreground/70">
+            <span className="text-[10px] font-medium text-muted-foreground">
               {formatMessageTimestamp(msg.created_at)}
             </span>
           </div>
@@ -753,7 +753,7 @@ export const MessageList: React.FC<MessageListProps> = ({
                 <span className="h-2 w-2 rounded-full bg-destructive/70 animate-bounce" style={{ animationDelay: "150ms" }} />
                 <span className="h-2 w-2 rounded-full bg-destructive/70 animate-bounce" style={{ animationDelay: "300ms" }} />
               </div>
-              <span className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground/60">
+              <span className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground">
                 {typingLabel}
               </span>
             </div>
@@ -829,7 +829,7 @@ export const MessageList: React.FC<MessageListProps> = ({
                     <span className="h-2 w-2 rounded-full bg-destructive/70 animate-bounce" style={{ animationDelay: "150ms" }} />
                     <span className="h-2 w-2 rounded-full bg-destructive/70 animate-bounce" style={{ animationDelay: "300ms" }} />
                   </div>
-                  <span className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground/60">
+                  <span className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground">
                     {typingLabel}
                   </span>
                 </div>

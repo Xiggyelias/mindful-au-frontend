@@ -307,10 +307,15 @@ export const DashboardHeader = ({ title, onMenuClick, className }: DashboardHead
             }
           }}>
             <DropdownMenuTrigger asChild>
-              <Button variant="ghost" size="icon" className="relative h-9 w-9">
+              <Button
+                variant="ghost"
+                size="icon"
+                className="relative h-9 w-9"
+                aria-label={unreadCount > 0 ? `Notifications, ${unreadCount} unread` : "Notifications"}
+              >
                 <Bell className="h-5 w-5" />
                 {unreadCount > 0 && (
-                  <span className="absolute top-1 right-1 min-w-[0.95rem] h-[0.95rem] px-1 rounded-full bg-primary text-[9px] leading-none text-primary-foreground flex items-center justify-center">
+                  <span className="absolute top-1 right-1 min-w-[1.05rem] h-[1.05rem] px-1 rounded-full bg-primary text-[10px] font-semibold leading-none text-primary-foreground flex items-center justify-center">
                     {unreadCount > 9 ? "9+" : unreadCount}
                   </span>
                 )}
@@ -380,7 +385,8 @@ export const DashboardHeader = ({ title, onMenuClick, className }: DashboardHead
                           </div>
                           <button
                             type="button"
-                            className="shrink-0 opacity-0 group-hover:opacity-100 transition-opacity p-1 rounded hover:bg-destructive/10 hover:text-destructive"
+                            aria-label="Delete notification"
+                            className="shrink-0 opacity-60 group-hover:opacity-100 focus-visible:opacity-100 transition-opacity p-1 rounded hover:bg-destructive/10 hover:text-destructive"
                             onClick={(e) => {
                               e.stopPropagation(); // prevent triggering the parent onClick
                               void deleteNotification(notification.id);
