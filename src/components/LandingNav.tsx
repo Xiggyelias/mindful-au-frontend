@@ -10,11 +10,11 @@ interface LandingNavProps {
   onSignIn: () => void;
 }
 
-const LINKS: { label: string; href?: string; to?: string }[] = [
-  { label: "Portals", href: "#portals" },
-  { label: "Resources", href: "#resources" },
-  { label: "Confidentiality", to: "/legal/privacy" },
+const LINKS: { label: string; href: string }[] = [
   { label: "Support", href: "#support" },
+  { label: "How it works", href: "#how-it-works" },
+  { label: "Privacy", href: "#privacy" },
+  { label: "Questions", href: "#questions" },
 ];
 
 const linkClass =
@@ -40,17 +40,11 @@ export const LandingNav = ({
         </Link>
 
         <div className="hidden min-w-0 flex-1 items-center justify-center gap-2 lg:flex">
-          {LINKS.map((l) =>
-            l.to ? (
-              <Link key={l.label} to={l.to} className={linkClass}>
-                {l.label}
-              </Link>
-            ) : (
-              <a key={l.label} href={l.href} className={linkClass}>
-                {l.label}
-              </a>
-            )
-          )}
+          {LINKS.map((l) => (
+            <a key={l.label} href={l.href} className={linkClass}>
+              {l.label}
+            </a>
+          ))}
         </div>
 
         <div className="ml-auto flex shrink-0 items-center gap-1.5 sm:gap-2 lg:ml-0">
@@ -71,10 +65,11 @@ export const LandingNav = ({
           <button
             type="button"
             onClick={onSignIn}
-            aria-label="Go to sign in"
-            className="hidden h-9 w-9 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-accent/50 hover:text-foreground dark:text-white/75 dark:hover:bg-white/10 dark:hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/60 sm:inline-flex"
+            aria-label="Sign in"
+            className="hidden h-9 min-w-9 items-center justify-center gap-1.5 rounded-full text-sm font-medium lg:px-3 text-muted-foreground transition-colors hover:bg-accent/50 hover:text-foreground dark:text-white/75 dark:hover:bg-white/10 dark:hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/60 sm:inline-flex"
           >
-            <UserRound className="h-[18px] w-[18px]" />
+            <UserRound className="h-[18px] w-[18px]" aria-hidden />
+            <span className="hidden lg:inline">Sign in</span>
           </button>
         </div>
       </nav>

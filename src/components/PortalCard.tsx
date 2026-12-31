@@ -45,7 +45,7 @@ export const PortalCard = ({
         onClick={onClick}
         onMouseMove={handleMouseMove}
         className={cn(
-          "group/card relative h-full w-full overflow-hidden rounded-2xl border p-5 text-left backdrop-blur-xl sm:p-6",
+          "group/card relative h-full w-full overflow-hidden rounded-2xl border p-4 text-left backdrop-blur-xl sm:p-6",
           "border-border/60 bg-card/75 shadow-[0_14px_34px_-18px_rgba(0,0,0,0.18)]",
           "dark:border-white/[0.16] dark:bg-[#241317]/40 dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.14),0_20px_48px_-22px_rgba(0,0,0,0.7)]",
           "transition-[transform,border-color,background-color,box-shadow] duration-300 ease-out",
@@ -92,21 +92,23 @@ export const PortalCard = ({
           ))}
         </span>
 
-        <div className="relative flex h-full flex-col">
-          <span className="mb-5 inline-flex h-11 w-11 items-center justify-center rounded-xl border border-primary/25 bg-primary/10 text-primary shadow-[0_0_20px_-6px_hsl(var(--primary)/0.45)] transition-all duration-300 group-hover/card:scale-105 group-hover/card:border-primary/45 dark:border-[#f28482]/35 dark:bg-[#d94854]/22 dark:text-[#f8a5a5] dark:shadow-[0_0_22px_-6px_rgba(232,96,104,0.65)] dark:group-hover/card:border-[#f6a5a0]/55 dark:group-hover/card:bg-[#e0525c]/30">
+        <div className="relative flex h-full items-center gap-4 sm:flex-col sm:items-stretch sm:gap-0">
+          <span className="inline-flex h-11 w-11 shrink-0 sm:mb-5 items-center justify-center rounded-xl border border-primary/25 bg-primary/10 text-primary shadow-[0_0_20px_-6px_hsl(var(--primary)/0.45)] transition-all duration-300 group-hover/card:scale-105 group-hover/card:border-primary/45 dark:border-[#f28482]/35 dark:bg-[#d94854]/22 dark:text-[#f8a5a5] dark:shadow-[0_0_22px_-6px_rgba(232,96,104,0.65)] dark:group-hover/card:border-[#f6a5a0]/55 dark:group-hover/card:bg-[#e0525c]/30">
             <Icon className="h-5 w-5" strokeWidth={1.7} />
           </span>
 
-          <h3 className="font-display text-[1.125rem] font-semibold leading-snug tracking-tight text-foreground dark:text-white">
-            {title}
-          </h3>
+          <div className="min-w-0 flex-1 sm:flex-none">
+            <h3 className="font-display text-[1.0625rem] sm:text-[1.125rem] font-semibold leading-snug tracking-tight text-foreground dark:text-white">
+              {title}
+            </h3>
 
-          <p className="mt-2 pb-5 text-[13px] leading-relaxed text-muted-foreground dark:text-white/70">
-            {description}
-          </p>
+            <p className="mt-1 text-[13px] leading-relaxed text-muted-foreground dark:text-white/70 sm:mt-2 sm:pb-5">
+              {description}
+            </p>
+          </div>
 
-          <span className="mt-auto inline-flex w-fit items-center gap-2 rounded-full border border-border/70 bg-background/60 px-3.5 py-1.5 text-xs font-medium text-foreground transition-all duration-300 group-hover/card:border-transparent group-hover/card:bg-gradient-to-r group-hover/card:from-[#f0746e] group-hover/card:to-[#dc3d48] group-hover/card:text-white group-hover/card:shadow-[0_0_22px_-4px_rgba(240,104,104,0.75)] dark:border-white/20 dark:bg-white/[0.10] dark:text-white/95">
-            Enter
+          <span className="inline-flex w-fit shrink-0 items-center gap-2 rounded-full border border-border/70 bg-background/60 p-2 sm:mt-auto sm:px-3.5 sm:py-1.5 text-xs font-medium text-foreground transition-all duration-300 group-hover/card:border-transparent group-hover/card:bg-gradient-to-r group-hover/card:from-[#f0746e] group-hover/card:to-[#dc3d48] group-hover/card:text-white group-hover/card:shadow-[0_0_22px_-4px_rgba(240,104,104,0.75)] dark:border-white/20 dark:bg-white/[0.10] dark:text-white/95">
+            <span className="hidden sm:inline">Enter</span>
             <ArrowRight className="h-3.5 w-3.5 transition-transform duration-300 group-hover/card:translate-x-0.5" />
           </span>
         </div>
