@@ -98,11 +98,10 @@ export const PortalCard = ({
           </span>
 
           <div className="min-w-0 flex-1 sm:flex-none">
-            <h3 className="font-display text-[1.0625rem] sm:text-[1.125rem] font-semibold leading-snug tracking-tight text-foreground dark:text-white">
+            <h3 className="font-display text-[1.125rem] font-semibold leading-snug tracking-tight text-foreground dark:text-white">
               {title}
             </h3>
-
-            <p className="mt-1 text-[13px] leading-relaxed text-muted-foreground dark:text-white/70 sm:mt-2 sm:pb-5">
+            <p className="mt-1 text-[13px] leading-relaxed text-muted-foreground dark:text-white/70 sm:mt-2 sm:pb-6">
               {description}
             </p>
           </div>

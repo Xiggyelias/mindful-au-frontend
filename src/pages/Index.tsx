@@ -1,10 +1,9 @@
 import { Link, useNavigate } from "react-router-dom";
-import { ArrowRight, GraduationCap, Stethoscope, Shield, Users, Phone, Lock, Siren } from "lucide-react";
+import { GraduationCap, Stethoscope, Shield, Users, Phone, Lock, Siren } from "lucide-react";
 import { PortalCard } from "@/components/PortalCard";
 import { ParticleField } from "@/components/ParticleField";
 import { AuroraRibbons } from "@/components/AuroraRibbons";
 import { LandingNav } from "@/components/LandingNav";
-import { LandingSections, primaryCta, secondaryCta } from "@/components/landing/LandingSections";
 import { resolveCrisisHotlineTelHref, resolveInstitutionName } from "@/lib/runtimeConfig";
 
 const INSTITUTION_NAME = resolveInstitutionName();
@@ -71,126 +70,106 @@ const Index = () => {
           crisisTel={crisisTel}
           crisisLinkText={crisisLinkText}
           crisisAriaLabel={crisisAriaLabel}
-          onSignIn={() => navigate("/student/login")}
         />
 
-        <main className="flex-1 pt-8 sm:pt-10">
-          <div className="px-4 sm:px-6">
-            <div className="mx-auto w-full max-w-6xl">
-              {/* Hero */}
-              <div className="relative text-center">
-                <ParticleField className="absolute left-1/2 top-1/2 h-[260px] w-full max-w-3xl -translate-x-1/2 -translate-y-1/2 opacity-65" />
+        <main className="flex flex-1 items-center justify-center px-4 py-10 sm:px-6">
+          <div className="w-full max-w-6xl">
+            {/* Hero */}
+            <div className="relative text-center">
+              <ParticleField className="absolute left-1/2 top-1/2 h-[260px] w-full max-w-3xl -translate-x-1/2 -translate-y-1/2 opacity-65" />
 
-                <div className="relative">
-                  <span className="landing-badge-breathe inline-flex items-center gap-2 rounded-full border border-primary/30 bg-primary/10 px-4 py-1.5 text-xs font-medium text-foreground opacity-0 animate-fade-in backdrop-blur-md dark:border-[#f28482]/40 dark:bg-[#a62d3c]/25 dark:text-white/95 dark:shadow-[0_0_24px_-6px_rgba(236,92,102,0.6)]">
-                    <Lock className="h-3 w-3 opacity-85" aria-hidden />
-                    Confidential · {INSTITUTION_NAME}
+              <div className="relative">
+                <span className="landing-badge-breathe inline-flex items-center gap-2 rounded-full border border-primary/30 bg-primary/10 px-4 py-1.5 text-xs font-medium text-foreground opacity-0 animate-fade-in backdrop-blur-md dark:border-[#f28482]/40 dark:bg-[#a62d3c]/25 dark:text-white/95 dark:shadow-[0_0_24px_-6px_rgba(236,92,102,0.6)]">
+                  <Lock className="h-3 w-3 opacity-85" aria-hidden />
+                  Confidential · {INSTITUTION_NAME}
+                </span>
+
+                <h1 className="mt-6 font-display text-4xl font-bold leading-[1.06] tracking-tight text-foreground opacity-0 animate-slide-up dark:text-white sm:text-5xl lg:text-[3.5rem]">
+                  Counseling{" "}
+                  <span className="text-gradient-hero landing-hero-sheen">
+                    Management System
                   </span>
+                </h1>
 
-                  <h1 className="mt-4 font-display text-4xl font-bold leading-[1.06] tracking-tight text-foreground opacity-0 animate-slide-up dark:text-white sm:text-5xl lg:text-[3.5rem]">
-                    Counseling{" "}
-                    <span className="text-gradient-hero landing-hero-sheen">
-                      Management System
-                    </span>
-                  </h1>
+                <p className="mx-auto mt-5 max-w-xl text-[15px] leading-relaxed [text-wrap:balance] text-muted-foreground opacity-0 animate-slide-up stagger-1 dark:text-white/75 sm:text-base">
+                  Your mental health matters. Access confidential support, professional
+                  counseling, and wellness resources with secure institutional sign-in.
+                </p>
+              </div>
+            </div>
 
-                  <p className="mx-auto mt-3 max-w-xl [text-wrap:balance] text-sm leading-relaxed text-muted-foreground opacity-0 animate-slide-up stagger-1 dark:text-white/75 sm:text-base">
-                    Whatever you are carrying, you can talk it through here. Reach a professional
-                    counselor or a trained peer by chat, voice or video, and stay anonymous if you
-                    prefer.
+            {/* Portal Selection */}
+            <div className="mt-10 sm:mt-12">
+              <h2 className="sr-only">Choose your portal</h2>
+              <div className="grid items-stretch gap-3 sm:grid-cols-2 sm:gap-5 lg:grid-cols-4">
+                <PortalCard
+                  title="Student & Staff Portal"
+                  description="Students and staff can sign in with institutional accounts to access support tools."
+                  icon={GraduationCap}
+                  color="red"
+                  onClick={() => navigate("/student/login")}
+                  delay={80}
+                />
+                <PortalCard
+                  title="Counselor Portal"
+                  description="Manage appointments, communicate with students, and access counselor tools."
+                  icon={Stethoscope}
+                  color="blue"
+                  onClick={() => navigate("/counselor/login")}
+                  delay={150}
+                />
+                <PortalCard
+                  title="Peer Counselor Portal"
+                  description="Peer supporters can sign in to handle assigned conversations and escalations."
+                  icon={Users}
+                  color="blue"
+                  onClick={() => navigate("/peer/login")}
+                  delay={220}
+                />
+                <PortalCard
+                  title="Admin Portal"
+                  description="System administration, analytics, user management, and oversight tools."
+                  icon={Shield}
+                  color="purple"
+                  onClick={() => navigate("/admin/login")}
+                  delay={290}
+                />
+              </div>
+            </div>
+
+            {/* Compact Centered Emergency Helpline Capsule */}
+            <div className="mx-auto mt-8 max-w-[680px] opacity-0 animate-fade-in stagger-4 sm:mt-10">
+              <div className="flex flex-col gap-3.5 rounded-2xl border border-border/60 bg-card/75 px-5 py-4 backdrop-blur-xl dark:border-white/[0.15] dark:bg-[#241317]/45 dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.12),0_18px_42px_-24px_rgba(0,0,0,0.72)] sm:flex-row sm:items-center sm:justify-between sm:gap-6 sm:px-6">
+                <div className="min-w-0">
+                  <p className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.08em] text-primary dark:text-[#f28482]">
+                    <Siren className="h-3.5 w-3.5 shrink-0" aria-hidden />
+                    In case of emergency
                   </p>
-
-                  <div className="mt-6 flex flex-col items-stretch justify-center gap-3 opacity-0 animate-slide-up stagger-1 sm:flex-row sm:items-center">
-                    <Link to="/student/login" className={primaryCta}>
-                      Talk to someone
-                      <ArrowRight className="h-4 w-4" aria-hidden />
-                    </Link>
-                    <a href="#how-it-works" className={secondaryCta}>
-                      See how it works
-                    </a>
-                  </div>
+                  <p className="mt-1 font-display text-lg font-semibold leading-snug text-foreground dark:text-white">
+                    {crisisHeadline}
+                  </p>
+                  <p className="mt-0.5 text-xs leading-relaxed text-muted-foreground dark:text-white/65">
+                    Life-threatening emergencies: use your national emergency number or seek
+                    immediate in-person help.
+                  </p>
                 </div>
-              </div>
-
-              {/* Portal Selection */}
-              <div id="portals" className="mt-9 scroll-mt-28 sm:mt-10">
-                <h2 className="sr-only">Sign in to your portal</h2>
-                <div className="grid items-stretch gap-3 sm:grid-cols-2 sm:gap-4 lg:grid-cols-4">
-                  <PortalCard
-                    title="Student & Staff Portal"
-                    description="Students and staff can sign in with institutional accounts to access support tools."
-                    icon={GraduationCap}
-                    color="red"
-                    onClick={() => navigate("/student/login")}
-                    delay={80}
-                  />
-                  <PortalCard
-                    title="Counselor Portal"
-                    description="Manage appointments, communicate with students, and access counselor tools."
-                    icon={Stethoscope}
-                    color="blue"
-                    onClick={() => navigate("/counselor/login")}
-                    delay={150}
-                  />
-                  <PortalCard
-                    title="Peer Counselor Portal"
-                    description="Peer supporters can sign in to handle assigned conversations and escalations."
-                    icon={Users}
-                    color="blue"
-                    onClick={() => navigate("/peer/login")}
-                    delay={220}
-                  />
-                  <PortalCard
-                    title="Admin Portal"
-                    description="System administration, analytics, user management, and oversight tools."
-                    icon={Shield}
-                    color="purple"
-                    onClick={() => navigate("/admin/login")}
-                    delay={290}
-                  />
-                </div>
-              </div>
-
-              {/* Compact Centered Emergency Helpline Capsule */}
-              <div id="emergency" className="mx-auto mt-7 max-w-[680px] scroll-mt-28 opacity-0 animate-fade-in stagger-4 sm:mt-8">
-                <div className="flex flex-col gap-3.5 rounded-2xl border border-border/60 bg-card/75 px-5 py-3.5 backdrop-blur-xl dark:border-white/[0.15] dark:bg-[#241317]/45 dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.12),0_18px_42px_-24px_rgba(0,0,0,0.72)] sm:flex-row sm:items-center sm:justify-between sm:gap-6 sm:px-6">
-                  <div className="min-w-0">
-                    <p className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.08em] text-primary dark:text-[#f28482]">
-                      <Siren className="h-3.5 w-3.5 shrink-0" aria-hidden />
-                      In case of emergency
-                    </p>
-                    <p className="mt-1 font-display text-lg font-semibold leading-snug text-foreground dark:text-white">
-                      {crisisHeadline}
-                    </p>
-                    <p className="mt-0.5 text-xs leading-relaxed text-muted-foreground dark:text-white/65">
-                      Life-threatening emergencies: use your national emergency number or seek
-                      immediate in-person help.
-                    </p>
-                  </div>
-                  <a
-                    href={crisisTel}
-                    aria-label={crisisAriaLabel}
-                    className="inline-flex min-h-[42px] shrink-0 items-center justify-center gap-2 rounded-full bg-gradient-to-r from-[#f0746e] via-[#ea565c] to-[#dc3d48] px-5 text-sm font-semibold text-white shadow-[0_8px_24px_-8px_rgba(220,61,72,0.55)] transition-[transform,filter,box-shadow] duration-200 hover:-translate-y-px hover:brightness-110 hover:shadow-[0_10px_28px_-6px_rgba(220,61,72,0.65)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#f28482] focus-visible:ring-offset-2 focus-visible:ring-offset-background"
-                  >
-                    <Phone className="h-4 w-4 shrink-0" aria-hidden />
-                    <span>{crisisLinkText}</span>
-                  </a>
-                </div>
+                <a
+                  href={crisisTel}
+                  aria-label={crisisAriaLabel}
+                  className="inline-flex min-h-[42px] shrink-0 items-center justify-center gap-2 rounded-full bg-gradient-to-r from-[#f0746e] via-[#ea565c] to-[#dc3d48] px-5 text-sm font-semibold text-white shadow-[0_8px_24px_-8px_rgba(220,61,72,0.55)] transition-[transform,filter,box-shadow] duration-200 hover:-translate-y-px hover:brightness-110 hover:shadow-[0_10px_28px_-6px_rgba(220,61,72,0.65)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#f28482] focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+                >
+                  <Phone className="h-4 w-4 shrink-0" aria-hidden />
+                  <span>{crisisLinkText}</span>
+                </a>
               </div>
             </div>
           </div>
-
-          <LandingSections
-            crisisTel={crisisTel}
-            crisisLinkText={crisisLinkText}
-            crisisAriaLabel={crisisAriaLabel}
-          />
         </main>
 
         {/* Compact Footer */}
-        <footer className="bg-background/85 px-4 pb-6 pt-6 text-center dark:bg-[#0e0508]/80">
+        <footer className="space-y-2 px-4 pb-6 text-center">
           <nav
-            className="mb-1.5 flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-xs"
+            className="flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-xs sm:gap-x-3"
             aria-label="Legal"
           >
             {[
@@ -201,7 +180,7 @@ const Index = () => {
             ].map((item, index) => (
               <span key={item.to} className="flex items-center gap-3">
                 {index > 0 && (
-                  <span aria-hidden className="text-muted-foreground/40 dark:text-white/30">
+                  <span aria-hidden className="hidden text-muted-foreground/40 dark:text-white/30 sm:inline">
                     ·
                   </span>
                 )}
@@ -217,7 +196,7 @@ const Index = () => {
           <p className="text-xs text-muted-foreground dark:text-white/65">
             © {new Date().getFullYear()} {INSTITUTION_NAME}. All rights reserved.
           </p>
-          <p className="mx-auto mt-1 max-w-xl text-xs text-muted-foreground dark:text-white/65">
+          <p className="mx-auto max-w-xl text-xs [text-wrap:balance] text-muted-foreground dark:text-white/65">
             Mindful AU is not an emergency service and is not monitored around the clock. In an
             emergency, contact emergency services or go to the nearest hospital.
           </p>

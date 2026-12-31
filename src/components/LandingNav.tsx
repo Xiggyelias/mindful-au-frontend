@@ -1,5 +1,5 @@
 import { Link } from "react-router-dom";
-import { Phone, UserRound } from "lucide-react";
+import { Phone } from "lucide-react";
 import { Logo } from "@/components/Logo";
 import { ThemeToggle } from "@/components/ThemeToggle";
 
@@ -7,24 +7,12 @@ interface LandingNavProps {
   crisisTel: string;
   crisisLinkText: string;
   crisisAriaLabel: string;
-  onSignIn: () => void;
 }
-
-const LINKS: { label: string; href: string }[] = [
-  { label: "Support", href: "#support" },
-  { label: "How it works", href: "#how-it-works" },
-  { label: "Privacy", href: "#privacy" },
-  { label: "Questions", href: "#questions" },
-];
-
-const linkClass =
-  "rounded-lg px-3 py-1.5 text-sm font-medium text-muted-foreground transition-colors hover:text-foreground dark:text-white/75 dark:hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/60";
 
 export const LandingNav = ({
   crisisTel,
   crisisLinkText,
   crisisAriaLabel,
-  onSignIn,
 }: LandingNavProps) => {
   return (
     <header className="sticky top-3 z-50 px-3 sm:top-4 sm:px-6">
@@ -39,15 +27,7 @@ export const LandingNav = ({
           <Logo variant="full" size="md" />
         </Link>
 
-        <div className="hidden min-w-0 flex-1 items-center justify-center gap-2 lg:flex">
-          {LINKS.map((l) => (
-            <a key={l.label} href={l.href} className={linkClass}>
-              {l.label}
-            </a>
-          ))}
-        </div>
-
-        <div className="ml-auto flex shrink-0 items-center gap-1.5 sm:gap-2 lg:ml-0">
+        <div className="ml-auto flex shrink-0 items-center gap-1.5 sm:gap-2">
           <div className="text-muted-foreground dark:text-white/70 [&_button]:h-9 [&_button]:w-9 [&_button]:rounded-full [&_button:hover]:bg-accent/50 dark:[&_button:hover]:bg-white/10 dark:[&_button:hover]:text-white">
             <ThemeToggle />
           </div>
@@ -61,16 +41,6 @@ export const LandingNav = ({
             <span className="hidden sm:inline">Emergency: {crisisLinkText}</span>
             <span className="sm:hidden">{crisisLinkText}</span>
           </a>
-
-          <button
-            type="button"
-            onClick={onSignIn}
-            aria-label="Sign in"
-            className="hidden h-9 min-w-9 items-center justify-center gap-1.5 rounded-full text-sm font-medium lg:px-3 text-muted-foreground transition-colors hover:bg-accent/50 hover:text-foreground dark:text-white/75 dark:hover:bg-white/10 dark:hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/60 sm:inline-flex"
-          >
-            <UserRound className="h-[18px] w-[18px]" aria-hidden />
-            <span className="hidden lg:inline">Sign in</span>
-          </button>
         </div>
       </nav>
     </header>

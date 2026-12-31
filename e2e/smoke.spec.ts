@@ -17,17 +17,4 @@ test.describe("landing", () => {
     await expect(call).toBeVisible();
     await expect(call).toHaveAttribute("href", "tel:393");
   });
-
-  test("tells a student how to get help and where every menu link goes", async ({ page }) => {
-    await page.goto("/");
-
-    const links = page.getByRole("navigation", { name: "Primary" }).locator('a[href^="#"]');
-    await expect(links).toHaveCount(4);
-    for (const href of await links.evaluateAll((all) => all.map((a) => a.getAttribute("href")))) {
-      await expect(page.locator(`section${href}`), `${href} has a section`).toBeVisible();
-    }
-
-    await page.getByRole("link", { name: "Talk to someone" }).first().click();
-    await expect(page).toHaveURL(/\/student\/login/);
-  });
 });
